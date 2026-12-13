@@ -50,6 +50,9 @@ public final class CorpseClient {
     private Quaternionf[] limbPrev = new Quaternionf[0];
     private Quaternionf[] limbCur = new Quaternionf[0];
     private Vector3f[] limbVel = new Vector3f[0];
+    /** per body and limb: how far it swings, and a small twist it comes to rest with (so no two bodies lie alike) */
+    private float[] limbSwing = new float[0];
+    private Quaternionf[] limbSplay = new Quaternionf[0];
     private int quiet;
     private boolean warmed;
     /** limbs held in place while the rest swing (a body tied up), or null */
@@ -143,10 +146,19 @@ public final class CorpseClient {
             limbPrev = new Quaternionf[n];
             limbCur = new Quaternionf[n];
             limbVel = new Vector3f[n];
+            limbSwing = new float[n];
+            limbSplay = new Quaternionf[n];
+            // seeded by the body's id, so every player sees the same pose and it survives reloads
+            RandomSource vary = RandomSource.create(corpse.getUUID().getLeastSignificantBits() ^ 0x5DEECE66DL);
             for (int i = 0; i < n; i++) {
                 limbCur[i] = info.limbs.get(i).restRotation();
                 limbPrev[i] = new Quaternionf(limbCur[i]);
-                limbVel[i] = new Vector3f();
+                limbVel[i] = corpse.settled() ? new Vector3f()
+                        : new Vector3f(vary.nextFloat() - 0.5F, vary.nextFloat() - 0.5F, vary.nextFloat() - 0.5F).mul(0.12F);
+                limbSwing[i] = 0.6F + vary.nextFloat() * 0.7F;
+                Vector3f axis = new Vector3f(vary.nextFloat() - 0.5F, vary.nextFloat() - 0.5F, vary.nextFloat() - 0.5F);
+                limbSplay[i] = axis.lengthSquared() < 1e-6F ? new Quaternionf()
+                        : new Quaternionf().rotationAxis((vary.nextFloat() - 0.5F) * 0.7F, axis.normalize());
             }
             warmed = false;
             quiet = 0;
@@ -229,8 +241,8 @@ public final class CorpseClient {
             u.normalize();
             Vector3f r = rest.transform(new Vector3f(u));
             float swing = l.cls.swing() * (corpse.cause() == com.harold.corpsedecay.DeathCause.FELL ? 1.9F : 1F);
-            Vector3f t = limitTowards(r, g, swing);
-            Quaternionf target = new Quaternionf().rotationTo(r, t).mul(rest);
+            Vector3f t = limitTowards(r, g, swing * limbSwing[i]);
+            Quaternionf target = new Quaternionf(limbSplay[i]).mul(new Quaternionf().rotationTo(r, t)).mul(rest);
 
             Quaternionf cur = limbCur[i];
             Quaternionf diff = new Quaternionf(target).mul(new Quaternionf(cur).conjugate());

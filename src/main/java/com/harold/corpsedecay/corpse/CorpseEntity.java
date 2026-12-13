@@ -204,8 +204,13 @@ public class CorpseEntity extends Entity {
             vel = Vec3.ZERO;
             center = s.feet.add(0, s.height * squash() / 2.0, 0);
         }
+        if (cause != DeathCause.CRUSHED) {
+            // a little scatter so bodies killed together by one blow don't all fly the same
+            vel = vel.add((random.nextDouble() - 0.5) * 0.06, 0, (random.nextDouble() - 0.5) * 0.06);
+        }
         ragdoll = makeRagdoll();
-        ragdoll.place(center, q, vel, new Vector3f());
+        ragdoll.place(center, q, vel, cause == DeathCause.CRUSHED ? new Vector3f()
+                : new Vector3f(0, (random.nextFloat() - 0.5F) * 0.12F, 0));
 
         // which way the body goes down: upright bodies topple the way they were hit,
         // four-legged ones roll onto their side
@@ -222,9 +227,16 @@ public class CorpseEntity extends Entity {
             dx = right.x * Math.signum(side);
             dz = right.z * Math.signum(side);
         }
+        // no two bodies go down quite alike: turn the fall off the line of the blow and vary how hard
+        double turn = (random.nextDouble() - 0.5) * Math.toRadians(upright ? 80 : 30);
+        double tc = Math.cos(turn), ts = Math.sin(turn);
+        double tdx = dx * tc - dz * ts;
+        dz = dx * ts + dz * tc;
+        dx = tdx;
         // push the top over hard enough to beat gravity holding a wide body up, and only until it
         // has passed its tipping point (so square bodies like pigs don't roll right onto their back)
-        double strength = Math.max(0.02 + 0.01 * Math.min(2.0, force), 1.35 * 0.08 * s.width / s.height);
+        double strength = Math.max(0.02 + 0.01 * Math.min(2.0, force), 1.35 * 0.08 * s.width / s.height)
+                * (0.85 + random.nextDouble() * 0.4);
         double stop = upright ? 0.55 : Math.cos(Math.atan(s.width / s.height) + 0.03);
         if (cause == DeathCause.CRUSHED) {
             // no toppling: it's been squashed flat
