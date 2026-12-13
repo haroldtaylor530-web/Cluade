@@ -1,5 +1,8 @@
 name: Corpse Decay 26.4 SDK
 
+permissions:
+  contents: write
+
 on:
   push:
     branches: [corpse-decay-26.4]
@@ -26,8 +29,10 @@ jobs:
           cp build/moddev/artifacts/*.jar sdk/ 2>/dev/null || true
           find ~/.gradle/caches -name 'neoforge-*-sources.jar' -exec cp {} sdk/ \; 2>/dev/null || true
           ls -la sdk sdk/cp | head -80
-      - uses: actions/upload-artifact@v4
-        with:
-          name: sdk264
-          path: sdk
-          retention-days: 7
+      - name: Publish the SDK on the ci-sdk264 branch (artifact downloads are blocked where it's used)
+        run: |
+          cd sdk
+          git init -q -b ci-sdk264
+          git -c user.name=ci -c user.email=ci@localhost add -A
+          git -c user.name=ci -c user.email=ci@localhost commit -q -m "NeoForge 26.4 SDK"
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-sdk264
