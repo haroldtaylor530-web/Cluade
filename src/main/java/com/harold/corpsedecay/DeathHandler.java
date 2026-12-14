@@ -19,7 +19,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
-import net.minecraftforge.event.TickEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
@@ -42,7 +41,7 @@ public final class DeathHandler {
 
     public static boolean eligible(LivingEntity mob) {
         if (!Config.ENABLED.get() || !(mob instanceof Mob) || mob instanceof Player) return false;
-        if (mob.getType().is(CorpseKind.NO_CORPSE)) return false;
+        if (mob.getType().builtInRegistryHolder().is(CorpseKind.NO_CORPSE)) return false;
         Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
         return id == null || !Config.EXCLUDED.get().contains(id.toString());
     }
@@ -51,7 +50,7 @@ public final class DeathHandler {
     public static void onDeath(LivingDeathEvent e) {
         if (e.isCanceled()) return;
         LivingEntity mob = e.getEntity();
-        if (mob.level().isClientSide || !eligible(mob)) return;
+        if (mob.level().isClientSide() || !eligible(mob)) return;
         if (Config.ONLY_PLAYER_KILLS.get() && !(e.getSource().getEntity() instanceof Player)) return;
         PENDING.put(mob, DeathSnapshot.of(mob, e.getSource()));
         if (VERBOSE) LOG.info("corpsedecay: {} died at {}", mob.getType(), mob.position());
@@ -73,10 +72,10 @@ public final class DeathHandler {
 
     /** Arrows that actually hurt a mob are remembered so they stay in the body. */
     @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onDamage(LivingDamageEvent e) {
-        if (e.isCanceled() || e.getAmount() <= 0) return;
+    public static void onDamage(LivingDamageEvent.Post e) {
+        if (e.getInflictedDamage() <= 0) return;
         LivingEntity mob = e.getEntity();
-        if (mob.level().isClientSide || mob instanceof Player) return;
+        if (mob.level().isClientSide() || mob instanceof Player) return;
         Entity direct = e.getSource().getDirectEntity();
         if (direct instanceof AbstractArrow arrow && !(direct instanceof ThrownTrident) && arrow.getPierceLevel() <= 0) {
             StuckArrows.onArrowHit(mob, arrow);
@@ -85,7 +84,7 @@ public final class DeathHandler {
 
     /** Right-clicking a fence while leading a body on a lead ties the body to it. */
     @SubscribeEvent
-    public static void onClickBlock(net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) {
+    public static void onClickBlock(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock e) {
         Player p = e.getEntity();
         var state = e.getLevel().getBlockState(e.getPos());
         if (!state.is(net.minecraft.tags.BlockTags.FENCES) && !state.is(net.minecraft.tags.BlockTags.WALLS)) return;
@@ -93,14 +92,14 @@ public final class DeathHandler {
         List<CorpseEntity> led = e.getLevel().getEntitiesOfClass(CorpseEntity.class, p.getBoundingBox().inflate(12),
                 c -> c.holder() == p.getId() && c.roped());
         if (led.isEmpty()) return;
-        if (!e.getLevel().isClientSide) for (CorpseEntity c : led) c.tieTo(e.getPos(), p);
+        if (!e.getLevel().isClientSide()) for (CorpseEntity c : led) c.tieTo(e.getPos(), p);
         e.setCanceled(true);
-        e.setCancellationResult(net.minecraft.world.InteractionResult.sidedSuccess(e.getLevel().isClientSide));
+        e.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
     }
 
     @SubscribeEvent
-    public static void onServerTick(TickEvent.ServerTickEvent e) {
-        if (e.phase != TickEvent.Phase.END || PENDING.isEmpty()) return;
+    public static void onServerTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) {
+        if (PENDING.isEmpty()) return;
         List<Map.Entry<LivingEntity, DeathSnapshot>> todo = new ArrayList<>(PENDING.entrySet());
         PENDING.clear();
         for (Map.Entry<LivingEntity, DeathSnapshot> entry : todo) {
@@ -114,7 +113,7 @@ public final class DeathHandler {
     }
 
     public static CorpseEntity spawnCorpse(ServerLevel level, DeathSnapshot s) {
-        CorpseEntity corpse = ModRegistry.CORPSE.get().create(level);
+        CorpseEntity corpse = ModRegistry.CORPSE.get().create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
         if (corpse == null) return null;
         corpse.setup(s);
         boolean added = level.addFreshEntity(corpse);

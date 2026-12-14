@@ -59,13 +59,13 @@ public class WhaleRemainsEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        entityData.define(KIND, (byte) 0);
-        entityData.define(LENGTH, 24F);
-        entityData.define(FACING, 0F);
-        entityData.define(SEED, 0);
-        entityData.define(WHOLE, 1F);
-        entityData.define(FLESH, 0F);
+    protected void defineSynchedData(SynchedEntityData.Builder b) {
+        b.define(KIND, (byte) 0);
+        b.define(LENGTH, 24F);
+        b.define(FACING, 0F);
+        b.define(SEED, 0);
+        b.define(WHOLE, 1F);
+        b.define(FLESH, 0F);
     }
 
     @Override
@@ -102,13 +102,13 @@ public class WhaleRemainsEntity extends Entity {
     }
 
     @Override
-    protected AABB makeBoundingBox() {
-        if (!ready) return super.makeBoundingBox();
+    protected AABB makeBoundingBox(net.minecraft.world.phys.Vec3 at) {
+        if (!ready) return super.makeBoundingBox(at);
         float l = length();
         double hl = l / 2 + 1, hw = l * (kind() == HUMPBACK ? 0.36 : 0.22);
         double c = Math.cos(facing()), s = Math.sin(facing());
         double ex = Math.abs(c) * hl + Math.abs(s) * hw, ez = Math.abs(s) * hl + Math.abs(c) * hw;
-        return new AABB(getX() - ex, getY(), getZ() - ez, getX() + ex, getY() + Math.max(1.5, l * 0.16), getZ() + ez);
+        return new AABB(at.x - ex, at.y, at.z - ez, at.x + ex, at.y + Math.max(1.5, l * 0.16), at.z + ez);
     }
 
     @Override
@@ -128,14 +128,14 @@ public class WhaleRemainsEntity extends Entity {
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(net.minecraft.world.entity.Entity other) {
         return false;
     }
 
     /** Sneak and hit it to break the skeleton up for bones. */
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (level().isClientSide || isRemoved() || isInvulnerableTo(source)) return false;
+    public boolean hurtServer(ServerLevel serverLevel, DamageSource source, float amount) {
+        if (isRemoved() || isInvulnerableToBase(source)) return false;
         if (!(source.getEntity() instanceof Player p) || !p.isShiftKeyDown() || source.getDirectEntity() != p) return false;
         breakUp();
         return true;
@@ -144,12 +144,12 @@ public class WhaleRemainsEntity extends Entity {
     public void breakUp() {
         if (!(level() instanceof ServerLevel sl)) return;
         int bones = Math.round(length());
-        for (int i = 0; i < bones; i += 16) spawnAtLocation(new ItemStack(Items.BONE, Math.min(16, bones - i)), 0.5F);
-        spawnAtLocation(new ItemStack(Items.BONE_BLOCK, 1 + Math.round(length() / 8)), 0.5F);
+        for (int i = 0; i < bones; i += 16) spawnAtLocation(sl, new ItemStack(Items.BONE, Math.min(16, bones - i)), 0.5F);
+        spawnAtLocation(sl, new ItemStack(Items.BONE_BLOCK, 1 + Math.round(length() / 8)), 0.5F);
         AABB b = getBoundingBox();
         sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState()), getX(), getY() + 1, getZ(),
                 80, b.getXsize() / 4, 0.8, b.getZsize() / 4, 0.05);
-        playSound(SoundEvents.BONE_BLOCK_BREAK, 1.0F, 0.6F);
+        playSound(com.harold.corpsedecay.Compat.sound("block.bone_block.break"), 1.0F, 0.6F);
         discard();
     }
 
@@ -160,18 +160,28 @@ public class WhaleRemainsEntity extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        entityData.set(KIND, tag.getByte("Kind"));
-        entityData.set(LENGTH, tag.contains("Length") ? tag.getFloat("Length") : 24F);
-        entityData.set(FACING, tag.getFloat("Facing"));
-        entityData.set(SEED, tag.getInt("Seed"));
-        entityData.set(WHOLE, tag.contains("Whole") ? tag.getFloat("Whole") : 1F);
-        entityData.set(FLESH, tag.getFloat("Flesh"));
-        setBoundingBox(makeBoundingBox());
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
+        loadData(in.read("Whale", CompoundTag.CODEC).orElseGet(CompoundTag::new));
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput out) {
+        CompoundTag tag = new CompoundTag();
+        saveData(tag);
+        out.store("Whale", CompoundTag.CODEC, tag);
+    }
+
+    private void loadData(CompoundTag tag) {
+        entityData.set(KIND, tag.getByteOr("Kind", (byte) 0));
+        entityData.set(LENGTH, tag.contains("Length") ? tag.getFloatOr("Length", 0F) : 24F);
+        entityData.set(FACING, tag.getFloatOr("Facing", 0F));
+        entityData.set(SEED, tag.getIntOr("Seed", 0));
+        entityData.set(WHOLE, tag.contains("Whole") ? tag.getFloatOr("Whole", 0F) : 1F);
+        entityData.set(FLESH, tag.getFloatOr("Flesh", 0F));
+        setBoundingBox(makeBoundingBox());
+    }
+
+    private void saveData(CompoundTag tag) {
         tag.putByte("Kind", (byte) kind());
         tag.putFloat("Length", length());
         tag.putFloat("Facing", facing());
@@ -180,8 +190,4 @@ public class WhaleRemainsEntity extends Entity {
         tag.putFloat("Flesh", flesh());
     }
 
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this);
-    }
 }

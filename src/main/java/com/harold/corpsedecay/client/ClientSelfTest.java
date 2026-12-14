@@ -32,7 +32,6 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.TickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 
 /**
@@ -504,7 +503,7 @@ public final class ClientSelfTest {
             r.giveGear(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
             r.addOldArrow(level.random);
             r.addOldArrow(level.random);
-            r.addGrowth(net.minecraft.world.level.block.Blocks.GRASS, 0.55F, level.random);
+            r.addGrowth(net.minecraft.world.level.block.Blocks.SHORT_GRASS, 0.55F, level.random);
             level.setBlockAndUpdate(new net.minecraft.core.BlockPos(-8, ground, 13), net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
         }
         r = remains("remains_mossy", net.minecraft.world.entity.EntityTypes.COW, -4, net.minecraft.world.level.block.Blocks.MOSS_BLOCK, CorpseEntity.MOSSY, 0.05);

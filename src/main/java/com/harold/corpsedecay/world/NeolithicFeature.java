@@ -44,7 +44,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 public class NeolithicFeature extends ModFeature {
     public enum Kind { PAINTED_CAVE, STONE_CIRCLE, DOLMEN, BARROW, BONE_HUT }
 
-    public static final Identifier LOOT = Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "chests/neolithic");
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> LOOT = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "chests/neolithic"));
 
     private final Kind kind;
 
@@ -81,7 +81,7 @@ public class NeolithicFeature extends ModFeature {
             if (!level.getBlockState(p).isAir()) continue;
             for (Direction d : Direction.Plane.HORIZONTAL) {
                 BlockPos q = p.relative(d);
-                if (FossilBlocks.hostFor(level.getBlockState(q)) != null && level.getBlockState(q).isSolidRender(level, q)) {
+                if (FossilBlocks.hostFor(level.getBlockState(q)) != null && level.getBlockState(q).isSolidRender()) {
                     walls.add(new Wall(q.immutable(), d.getOpposite()));
                 }
             }
@@ -121,7 +121,7 @@ public class NeolithicFeature extends ModFeature {
                 return p.immutable();
             }
             p.move(0, -1, 0);
-            if (p.getY() <= level.getMinBuildHeight() + 2) return null;
+            if (p.getY() <= level.getMinY() + 2) return null;
         }
         return null;
     }
@@ -145,7 +145,7 @@ public class NeolithicFeature extends ModFeature {
             level.setBlock(top.below(), rock.defaultBlockState(), 2);
             if (rand.nextFloat() < 0.2F) {
                 // fallen over, lying outwards
-                Direction out = Direction.getNearest(top.getX() - centre.getX(), 0, top.getZ() - centre.getZ());
+                Direction out = Direction.getApproximateNearest((float) top.getX() - centre.getX(), 0, top.getZ() - centre.getZ());
                 for (int k = 0; k < 2 + rand.nextInt(2); k++) level.setBlock(top.relative(out, k), rock.defaultBlockState(), 2);
             } else {
                 int h = 2 + rand.nextInt(3);
@@ -228,7 +228,7 @@ public class NeolithicFeature extends ModFeature {
         level.setBlock(floor.relative(along, 3).relative(across, -1).above(), Blocks.DECORATED_POT.defaultBlockState(), 2);
         BlockPos chest = floor.relative(along, -3).relative(across, 1).above();
         level.setBlock(chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, across.getOpposite()), 2);
-        RandomizableContainerBlockEntity.setLootTable(level, rand, chest, LOOT);
+        net.minecraft.world.RandomizableContainer.setBlockEntityLootTable(level, rand, chest, LOOT);
     }
 
     /** A grassy burial mound with a sealed stone chamber inside. */
@@ -270,14 +270,14 @@ public class NeolithicFeature extends ModFeature {
                     continue;
                 }
                 if (r > 3.5) continue;
-                boolean doorway = Direction.getNearest(dx, 0, dz) == door && Math.abs(dx * door.getStepZ() - dz * door.getStepX()) < 1;
+                boolean doorway = Direction.getApproximateNearest((float) dx, 0, dz) == door && Math.abs(dx * door.getStepZ() - dz * door.getStepX()) < 1;
                 for (int y = 0; y < 3; y++) {
                     if (doorway && y < 2) {
                         level.setBlock(col.above(y), Blocks.AIR.defaultBlockState(), 2);
                         continue;
                     }
                     if (y == 2 && rand.nextFloat() < 0.35F) {
-                        level.setBlock(col.above(y), Blocks.BROWN_WOOL.defaultBlockState(), 2); // hides over the frame
+                        level.setBlock(col.above(y), Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.BROWN).defaultBlockState(), 2); // hides over the frame
                         continue;
                     }
                     BlockState s = (dx + dz + y) % 3 == 0
@@ -292,14 +292,14 @@ public class NeolithicFeature extends ModFeature {
             for (int dz = -3; dz <= 3; dz++) {
                 double r = Math.sqrt(dx * dx + dz * dz);
                 if (r >= 1.6 && r < 2.6) {
-                    level.setBlock(centre.offset(dx, 3, dz), (rand.nextFloat() < 0.5F ? Blocks.BROWN_WOOL : Blocks.BONE_BLOCK).defaultBlockState(), 2);
+                    level.setBlock(centre.offset(dx, 3, dz), (rand.nextFloat() < 0.5F ? Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.BROWN) : Blocks.BONE_BLOCK).defaultBlockState(), 2);
                 }
             }
         }
         level.setBlock(centre, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false), 2);
         BlockPos chest = centre.relative(door.getOpposite(), 2);
         level.setBlock(chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, door), 2);
-        RandomizableContainerBlockEntity.setLootTable(level, rand, chest, LOOT);
+        net.minecraft.world.RandomizableContainer.setBlockEntityLootTable(level, rand, chest, LOOT);
         if (rand.nextFloat() < 0.35F) person(level, centre.relative(door.getClockWise(), 2).below(), rand, true);
         return true;
     }

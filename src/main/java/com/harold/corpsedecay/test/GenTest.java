@@ -16,7 +16,6 @@ import net.minecraft.tags.StructureTags;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.event.TickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
@@ -34,8 +33,8 @@ public class GenTest {
     private static final boolean COMPAT = Boolean.getBoolean("corpsedecay.compattest");
 
     @SubscribeEvent
-    public static void onTick(TickEvent.ServerTickEvent e) {
-        if (e.phase != TickEvent.Phase.END || done) return;
+    public static void onTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) {
+        if (done) return;
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) return;
         tick++;
@@ -62,7 +61,7 @@ public class GenTest {
         int ships = SHIPS.size(), crewed = 0, bodies = 0, dressed = 0;
         for (BlockPos found : SHIPS) {
             List<CorpseEntity> crew = level.getEntitiesOfClass(CorpseEntity.class,
-                    new AABB(found.getX() - 48, level.getMinBuildHeight(), found.getZ() - 48, found.getX() + 48, level.getMaxBuildHeight(), found.getZ() + 48),
+                    new AABB(found.getX() - 48, level.getMinY(), found.getZ() - 48, found.getX() + 48, level.getMaxY(), found.getZ() + 48),
                     c -> c.getTags().contains(com.harold.corpsedecay.world.PirateFeature.CREW_TAG));
             LOG.info("GENTEST shipwreck near {} has {} bodies", found, crew.size());
             if (!crew.isEmpty()) crewed++;
@@ -76,7 +75,7 @@ public class GenTest {
             StringBuilder out = new StringBuilder();
             for (BlockPos found : SHIPS) {
                 List<CorpseEntity> crew = level.getEntitiesOfClass(CorpseEntity.class,
-                        new AABB(found.getX() - 48, level.getMinBuildHeight(), found.getZ() - 48, found.getX() + 48, level.getMaxBuildHeight(), found.getZ() + 48),
+                        new AABB(found.getX() - 48, level.getMinY(), found.getZ() - 48, found.getX() + 48, level.getMaxY(), found.getZ() + 48),
                         c -> c.getTags().contains(com.harold.corpsedecay.world.PirateFeature.CREW_TAG));
                 if (crew.isEmpty()) continue;
                 // the crewman nearest the rest of them, to point the camera at, and another

@@ -219,15 +219,15 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity> {
         org.joml.Quaternionf inv = new org.joml.Quaternionf(corpse.orientation()).conjugate();
         var blocks = net.minecraft.client.Minecraft.getInstance().getBlockRenderer();
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag t = list.getCompound(i);
-            net.minecraft.world.level.block.Block block = net.minecraft.core.registries.BuiltInRegistries.BLOCKS
-                    .getValue(Identifier.parse(t.getString("Block")));
+            CompoundTag t = list.getCompoundOrEmpty(i);
+            net.minecraft.world.level.block.Block block = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                    .getValue(Identifier.parse(t.getStringOr("Block", "")));
             if (block == null || block == net.minecraft.world.level.block.Blocks.AIR) continue;
-            float sc = t.getFloat("Scale");
+            float sc = t.getFloatOr("Scale", 0F);
             ps.pushPose();
-            ps.translate(t.getFloat("X"), t.getFloat("Y") + corpse.bodyHeight() / 2F, t.getFloat("Z"));
+            ps.translate(t.getFloatOr("X", 0F), t.getFloatOr("Y", 0F) + corpse.bodyHeight() / 2F, t.getFloatOr("Z", 0F));
             ps.mulPose(inv); // stand up straight in the world, whichever way the body lies
-            ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(t.getFloat("Yaw")));
+            ps.mulPose(com.mojang.math.Axis.YP.rotationDegrees(t.getFloatOr("Yaw", 0F)));
             ps.scale(sc, sc, sc);
             ps.translate(-0.5, 0, -0.5);
             try {
@@ -245,10 +245,10 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity> {
         ListTag arrows = corpse.arrows();
         if (arrows.isEmpty()) return;
         for (int i = 0; i < arrows.size(); i++) {
-            CompoundTag a = arrows.getCompound(i);
+            CompoundTag a = arrows.getCompoundOrEmpty(i);
             AbstractArrow e = arrowEntity(corpse, cc, a);
             if (e == null) continue;
-            float dx = a.getFloat("DX"), dy = a.getFloat("DY"), dz = a.getFloat("DZ");
+            float dx = a.getFloatOr("DX", 0F), dy = a.getFloatOr("DY", 0F), dz = a.getFloatOr("DZ", 0F);
             float yRot = (float) (Mth.atan2(dx, dz) * Mth.RAD_TO_DEG);
             float xRot = (float) (Mth.atan2(dy, Math.sqrt(dx * dx + dz * dz)) * Mth.RAD_TO_DEG);
             e.setYRot(yRot);
@@ -258,7 +258,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity> {
             ps.pushPose();
             // an arrow is drawn mostly behind its position (the tip is ~0.22 in front), so pushing the
             // position a little past the wound buries the tip in the body like a real hit
-            ps.translate(a.getFloat("X") + dx * 0.14F, a.getFloat("Y") + dy * 0.14F, a.getFloat("Z") + dz * 0.14F);
+            ps.translate(a.getFloatOr("X", 0F) + dx * 0.14F, a.getFloatOr("Y", 0F) + dy * 0.14F, a.getFloatOr("Z", 0F) + dz * 0.14F);
             try {
                 EntityRenderer<? super AbstractArrow> r = entityRenderDispatcher.getRenderer(e);
                 r.render(e, yRot, 0F, ps, buffers, light);
@@ -270,13 +270,13 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity> {
     }
 
     private static AbstractArrow arrowEntity(CorpseEntity corpse, CorpseClient cc, CompoundTag a) {
-        if (a.getInt("Kind") == StuckArrows.KIND_SPECTRAL) {
+        if (a.getIntOr("Kind", 0) == StuckArrows.KIND_SPECTRAL) {
             if (cc.spectral == null) cc.spectral = new SpectralArrow(corpse.level(), 0, 0, 0);
             return cc.spectral;
         }
         if (cc.arrow == null) cc.arrow = new Arrow(corpse.level(), 0, 0, 0);
         CompoundTag t = new CompoundTag();
-        t.putInt("Color", a.contains("Color") ? a.getInt("Color") : -1);
+        t.putInt("Color", a.contains("Color") ? a.getIntOr("Color", 0) : -1);
         try {
             cc.arrow.load(t);
         } catch (Throwable ignored) {

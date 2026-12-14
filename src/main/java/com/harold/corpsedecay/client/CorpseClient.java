@@ -178,14 +178,14 @@ public final class CorpseClient {
     private void tickLimbs(CorpseEntity corpse) {
         if (info == null || info.limbs.isEmpty()) return;
         CompoundTag figure = corpse.figurePose();
-        held = figure.getBoolean("_sim") ? figure : null;
+        held = figure.getBooleanOr("_sim", false) ? figure : null;
         if (!figure.isEmpty() && held == null) {
             // frozen where it stood: every limb held just so, the rest as at rest
             for (int i = 0; i < limbCur.length; i++) {
                 ModelInfo.Part l = info.limbs.get(i);
                 if (l.name != null && figure.contains(l.name)) {
-                    net.minecraft.nbt.ListTag a = figure.getList(l.name, net.minecraft.nbt.Tag.TAG_FLOAT);
-                    limbCur[i].rotationZYX(a.getFloat(2), a.getFloat(1), a.getFloat(0));
+                    net.minecraft.nbt.ListTag a = figure.getListOrEmpty(l.name);
+                    limbCur[i].rotationZYX(a.getFloatOr(2, 0F), a.getFloatOr(1, 0F), a.getFloatOr(0, 0F));
                 } else {
                     limbCur[i].set(l.restRotation());
                 }
@@ -228,8 +228,8 @@ public final class CorpseClient {
             ModelInfo.Part l = limbs.get(i);
             if (held != null && l.name != null && held.contains(l.name)) {
                 // tied: this limb is held just so
-                net.minecraft.nbt.ListTag a = held.getList(l.name, net.minecraft.nbt.Tag.TAG_FLOAT);
-                limbCur[i].rotationZYX(a.getFloat(2), a.getFloat(1), a.getFloat(0));
+                net.minecraft.nbt.ListTag a = held.getListOrEmpty(l.name);
+                limbCur[i].rotationZYX(a.getFloatOr(2, 0F), a.getFloatOr(1, 0F), a.getFloatOr(0, 0F));
                 limbVel[i].set(0);
                 continue;
             }

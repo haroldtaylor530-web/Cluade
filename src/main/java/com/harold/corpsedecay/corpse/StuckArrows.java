@@ -13,7 +13,6 @@ import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.projectile.arrow.SpectralArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
@@ -41,9 +40,9 @@ public final class StuckArrows {
         t.putInt("Kind", arrow instanceof SpectralArrow ? KIND_SPECTRAL : KIND_ARROW);
         if (arrow instanceof Arrow a) {
             t.putInt("Color", a.getColor());
-            CompoundTag save = new CompoundTag();
-            a.addAdditionalSaveData(save);
-            if (save.contains("Potion")) t.putString("Potion", save.getString("Potion"));
+            // a tipped arrow comes back out as the same tipped arrow
+            ItemStack origin = a.getPickupItemStackOrigin();
+            if (origin.is(Items.TIPPED_ARROW)) t.put("Item", com.harold.corpsedecay.Nbt.save(origin));
         }
         t.putBoolean("Loot", arrow.pickup == AbstractArrow.Pickup.ALLOWED);
         return t;
@@ -54,7 +53,7 @@ public final class StuckArrows {
         net.minecraft.world.phys.Vec3 vel = arrow.getDeltaMovement();
         if (vel.lengthSqr() < 1e-6) return;
         CompoundTag data = mob.getPersistentData();
-        ListTag list = data.getList(KEY, Tag.TAG_COMPOUND);
+        ListTag list = data.getListOrEmpty(KEY);
         if (list.size() >= CorpseEntity.MAX_ARROWS) return;
         net.minecraft.world.phys.AABB box = mob.getBoundingBox().inflate(0.05);
         net.minecraft.world.phys.Vec3 dirN = vel.normalize();
@@ -62,7 +61,7 @@ public final class StuckArrows {
                 .orElseGet(() -> {
                     // already inside the box: use the closest point on the mob's middle line
                     net.minecraft.world.phys.Vec3 c = box.getCenter();
-                    return new net.minecraft.world.phys.Vec3(c.x, Mth.clamp(arrow.getY(), box.minY, box.maxY), c.z);
+                    return new net.minecraft.world.phys.Vec3(c.x, Math.clamp(arrow.getY(), box.minY, box.maxY), c.z);
                 });
         float yaw = mob.yBodyRot * Mth.DEG_TO_RAD;
         Vector3f local = new Vector3f((float) (hit.x - mob.getX()), (float) (hit.y - mob.getY()), (float) (hit.z - mob.getZ()));
@@ -73,17 +72,15 @@ public final class StuckArrows {
     }
 
     public static ListTag of(LivingEntity mob) {
-        return mob.getPersistentData().getList(KEY, Tag.TAG_COMPOUND).copy();
+        return mob.getPersistentData().getListOrEmpty(KEY).copy();
     }
 
     /** The item you get back pulling this arrow out. */
     public static ItemStack item(CompoundTag a) {
-        if (a.getInt("Kind") == KIND_SPECTRAL) return new ItemStack(Items.SPECTRAL_ARROW);
-        if (a.contains("Potion")) {
-            ItemStack s = new ItemStack(Items.TIPPED_ARROW);
-            var potion = ForgeRegistries.POTIONS.getValue(Identifier.parse(a.getString("Potion")));
-            if (potion != null) PotionUtils.setPotion(s, potion);
-            return s;
+        if (a.getIntOr("Kind", 0) == KIND_SPECTRAL) return new ItemStack(Items.SPECTRAL_ARROW);
+        if (a.contains("Item")) {
+            ItemStack s = com.harold.corpsedecay.Nbt.stack(a.getCompoundOrEmpty("Item"));
+            if (!s.isEmpty()) return s.copyWithCount(1);
         }
         return new ItemStack(Items.ARROW);
     }

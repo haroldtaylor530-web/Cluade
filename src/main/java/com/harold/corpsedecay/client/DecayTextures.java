@@ -49,7 +49,7 @@ public final class DecayTextures {
     }
 
     public static int stageFor(float decay) {
-        return Mth.clamp(Math.round(decay * (STAGES - 1)), 0, STAGES - 1);
+        return Math.clamp(Math.round(decay * (STAGES - 1)), 0, STAGES - 1);
     }
 
     /** The texture to draw a corpse with, or the original if it can't be made. */
@@ -478,13 +478,13 @@ public final class DecayTextures {
             if (kind == CorpseKind.FLESH && bone[i] != 0) {
                 int b = bone[i];
                 if (what[i] == BonePainter.BONE) {
-                    if (p < 0.62F) b = mix(b, 0xFF7E2E24, Mth.clamp((0.62F - p) / 0.3F, 0F, 1F) * 0.7F);
+                    if (p < 0.62F) b = mix(b, 0xFF7E2E24, Math.clamp((0.62F - p) / 0.3F, 0F, 1F) * 0.7F);
                     if (p > 0.85F) b = mix(b, 0xFFD8CCA4, (p - 0.85F) / 0.15F * 0.35F);
                 }
                 return withAlpha(b, a);
             }
             if (p < 0.52F && kind == CorpseKind.FLESH) {
-                float f = Mth.clamp((p - 0.28F) / 0.24F, 0F, 1F);
+                float f = Math.clamp((p - 0.28F) / 0.24F, 0F, 1F);
                 return withAlpha(mix(0xFF7A1E1A, 0xFF3C1712, f), a);
             }
             return 0;
@@ -496,17 +496,17 @@ public final class DecayTextures {
             float f0 = Math.min(1F, p / 0.12F);
             int out = scale(mix(c, gray, f0 * 0.3F), 1F - 0.12F * f0);
             if (p > 0.12F) {
-                float f = Mth.clamp((p - 0.12F) / 0.23F, 0F, 1F);
+                float f = Math.clamp((p - 0.12F) / 0.23F, 0F, 1F);
                 int target = mix(0xFF707A4E, 0xFF5C4E62, blot);
                 out = mix(out, target, f * (0.35F + 0.45F * blot));
             }
             if (p > 0.35F) {
-                float f = Mth.clamp((p - 0.35F) / 0.3F, 0F, 1F);
+                float f = Math.clamp((p - 0.35F) / 0.3F, 0F, 1F);
                 int target = mix(0xFF483628, 0xFF261E18, blot);
                 out = mix(out, target, f * 0.85F);
             }
             if (p > 0.65F) {
-                float f = Mth.clamp((p - 0.65F) / 0.3F, 0F, 1F);
+                float f = Math.clamp((p - 0.65F) / 0.3F, 0F, 1F);
                 out = mix(out, 0xFF5C4A34, f * 0.6F);
             }
             return out;
@@ -529,14 +529,14 @@ public final class DecayTextures {
     }
 
     static int boneColor(float shade) {
-        int r = Mth.clamp(Math.round(226 * shade), 0, 255);
-        int g = Mth.clamp(Math.round(219 * shade), 0, 255);
-        int b = Mth.clamp(Math.round(196 * shade), 0, 255);
+        int r = Math.clamp(Math.round(226 * shade), 0, 255);
+        int g = Math.clamp(Math.round(219 * shade), 0, 255);
+        int b = Math.clamp(Math.round(196 * shade), 0, 255);
         return 0xFF000000 | r << 16 | g << 8 | b;
     }
 
     static int mix(int a, int b, float t) {
-        t = Mth.clamp(t, 0F, 1F);
+        t = Math.clamp(t, 0F, 1F);
         int ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
         int br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
         int r = Math.round(ar + (br - ar) * t), g = Math.round(ag + (bg - ag) * t), bl = Math.round(ab + (bb - ab) * t);
@@ -544,9 +544,9 @@ public final class DecayTextures {
     }
 
     static int scale(int c, float f) {
-        int r = Mth.clamp(Math.round(((c >> 16) & 255) * f), 0, 255);
-        int g = Mth.clamp(Math.round(((c >> 8) & 255) * f), 0, 255);
-        int b = Mth.clamp(Math.round((c & 255) * f), 0, 255);
+        int r = Math.clamp(Math.round(((c >> 16) & 255) * f), 0, 255);
+        int g = Math.clamp(Math.round(((c >> 8) & 255) * f), 0, 255);
+        int b = Math.clamp(Math.round((c & 255) * f), 0, 255);
         return (c & 0xFF000000) | r << 16 | g << 8 | b;
     }
 
@@ -564,7 +564,7 @@ public final class DecayTextures {
     }
 
     static float smooth(float e0, float e1, float x) {
-        float t = Mth.clamp((x - e0) / (e1 - e0), 0F, 1F);
+        float t = Math.clamp((x - e0) / (e1 - e0), 0F, 1F);
         return t * t * (3 - 2 * t);
     }
 

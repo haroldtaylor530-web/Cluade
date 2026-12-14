@@ -31,6 +31,12 @@ public final class ModRegistry {
             com.harold.corpsedecay.item.BodyBagItem::new, p -> p.stacksTo(1));
     private static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(Registries.PARTICLE_TYPE, CorpseDecay.MODID);
 
+    private static final DeferredRegister<net.minecraft.network.syncher.EntityDataSerializer<?>> SERIALIZERS =
+            DeferredRegister.create(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS, CorpseDecay.MODID);
+    /** Synced NBT for bodies (vanilla dropped its own compound-tag serializer). */
+    public static final DeferredHolder<net.minecraft.network.syncher.EntityDataSerializer<?>, net.minecraft.network.syncher.EntityDataSerializer<net.minecraft.nbt.CompoundTag>> COMPOUND_TAG =
+            SERIALIZERS.register("compound_tag", () -> net.minecraft.network.syncher.EntityDataSerializer.forValueType(net.minecraft.network.codec.ByteBufCodecs.COMPOUND_TAG));
+
     public static final DeferredHolder<EntityType<?>, EntityType<CorpseEntity>> CORPSE = ENTITIES.registerEntityType("corpse",
             CorpseEntity::new, MobCategory.MISC, b -> b
                     .sized(0.6F, 0.6F)
@@ -82,6 +88,7 @@ public final class ModRegistry {
     }
 
     static void register(IEventBus bus) {
+        SERIALIZERS.register(bus);
         ENTITIES.register(bus);
         ITEMS.register(bus);
         bus.addListener((net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent e) -> {

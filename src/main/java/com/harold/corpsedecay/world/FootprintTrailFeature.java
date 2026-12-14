@@ -54,7 +54,7 @@ public class FootprintTrailFeature extends ModFeature {
     private static BlockPos onFloor(WorldGenLevel level, BlockPos p) {
         for (int dy : new int[] {0, 1, -1, 2, -2}) {
             BlockPos q = p.above(dy);
-            if (level.getBlockState(q).isSolidRender(level, q) && level.getBlockState(q.above()).isAir()) return q;
+            if (level.getBlockState(q).isSolidRender() && level.getBlockState(q.above()).isAir()) return q;
         }
         return null;
     }
@@ -62,12 +62,12 @@ public class FootprintTrailFeature extends ModFeature {
     private static BlockPos caveFloor(WorldGenLevel level, BlockPos origin) {
         BlockPos.MutableBlockPos p = origin.mutable();
         for (int i = 0; i < 24; i++) {
-            if (level.getBlockState(p).isSolidRender(level, p) && level.getBlockState(p.above()).isAir()
+            if (level.getBlockState(p).isSolidRender() && level.getBlockState(p.above()).isAir()
                     && !level.canSeeSkyFromBelowWater(p.above())) {
                 return p.immutable();
             }
             p.move(0, -1, 0);
-            if (p.getY() <= level.getMinBuildHeight() + 2) return null;
+            if (p.getY() <= level.getMinY() + 2) return null;
         }
         return null;
     }

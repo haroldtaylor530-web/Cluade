@@ -46,7 +46,7 @@ import net.minecraft.world.phys.Vec3;
 public class RemainsFeature extends ModFeature {
     public enum Where { CAVE, SURFACE, NETHER, END }
 
-    public static final Identifier CHEST_LOOT = Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "chests/remains");
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> CHEST_LOOT = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "chests/remains"));
     private static final TagKey<Biome> SANDY = TagKey.create(net.minecraft.core.registries.Registries.BIOME,
             Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "sandy"));
 
@@ -124,7 +124,7 @@ public class RemainsFeature extends ModFeature {
             case END -> CorpseKind.END_REMAINS_MOBS;
             default -> CorpseKind.REMAINS_MOBS;
         };
-        Optional<HolderSet.Named<EntityType<?>>> set = BuiltInRegistries.ENTITY_TYPE.getTag(tag);
+        Optional<HolderSet.Named<EntityType<?>>> set = BuiltInRegistries.ENTITY_TYPE.get(tag);
         if (set.isEmpty() || set.get().size() == 0) return null;
         return set.get().getRandomElement(rand).map(Holder::value).orElse(null);
     }
@@ -139,7 +139,7 @@ public class RemainsFeature extends ModFeature {
                     : below.is(Blocks.DEEPSLATE) || below.is(Blocks.TUFF) ? CorpseEntity.DARK
                     : below.is(BlockTags.SAND) || below.is(Blocks.SANDSTONE) ? CorpseEntity.SANDY
                     : rand.nextFloat() < 0.4F ? CorpseEntity.DARK : CorpseEntity.OLD;
-            case SURFACE -> biome.is(SANDY) || biome.value().coldEnoughToSnow(floor.above()) ? CorpseEntity.BLEACHED
+            case SURFACE -> biome.is(SANDY) || biome.value().coldEnoughToSnow(floor.above(), level.getSeaLevel()) ? CorpseEntity.BLEACHED
                     : lush(biome) || rand.nextFloat() < 0.3F ? CorpseEntity.MOSSY : CorpseEntity.OLD;
         };
     }
@@ -231,16 +231,16 @@ public class RemainsFeature extends ModFeature {
                 } else if (biome.is(SANDY)) {
                     around(level, floor, rand, rand.nextInt(3), Blocks.DEAD_BUSH);
                     if (rand.nextFloat() < 0.3F) cactus(level, floor, rand);
-                } else if (biome.value().coldEnoughToSnow(floor.above())) {
+                } else if (biome.value().coldEnoughToSnow(floor.above(), level.getSeaLevel())) {
                     for (int i = 0; i < 2; i++) body.addGrowth(Blocks.SNOW, 0.6F, rand);
                     around(level, floor, rand, 3 + rand.nextInt(3), Blocks.SNOW);
                 } else if (lush(biome)) {
                     growOn(body, rand, Blocks.BROWN_MUSHROOM, Blocks.MOSS_CARPET);
                     if (rand.nextBoolean()) growOn(body, rand, Blocks.MOSS_CARPET, Blocks.FERN);
-                    around(level, floor, rand, 2 + rand.nextInt(3), Blocks.FERN, Blocks.BROWN_MUSHROOM, Blocks.GRASS);
+                    around(level, floor, rand, 2 + rand.nextInt(3), Blocks.FERN, Blocks.BROWN_MUSHROOM, Blocks.SHORT_GRASS);
                 } else if (!biome.is(BiomeTags.IS_BEACH)) {
-                    if (rand.nextBoolean()) body.addGrowth(Blocks.GRASS, 0.55F, rand);
-                    around(level, floor, rand, 2 + rand.nextInt(3), Blocks.GRASS, Blocks.GRASS, Blocks.FERN);
+                    if (rand.nextBoolean()) body.addGrowth(Blocks.SHORT_GRASS, 0.55F, rand);
+                    around(level, floor, rand, 2 + rand.nextInt(3), Blocks.SHORT_GRASS, Blocks.SHORT_GRASS, Blocks.FERN);
                 }
             }
         }
@@ -296,7 +296,7 @@ public class RemainsFeature extends ModFeature {
             if (p == null) continue;
             BlockState chest = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.from2DDataValue(rand.nextInt(4)));
             level.setBlock(p, chest, 2);
-            RandomizableContainerBlockEntity.setLootTable(level, rand, p, CHEST_LOOT);
+            net.minecraft.world.RandomizableContainer.setBlockEntityLootTable(level, rand, p, CHEST_LOOT);
             return;
         }
     }
@@ -313,7 +313,7 @@ public class RemainsFeature extends ModFeature {
                 return p.immutable();
             }
             p.move(0, -1, 0);
-            if (p.getY() <= level.getMinBuildHeight() + 2) return null;
+            if (p.getY() <= level.getMinY() + 2) return null;
         }
         return null;
     }

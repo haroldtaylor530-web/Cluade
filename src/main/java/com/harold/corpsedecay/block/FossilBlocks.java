@@ -21,7 +21,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
-import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -63,36 +62,36 @@ public final class FossilBlocks {
 
     public static final int BONE = 0, SMALL = 1, PRINT = 2, CAMBRIAN = 3, PAINTING = 4;
 
-    private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(BuiltInRegistries.BLOCK, CorpseDecay.MODID);
-    private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(BuiltInRegistries.ITEM, CorpseDecay.MODID);
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(CorpseDecay.MODID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CorpseDecay.MODID);
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, CorpseDecay.MODID);
 
-    private static final Map<Host, Map<String, RegistryObject<Block>>> ALL = new EnumMap<>(Host.class);
+    private static final Map<Host, Map<String, DeferredHolder<Block, Block>>> ALL = new EnumMap<>(Host.class);
     private static final Map<String, Integer> KIND = new LinkedHashMap<>();
     private static final Map<String, Boolean> POINTS = new LinkedHashMap<>();
-    private static final List<RegistryObject<Block>> EXTRAS = new ArrayList<>();
+    private static final List<DeferredHolder<Block, Block>> EXTRAS = new ArrayList<>();
 
-    public static final RegistryObject<Block> SHALE;
-    public static final RegistryObject<Block> LIMESTONE;
-    public static final RegistryObject<Block> CHALK;
-    public static final RegistryObject<Block> CHALK_FLINT;
-    public static final RegistryObject<Block> COAL_SEAM;
-    public static final RegistryObject<Block> LIGNITE;
-    public static final RegistryObject<Block> PERMAFROST;
-    public static final RegistryObject<Block> TAR;
-    private static final List<RegistryObject<Block>> ROCKS = new ArrayList<>();
-    public static final RegistryObject<Block> AMBER;
-    public static final RegistryObject<Block> AMBER_MOSQUITO;
-    public static final RegistryObject<Block> AMBER_BEETLE;
-    public static final RegistryObject<Block> PETRIFIED_LOG;
-    public static final RegistryObject<Block> PETRIFIED_WOOD;
-    public static final RegistryObject<Block> FOSSIL_EGG;
+    public static final DeferredHolder<Block, Block> SHALE;
+    public static final DeferredHolder<Block, Block> LIMESTONE;
+    public static final DeferredHolder<Block, Block> CHALK;
+    public static final DeferredHolder<Block, Block> CHALK_FLINT;
+    public static final DeferredHolder<Block, Block> COAL_SEAM;
+    public static final DeferredHolder<Block, Block> LIGNITE;
+    public static final DeferredHolder<Block, Block> PERMAFROST;
+    public static final DeferredHolder<Block, Block> TAR;
+    private static final List<DeferredHolder<Block, Block>> ROCKS = new ArrayList<>();
+    public static final DeferredHolder<Block, Block> AMBER;
+    public static final DeferredHolder<Block, Block> AMBER_MOSQUITO;
+    public static final DeferredHolder<Block, Block> AMBER_BEETLE;
+    public static final DeferredHolder<Block, Block> PETRIFIED_LOG;
+    public static final DeferredHolder<Block, Block> PETRIFIED_WOOD;
+    public static final DeferredHolder<Block, Block> FOSSIL_EGG;
     /** bone turned to stone, as the old whales in the desert are */
-    public static final RegistryObject<Block> FOSSIL_BONE;
-    public static final RegistryObject<Item> FLINT_HAND_AXE;
-    public static final RegistryObject<Item> BONE_FLUTE;
-    public static final RegistryObject<Item> OCHRE;
-    private static final List<RegistryObject<Item>> LOOSE_ITEMS = new ArrayList<>();
+    public static final DeferredHolder<Block, Block> FOSSIL_BONE;
+    public static final DeferredHolder<Item, Item> FLINT_HAND_AXE;
+    public static final DeferredHolder<Item, Item> BONE_FLUTE;
+    public static final DeferredHolder<Item, Item> OCHRE;
+    private static final List<DeferredHolder<Item, Item>> LOOSE_ITEMS = new ArrayList<>();
 
     static {
         for (Object[] p : FossilShapes.PIECES) {
@@ -100,99 +99,94 @@ public final class FossilBlocks {
             POINTS.put((String) p[0], (Boolean) p[2]);
         }
         // the rocks of the formations, registered before the fossils set in them
-        SHALE = rock("shale", () -> new Block(BlockBehaviour.Properties.copy(Blocks.STONE).mapColor(MapColor.COLOR_GRAY)));
-        LIMESTONE = rock("limestone", () -> new Block(BlockBehaviour.Properties.copy(Blocks.STONE).mapColor(MapColor.SAND)));
-        CHALK = rock("chalk", () -> new Block(BlockBehaviour.Properties.copy(Blocks.CALCITE).mapColor(MapColor.QUARTZ)));
-        CHALK_FLINT = rock("chalk_flint", () -> new Block(BlockBehaviour.Properties.copy(Blocks.CALCITE).mapColor(MapColor.QUARTZ)));
-        COAL_SEAM = rock("coal_seam", () -> new net.minecraft.world.level.block.DropExperienceBlock(
-                BlockBehaviour.Properties.copy(Blocks.COAL_ORE).mapColor(MapColor.COLOR_BLACK), net.minecraft.util.valueproviders.UniformInt.of(0, 2)));
-        LIGNITE = rock("lignite", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(1.0F, 3F)
-                .sound(SoundType.TUFF)));
-        PERMAFROST = rock("permafrost", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(1.2F, 3F)
-                .sound(SoundType.GRAVEL).friction(0.8F)));
-        TAR = rock("tar", () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.6F)
-                .sound(SoundType.HONEY_BLOCK).speedFactor(0.35F).jumpFactor(0.4F)));
+        SHALE = rock("shale", p -> new Block(p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.COLOR_GRAY));
+        LIMESTONE = rock("limestone", p -> new Block(p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).mapColor(MapColor.SAND));
+        CHALK = rock("chalk", p -> new Block(p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CALCITE).mapColor(MapColor.QUARTZ));
+        CHALK_FLINT = rock("chalk_flint", p -> new Block(p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.CALCITE).mapColor(MapColor.QUARTZ));
+        COAL_SEAM = rock("coal_seam", p -> new net.minecraft.world.level.block.DropExperienceBlock(net.minecraft.util.valueproviders.UniformInt.of(0, 2), p), () -> BlockBehaviour.Properties.ofFullCopy(Blocks.COAL_ORE).mapColor(MapColor.COLOR_BLACK));
+        LIGNITE = rock("lignite", p -> new Block(p), () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(1.0F, 3F)
+                .sound(net.minecraft.world.level.block.sounds.BlockSoundSets.TUFF));
+        PERMAFROST = rock("permafrost", p -> new Block(p), () -> BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(1.2F, 3F)
+                .sound(net.minecraft.world.level.block.sounds.BlockSoundSets.GRAVEL).friction(0.8F));
+        TAR = rock("tar", p -> new Block(p), () -> BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.6F)
+                .sound(net.minecraft.world.level.block.sounds.BlockSoundSets.HONEY_BLOCK).speedFactor(0.35F).jumpFactor(0.4F));
         Map<String, java.util.Set<String>> only = new java.util.HashMap<>();
         for (String[] hp : FossilShapes.HOST_PIECES) {
             only.put(hp[0], new java.util.HashSet<>(java.util.Arrays.asList(hp).subList(1, hp.length)));
         }
         for (Host host : Host.values()) {
-            Map<String, RegistryObject<Block>> m = new LinkedHashMap<>();
+            Map<String, DeferredHolder<Block, Block>> m = new LinkedHashMap<>();
             for (String piece : KIND.keySet()) {
                 if (only.containsKey(host.id) && !only.get(host.id).contains(piece)) continue;
                 String name = host.id + "_" + piece + "_fossil";
                 int kind = KIND.get(piece);
                 boolean points = POINTS.get(piece);
-                RegistryObject<Block> b = BLOCKS.register(name, () -> {
-                    BlockBehaviour.Properties p = BlockBehaviour.Properties.copy(host.rock());
-                    return kind == PAINTING ? new Painting(p) : kind == PRINT ? new Print(p) : points ? new Pointing(p) : new Block(p);
-                });
-                ITEMS.register(name, () -> new BlockItem(b.get(), new Item.Properties()));
+                DeferredHolder<Block, Block> b = BLOCKS.registerBlock(name,
+                        p -> kind == PAINTING ? new Painting(p) : kind == PRINT ? new Print(p) : points ? new Pointing(p) : new Block(p),
+                        () -> BlockBehaviour.Properties.ofFullCopy(host.rock()));
+                ITEMS.registerSimpleBlockItem(b);
                 m.put(piece, b);
             }
             ALL.put(host, m);
         }
-        AMBER = extra("amber", () -> new Block(amberProps()));
-        AMBER_MOSQUITO = extra("amber_mosquito", () -> new Block(amberProps()));
-        AMBER_BEETLE = extra("amber_beetle", () -> new Block(amberProps()));
-        PETRIFIED_LOG = extra("petrified_log", () -> new RotatedPillarBlock(petrifiedProps()));
-        PETRIFIED_WOOD = extra("petrified_wood", () -> new Block(petrifiedProps()));
-        FOSSIL_BONE = extra("fossil_bone", () -> new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SAND)
-                .strength(2.5F, 6F).sound(SoundType.BONE_BLOCK).requiresCorrectToolForDrops()));
-        FOSSIL_EGG = extra("fossil_egg", () -> new FossilEggBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SAND)
-                .strength(1.5F, 6F).sound(SoundType.BONE_BLOCK).noOcclusion()));
-        FLINT_HAND_AXE = item("flint_hand_axe", () -> new net.minecraft.world.item.AxeItem(net.minecraft.world.item.Tiers.STONE, 6F, -3.2F,
-                new Item.Properties()));
-        BONE_FLUTE = item("bone_flute", () -> new BoneFluteItem(new Item.Properties().stacksTo(1)));
-        OCHRE = item("ochre", () -> new Item(new Item.Properties()));
+        AMBER = extra("amber", p -> new Block(p), () -> amberProps());
+        AMBER_MOSQUITO = extra("amber_mosquito", p -> new Block(p), () -> amberProps());
+        AMBER_BEETLE = extra("amber_beetle", p -> new Block(p), () -> amberProps());
+        PETRIFIED_LOG = extra("petrified_log", p -> new RotatedPillarBlock(p), () -> petrifiedProps());
+        PETRIFIED_WOOD = extra("petrified_wood", p -> new Block(p), () -> petrifiedProps());
+        FOSSIL_BONE = extra("fossil_bone", p -> new RotatedPillarBlock(p), () -> BlockBehaviour.Properties.of().mapColor(MapColor.SAND)
+                .strength(2.5F, 6F).sound(net.minecraft.world.level.block.sounds.BlockSoundSets.BONE_BLOCK).requiresCorrectToolForDrops());
+        FOSSIL_EGG = extra("fossil_egg", p -> new FossilEggBlock(p), () -> BlockBehaviour.Properties.of().mapColor(MapColor.SAND)
+                .strength(1.5F, 6F).sound(net.minecraft.world.level.block.sounds.BlockSoundSets.BONE_BLOCK).noOcclusion());
+        FLINT_HAND_AXE = item("flint_hand_axe", Item::new, p -> p.axe(net.minecraft.world.item.ToolMaterial.STONE, 6F, -3.2F));
+        BONE_FLUTE = item("bone_flute", BoneFluteItem::new, p -> p.stacksTo(1));
+        OCHRE = item("ochre", Item::new, p -> p);
         TABS.register("fossils", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup." + CorpseDecay.MODID + ".fossils"))
                 .icon(() -> new ItemStack(get(Host.STONE, "horn_skull")))
                 .displayItems((params, out) -> {
-                    for (RegistryObject<Block> b : ROCKS) out.accept(b.get());
+                    for (DeferredHolder<Block, Block> b : ROCKS) out.accept(b.get());
                     for (Host h : Host.values()) {
-                        for (RegistryObject<Block> b : ALL.get(h).values()) out.accept(b.get());
+                        for (DeferredHolder<Block, Block> b : ALL.get(h).values()) out.accept(b.get());
                     }
-                    for (RegistryObject<Block> b : EXTRAS) out.accept(b.get());
-                    for (RegistryObject<Item> i : LOOSE_ITEMS) out.accept(i.get());
+                    for (DeferredHolder<Block, Block> b : EXTRAS) out.accept(b.get());
+                    for (DeferredHolder<Item, Item> i : LOOSE_ITEMS) out.accept(i.get());
                 })
                 .build());
     }
 
     private static BlockBehaviour.Properties amberProps() {
-        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1.2F, 3F).sound(SoundType.CALCITE);
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_ORANGE).strength(1.2F, 3F).sound(net.minecraft.world.level.block.sounds.BlockSoundSets.CALCITE);
     }
 
     private static BlockBehaviour.Properties petrifiedProps() {
-        return BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(2.5F, 6F).sound(SoundType.STONE)
+        return BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(2.5F, 6F).sound(net.minecraft.world.level.block.sounds.BlockSoundSets.STONE)
                 .requiresCorrectToolForDrops();
     }
 
-    private static RegistryObject<Block> rock(String name, java.util.function.Supplier<Block> make) {
-        RegistryObject<Block> b = BLOCKS.register(name, make);
-        if (name.equals("lignite")) {
-            ITEMS.register(name, () -> new BlockItem(b.get(), new Item.Properties()) {
-                @Override
-                public int getBurnTime(ItemStack stack, net.minecraft.world.item.crafting.RecipeType<?> type) {
-                    return 4000; // brown coal: burns a while, less than a block of coal
-                }
-            });
-        } else {
-            ITEMS.register(name, () -> new BlockItem(b.get(), new Item.Properties()));
-        }
+    // (lignite burns in furnaces through data/neoforge/data_maps/item/furnace_fuels.json)
+    @SuppressWarnings("unchecked")
+    private static DeferredHolder<Block, Block> rock(String name, java.util.function.Function<BlockBehaviour.Properties, ? extends Block> make,
+            java.util.function.Supplier<BlockBehaviour.Properties> props) {
+        DeferredHolder<Block, Block> b = (DeferredHolder<Block, Block>) (DeferredHolder<Block, ?>) BLOCKS.registerBlock(name, make, props);
+        ITEMS.registerSimpleBlockItem(b);
         ROCKS.add(b);
         return b;
     }
 
-    private static RegistryObject<Block> extra(String name, java.util.function.Supplier<Block> make) {
-        RegistryObject<Block> b = BLOCKS.register(name, make);
-        ITEMS.register(name, () -> new BlockItem(b.get(), new Item.Properties()));
+    @SuppressWarnings("unchecked")
+    private static DeferredHolder<Block, Block> extra(String name, java.util.function.Function<BlockBehaviour.Properties, ? extends Block> make,
+            java.util.function.Supplier<BlockBehaviour.Properties> props) {
+        DeferredHolder<Block, Block> b = (DeferredHolder<Block, Block>) (DeferredHolder<Block, ?>) BLOCKS.registerBlock(name, make, props);
+        ITEMS.registerSimpleBlockItem(b);
         EXTRAS.add(b);
         return b;
     }
 
-    private static RegistryObject<Item> item(String name, java.util.function.Supplier<Item> make) {
-        RegistryObject<Item> i = ITEMS.register(name, make);
+    @SuppressWarnings("unchecked")
+    private static DeferredHolder<Item, Item> item(String name, java.util.function.Function<Item.Properties, ? extends Item> make,
+            java.util.function.UnaryOperator<Item.Properties> props) {
+        DeferredHolder<Item, Item> i = (DeferredHolder<Item, Item>) (DeferredHolder<Item, ?>) ITEMS.registerItem(name, make, props);
         LOOSE_ITEMS.add(i);
         return i;
     }
@@ -238,13 +232,13 @@ public final class FossilBlocks {
     /** All the fossil blocks for one rock. */
     public static List<Block> all(Host host) {
         List<Block> out = new ArrayList<>();
-        for (RegistryObject<Block> b : ALL.get(host).values()) out.add(b.get());
+        for (DeferredHolder<Block, Block> b : ALL.get(host).values()) out.add(b.get());
         return out;
     }
 
     public static List<Block> extras() {
         List<Block> out = new ArrayList<>();
-        for (RegistryObject<Block> b : EXTRAS) out.add(b.get());
+        for (DeferredHolder<Block, Block> b : EXTRAS) out.add(b.get());
         return out;
     }
 
@@ -255,10 +249,10 @@ public final class FossilBlocks {
         if (rock.is(Blocks.SANDSTONE) || rock.is(Blocks.SAND)) return Host.SANDSTONE;
         if (rock.is(Blocks.RED_SANDSTONE) || rock.is(Blocks.RED_SAND)) return Host.RED_SANDSTONE;
         if (rock.is(Blocks.TERRACOTTA)) return Host.TERRACOTTA;
-        if (SHALE.isPresent() && rock.is(SHALE.get())) return Host.SHALE;
-        if (LIMESTONE.isPresent() && rock.is(LIMESTONE.get())) return Host.LIMESTONE;
-        if (CHALK.isPresent() && rock.is(CHALK.get())) return Host.CHALK;
-        if (PERMAFROST.isPresent() && rock.is(PERMAFROST.get())) return Host.PERMAFROST;
+        if (SHALE.isBound() && rock.is(SHALE.get())) return Host.SHALE;
+        if (LIMESTONE.isBound() && rock.is(LIMESTONE.get())) return Host.LIMESTONE;
+        if (CHALK.isBound() && rock.is(CHALK.get())) return Host.CHALK;
+        if (PERMAFROST.isBound() && rock.is(PERMAFROST.get())) return Host.PERMAFROST;
         return null;
     }
 

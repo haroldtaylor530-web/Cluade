@@ -167,7 +167,7 @@ public class WhaleFeature extends ModFeature {
             flesh = r < 0.3F ? 0.5F + rand.nextFloat() * 0.35F : r < 0.7F ? 0.1F + rand.nextFloat() * 0.25F : 0F;
         }
         whole = flesh > 0.45F ? 0.92F + rand.nextFloat() * 0.08F : flesh > 0 ? 0.8F + rand.nextFloat() * 0.15F : 0.65F + rand.nextFloat() * 0.2F;
-        var whale = com.harold.corpsedecay.ModRegistry.WHALE.get().create(level.getLevel());
+        var whale = com.harold.corpsedecay.ModRegistry.WHALE.get().create(level.getLevel(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
         if (whale == null) return null;
         float length = switch (kind) {
             case SPERM -> 17 + rand.nextFloat() * 5;
@@ -193,7 +193,7 @@ public class WhaleFeature extends ModFeature {
             BlockState g = level.getBlockState(top);
             if (g.is(BlockTags.SAND) || g.is(Blocks.GRAVEL) || g.is(Blocks.CLAY) || g.is(BlockTags.DIRT)) {
                 float m = rand.nextFloat();
-                level.setBlock(top, (m < 0.5F ? Blocks.CALCITE : m < 0.75F ? Blocks.YELLOW_TERRACOTTA : Blocks.ORANGE_TERRACOTTA).defaultBlockState(), 2);
+                level.setBlock(top, (m < 0.5F ? Blocks.CALCITE : m < 0.75F ? Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.YELLOW) : Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.ORANGE)).defaultBlockState(), 2);
             }
             if (pickles < 6 && i % 5 == 0 && level.getBlockState(top.above()).is(Blocks.WATER)) {
                 level.setBlock(top.above(), Blocks.SEA_PICKLE.defaultBlockState().setValue(SeaPickleBlock.PICKLES, 1 + rand.nextInt(4))

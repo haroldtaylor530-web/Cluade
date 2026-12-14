@@ -29,7 +29,6 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.saveddata.SavedData;
-import net.minecraftforge.event.TickEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 
@@ -75,11 +74,11 @@ public final class LateCrews {
         if (!(e.getLevel() instanceof ServerLevel level) || !Config.REMAINS.get()) return;
         if (!(e.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk chunk)) return;
         if (chunk.getAllStarts().isEmpty()) return;
-        Registry<Structure> reg = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        Registry<Structure> reg = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         for (var entry : chunk.getAllStarts().entrySet()) {
             Structure s = entry.getKey();
             StructureStart start = entry.getValue();
-            if (start == null || !start.isValid() || !reg.wrapAsHolder(s).is(LATE_CREWS)) continue;
+            if (start == null || start.getPieces().isEmpty() || !reg.getResourceKey(s).flatMap(reg::get).map(h -> h.is(LATE_CREWS)).orElse(false)) continue;
             String key = key(level, reg.getKey(s), start.getChunkPos());
             if (QUEUED.contains(key) || Done.of(level).done.contains(key)) continue;
             QUEUED.add(key);
@@ -88,19 +87,19 @@ public final class LateCrews {
     }
 
     private static String key(ServerLevel level, Identifier id, ChunkPos pos) {
-        return level.dimension().location() + "|" + id + "|" + pos.x + "," + pos.z;
+        return level.dimension().identifier() + "|" + id + "|" + pos.x() + "," + pos.z();
     }
 
     @SubscribeEvent
-    public static void onTick(TickEvent.ServerTickEvent e) {
-        if (e.phase != TickEvent.Phase.END || PENDING.isEmpty()) return;
+    public static void onTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) {
+        if (PENDING.isEmpty()) return;
         for (Iterator<Pending> it = PENDING.iterator(); it.hasNext(); ) {
             Pending p = it.next();
             ServerLevel level = p.level;
             if (level.getGameTime() < p.due) continue;
             BoundingBox box = p.start.getBoundingBox();
             ChunkPos sp = p.start.getChunkPos();
-            if (level.getChunkSource().getChunkNow(sp.x, sp.z) == null) {
+            if (level.getChunkSource().getChunkNow(sp.x(), sp.z()) == null) {
                 // gone again before we got to it: it'll come back round when it next loads
                 it.remove();
                 QUEUED.remove(p.key);
@@ -129,7 +128,7 @@ public final class LateCrews {
         List<BoundingBox> boxes = new ArrayList<>();
         for (StructurePiece piece : start.getPieces()) boxes.add(piece.getBoundingBox());
         if (boxes.isEmpty()) boxes.add(start.getBoundingBox());
-        long seed = level.getSeed() ^ (start.getChunkPos().toLong() * 0x9E3779B97F4A7C15L) ^ 0x1A7EL;
+        long seed = level.getSeed() ^ (start.getChunkPos().pack() * 0x9E3779B97F4A7C15L) ^ 0x1A7EL;
         return PirateFeature.crewIn(level, boxes, null, RandomSource.create(seed), true);
     }
 
@@ -139,13 +138,17 @@ public final class LateCrews {
 
         static Done of(ServerLevel level) {
             ServerLevel overworld = level.getServer().overworld();
-            return overworld.getDataStorage().computeIfAbsent(Done::load, Done::new, "corpsedecay_late_crews");
+            return overworld.getDataStorage().computeIfAbsent(TYPE);
         }
+
+        static final com.mojang.serialization.Codec<Done> CODEC = CompoundTag.CODEC.xmap(Done::load, d -> d.save(new CompoundTag()));
+        static final net.minecraft.world.level.saveddata.SavedDataType<Done> TYPE = new net.minecraft.world.level.saveddata.SavedDataType<>(
+                Identifier.fromNamespaceAndPath(com.harold.corpsedecay.CorpseDecay.MODID, "late_crews"), Done::new, CODEC);
 
         static Done load(CompoundTag tag) {
             Done d = new Done();
-            ListTag list = tag.getList("Done", Tag.TAG_STRING);
-            for (int i = 0; i < list.size(); i++) d.done.add(list.getString(i));
+            ListTag list = tag.getListOrEmpty("Done");
+            for (int i = 0; i < list.size(); i++) d.done.add(list.getStringOr(i, ""));
             return d;
         }
 
@@ -153,8 +156,7 @@ public final class LateCrews {
             if (done.add(key)) setDirty();
         }
 
-        @Override
-        public CompoundTag save(CompoundTag tag) {
+        CompoundTag save(CompoundTag tag) {
             ListTag list = new ListTag();
             for (String s : done) list.add(StringTag.valueOf(s));
             tag.put("Done", list);

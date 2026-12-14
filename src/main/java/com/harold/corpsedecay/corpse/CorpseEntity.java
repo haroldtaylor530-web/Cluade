@@ -50,11 +50,11 @@ import net.minecraft.world.phys.Vec3;
  */
 public class CorpseEntity extends Entity {
     private static final EntityDataAccessor<String> MOB_TYPE = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.STRING);
-    private static final EntityDataAccessor<CompoundTag> RENDER_TAG = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<CompoundTag> RENDER_TAG = SynchedEntityData.defineId(CorpseEntity.class, com.harold.corpsedecay.ModRegistry.COMPOUND_TAG.get());
     private static final EntityDataAccessor<Float> BODY_W = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> BODY_H = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> BODY_D = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Quaternionf> ORIENT = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.QUATERNION);
+    private static final EntityDataAccessor<org.joml.Quaternionfc> ORIENT = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.QUATERNION);
     private static final EntityDataAccessor<Boolean> SETTLED = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Long> DEATH_TIME = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Long> BURN_TIME = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.LONG);
@@ -64,10 +64,10 @@ public class CorpseEntity extends Entity {
     private static final EntityDataAccessor<Float> SQUASH = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Byte> MATERIAL = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Integer> LOOT_MASK = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<CompoundTag> ARROWS = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.COMPOUND_TAG);
-    private static final EntityDataAccessor<CompoundTag> DECOR = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<CompoundTag> ARROWS = SynchedEntityData.defineId(CorpseEntity.class, com.harold.corpsedecay.ModRegistry.COMPOUND_TAG.get());
+    private static final EntityDataAccessor<CompoundTag> DECOR = SynchedEntityData.defineId(CorpseEntity.class, com.harold.corpsedecay.ModRegistry.COMPOUND_TAG.get());
     /** limbs held still in a pose (part name -> x, y, z angles) for a body frozen where it stood */
-    private static final EntityDataAccessor<CompoundTag> FIGURE = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<CompoundTag> FIGURE = SynchedEntityData.defineId(CorpseEntity.class, com.harold.corpsedecay.ModRegistry.COMPOUND_TAG.get());
     private static final EntityDataAccessor<Byte> MUMMY = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.BYTE);
     /** {@link #FREE}, {@link #PINNED}, {@link #TIED} or {@link #HANGING} */
     private static final EntityDataAccessor<Byte> STATE = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.BYTE);
@@ -90,7 +90,7 @@ public class CorpseEntity extends Entity {
     /** how many stacks of a mob's drops its body holds */
     public static final int STORE = CorpseLoot.SIZE;
     public static final int FREE = 0, PINNED = 1, TIED = 2, HANGING = 3;
-    private static final java.util.UUID DRAG_SLOW = java.util.UUID.fromString("6f1c7e43-2d0a-4b8e-9a51-c0b5d3e1a7f2");
+    private static final net.minecraft.resources.Identifier DRAG_SLOW = net.minecraft.resources.Identifier.fromNamespaceAndPath(com.harold.corpsedecay.CorpseDecay.MODID, "dragging_body");
     /** what the mob dropped, kept inside the body */
     private final net.minecraft.core.NonNullList<ItemStack> stored = net.minecraft.core.NonNullList.withSize(STORE, ItemStack.EMPTY);
     private static final byte EVENT_CRUMBLE = 61;
@@ -119,31 +119,31 @@ public class CorpseEntity extends Entity {
     }
 
     @Override
-    protected void defineSynchedData() {
-        entityData.define(MOB_TYPE, "minecraft:pig");
-        entityData.define(RENDER_TAG, new CompoundTag());
-        entityData.define(FIGURE, new CompoundTag());
-        entityData.define(BODY_W, 0.6F);
-        entityData.define(BODY_H, 1.8F);
-        entityData.define(BODY_D, 0.6F);
-        entityData.define(ORIENT, new Quaternionf());
-        entityData.define(SETTLED, false);
-        entityData.define(DEATH_TIME, 0L);
-        entityData.define(BURN_TIME, 0L);
-        entityData.define(DECAY_TICKS, 24000);
-        entityData.define(KIND, (byte) 0);
-        entityData.define(CAUSE, (byte) 0);
-        entityData.define(SQUASH, 1F);
-        entityData.define(MATERIAL, (byte) 0);
-        entityData.define(LOOT_MASK, 0);
-        entityData.define(ARROWS, new CompoundTag());
-        entityData.define(DECOR, new CompoundTag());
-        entityData.define(MUMMY, (byte) 0);
-        entityData.define(STATE, (byte) FREE);
-        entityData.define(ANCHOR, net.minecraft.core.BlockPos.ZERO);
-        entityData.define(HOLDER, -1);
-        entityData.define(ROPED, false);
-        for (EntityDataAccessor<ItemStack> a : EQUIP) entityData.define(a, ItemStack.EMPTY);
+    protected void defineSynchedData(SynchedEntityData.Builder b) {
+        b.define(MOB_TYPE, "minecraft:pig");
+        b.define(RENDER_TAG, new CompoundTag());
+        b.define(FIGURE, new CompoundTag());
+        b.define(BODY_W, 0.6F);
+        b.define(BODY_H, 1.8F);
+        b.define(BODY_D, 0.6F);
+        b.define(ORIENT, new Quaternionf());
+        b.define(SETTLED, false);
+        b.define(DEATH_TIME, 0L);
+        b.define(BURN_TIME, 0L);
+        b.define(DECAY_TICKS, 24000);
+        b.define(KIND, (byte) 0);
+        b.define(CAUSE, (byte) 0);
+        b.define(SQUASH, 1F);
+        b.define(MATERIAL, (byte) 0);
+        b.define(LOOT_MASK, 0);
+        b.define(ARROWS, new CompoundTag());
+        b.define(DECOR, new CompoundTag());
+        b.define(MUMMY, (byte) 0);
+        b.define(STATE, (byte) FREE);
+        b.define(ANCHOR, net.minecraft.core.BlockPos.ZERO);
+        b.define(HOLDER, -1);
+        b.define(ROPED, false);
+        for (EntityDataAccessor<ItemStack> a : EQUIP) b.define(a, ItemStack.EMPTY);
     }
 
     @Override
@@ -276,7 +276,7 @@ public class CorpseEntity extends Entity {
         if (face.getAxis() == net.minecraft.core.Direction.Axis.Y) return false;
         net.minecraft.core.BlockPos wall = hit.getBlockPos();
         if (!level().getBlockState(wall).isFaceSturdy(level(), wall, face)) return false;
-        Vec3 normal = Vec3.atLowerCornerOf(face.getNormal());
+        Vec3 normal = Vec3.atLowerCornerOf(face.getUnitVec3i());
         if (normal.dot(dir) > -0.5) return false;
         Vec3 back = hit.getLocation();
         Vec3 center = new Vec3(back.x, s.feet.y + s.height / 2.0 + 0.15, back.z).add(normal.scale(bodyDepth() / 2.0 + 0.03));
@@ -301,8 +301,8 @@ public class CorpseEntity extends Entity {
         Quaternionf inv = new Quaternionf(to).conjugate();
         for (Tag t : list) {
             CompoundTag a = (CompoundTag) t;
-            Vector3f pos = inv.transform(from.transform(new Vector3f(a.getFloat("X"), 0, a.getFloat("Z"))));
-            Vector3f dir = inv.transform(from.transform(new Vector3f(a.getFloat("DX"), a.getFloat("DY"), a.getFloat("DZ"))));
+            Vector3f pos = inv.transform(from.transform(new Vector3f(a.getFloatOr("X", 0F), 0, a.getFloatOr("Z", 0F))));
+            Vector3f dir = inv.transform(from.transform(new Vector3f(a.getFloatOr("DX", 0F), a.getFloatOr("DY", 0F), a.getFloatOr("DZ", 0F))));
             a.putFloat("X", pos.x);
             a.putFloat("Z", pos.z);
             a.putFloat("DX", dir.x);
@@ -351,7 +351,7 @@ public class CorpseEntity extends Entity {
 
     private static net.minecraft.tags.TagKey<net.minecraft.world.level.biome.Biome> biomeTag(String name) {
         return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BIOME,
-                new net.minecraft.resources.Identifier(com.harold.corpsedecay.CorpseDecay.MODID, name));
+                net.minecraft.resources.Identifier.fromNamespaceAndPath(com.harold.corpsedecay.CorpseDecay.MODID, name));
     }
 
     /**
@@ -383,7 +383,7 @@ public class CorpseEntity extends Entity {
      * thickness into the ground.
      */
     public static CorpseEntity remains(ServerLevel level, EntityType<?> mob, Vec3 ground, net.minecraft.util.RandomSource rand, int material, double sink) {
-        CorpseEntity c = com.harold.corpsedecay.ModRegistry.CORPSE.get().create(level);
+        CorpseEntity c = com.harold.corpsedecay.ModRegistry.CORPSE.get().create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
         if (c == null) return null;
         float w = mob.getWidth(), h = mob.getHeight();
         boolean upright = h > w * 1.9F;
@@ -480,7 +480,7 @@ public class CorpseEntity extends Entity {
         }
         ListTag list = growths().copy();
         CompoundTag t = new CompoundTag();
-        t.putString("Block", String.valueOf(net.minecraft.core.registries.BuiltInRegistries.BLOCKS.getKey(block)));
+        t.putString("Block", String.valueOf(net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block)));
         t.putFloat("X", p[0]);
         t.putFloat("Y", p[1]);
         t.putFloat("Z", p[2]);
@@ -494,7 +494,7 @@ public class CorpseEntity extends Entity {
 
     /** Growths on the body: block id, position from the body's middle in its own frame, scale, yaw. */
     public ListTag growths() {
-        return entityData.get(DECOR).getList("List", Tag.TAG_COMPOUND);
+        return entityData.get(DECOR).getListOrEmpty("List");
     }
 
     /** How far through decay a burnt body jumps to: charred, just short of bare bone. */
@@ -505,7 +505,7 @@ public class CorpseEntity extends Entity {
      * burns for a few seconds and smokes for a while after.
      */
     public void burn() {
-        if (level().isClientSide) return;
+        if (level().isClientSide()) return;
         CorpseKind kind = kind();
         if (kind == CorpseKind.NO_DECAY || kind == CorpseKind.REMAINS) return;
         if (burnTime() > 0) return;
@@ -515,7 +515,7 @@ public class CorpseEntity extends Entity {
             long target = (long) (BURNT_DECAY * decayTicks());
             if (now - deathTime() < target) entityData.set(DEATH_TIME, now - target);
         }
-        setSecondsOnFire(4);
+        igniteForSeconds(4);
     }
 
     /** Game time the body was burnt, or 0 if it never was. */
@@ -555,7 +555,7 @@ public class CorpseEntity extends Entity {
     }
 
     public Quaternionf orientation() {
-        return entityData.get(ORIENT);
+        return new Quaternionf(entityData.get(ORIENT));
     }
 
     public boolean settled() {
@@ -575,7 +575,7 @@ public class CorpseEntity extends Entity {
     }
 
     public ListTag arrows() {
-        return entityData.get(ARROWS).getList("List", Tag.TAG_COMPOUND);
+        return entityData.get(ARROWS).getListOrEmpty("List");
     }
 
     public long deathTime() {
@@ -594,7 +594,7 @@ public class CorpseEntity extends Entity {
     /** 0 = fresh, 1 = bare skeleton. */
     public float decay(float partialTick) {
         double age = level().getGameTime() - deathTime() + partialTick;
-        return (float) Mth.clamp(age / Math.max(1, decayTicks()), 0.0, 1.0);
+        return (float) Math.clamp(age / Math.max(1, decayTicks()), 0.0, 1.0);
     }
 
     // ---- ticking --------------------------------------------------------------------------------
@@ -603,7 +603,7 @@ public class CorpseEntity extends Entity {
     public void tick() {
         super.tick();
         setDeltaMovement(Vec3.ZERO);
-        if (level().isClientSide) {
+        if (level().isClientSide()) {
             if (clientTick != null) clientTick.accept(this);
             return;
         }
@@ -701,10 +701,10 @@ public class CorpseEntity extends Entity {
         wake();
         var speed = player.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
         if (speed != null && speed.getModifier(DRAG_SLOW) == null) {
-            speed.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(DRAG_SLOW, "Dragging a body",
-                    rope ? -0.15 : -0.3, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));
+            speed.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(DRAG_SLOW,
+                    rope ? -0.15 : -0.3, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
         }
-        playSound(rope ? SoundEvents.LEASH_KNOT_PLACE : SoundEvents.ARMOR_EQUIP_LEATHER, 0.8F, 0.8F);
+        playSound(rope ? SoundEvents.LEAD_TIED : SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.8F, 0.8F);
     }
 
     /** Lets go. A lead comes off and drops unless {@code keepRope}. */
@@ -718,7 +718,7 @@ public class CorpseEntity extends Entity {
         entityData.set(HOLDER, -1);
         if (roped() && !keepRope) {
             entityData.set(ROPED, false);
-            if (!level().isClientSide) spawnAtLocation(new ItemStack(Items.LEAD), 0.3F);
+            if (!level().isClientSide()) spawnAtLocation((net.minecraft.server.level.ServerLevel) level(), new ItemStack(Items.LEAD), 0.3F);
         }
     }
 
@@ -769,7 +769,7 @@ public class CorpseEntity extends Entity {
      * post (an animal lies beside it). Returns false if the body isn't on a lead.
      */
     public boolean tieTo(net.minecraft.core.BlockPos fence, Player by) {
-        if (!roped() || level().isClientSide) return false;
+        if (!roped() || level().isClientSide()) return false;
         stopDrag(true);
         boolean up = uprightBody();
         float tall = up ? bodyHeight() * squash() : bodyDepth();
@@ -812,7 +812,7 @@ public class CorpseEntity extends Entity {
             entityData.set(ANCHOR, fence);
             entityData.set(ROPED, true);
             net.minecraft.world.entity.decoration.LeashFenceKnotEntity.getOrCreateKnot(level(), fence);
-            playSound(SoundEvents.LEASH_KNOT_PLACE, 1F, 1F);
+            playSound(SoundEvents.LEAD_TIED, 1F, 1F);
             wake();
             return true;
         }
@@ -826,7 +826,7 @@ public class CorpseEntity extends Entity {
         checkedUpright = true;
         setBoundingBox(makeBoundingBox());
         net.minecraft.world.entity.decoration.LeashFenceKnotEntity.getOrCreateKnot(level(), fence);
-        playSound(SoundEvents.LEASH_KNOT_PLACE, 1F, 1F);
+        playSound(SoundEvents.LEAD_TIED, 1F, 1F);
         return true;
     }
 
@@ -849,8 +849,8 @@ public class CorpseEntity extends Entity {
         net.minecraft.core.BlockPos a = anchor();
         entityData.set(STATE, (byte) FREE);
         entityData.set(ANCHOR, net.minecraft.core.BlockPos.ZERO);
-        if (!figurePose().isEmpty() && figurePose().getBoolean("_sim")) entityData.set(FIGURE, new CompoundTag());
-        if ((st == TIED || st == HANGING) && !level().isClientSide) {
+        if (!figurePose().isEmpty() && figurePose().getBooleanOr("_sim", false)) entityData.set(FIGURE, new CompoundTag());
+        if ((st == TIED || st == HANGING) && !level().isClientSide()) {
             // take the knot off the fence too, unless something else is tied there
             for (var knot : level().getEntitiesOfClass(net.minecraft.world.entity.decoration.LeashFenceKnotEntity.class, new AABB(a))) {
                 boolean used = !level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class, new AABB(a).inflate(10),
@@ -861,12 +861,12 @@ public class CorpseEntity extends Entity {
             }
             if (roped() && dropRope) {
                 entityData.set(ROPED, false);
-                spawnAtLocation(new ItemStack(Items.LEAD), 0.3F);
+                spawnAtLocation((net.minecraft.server.level.ServerLevel) level(), new ItemStack(Items.LEAD), 0.3F);
             } else if (!dropRope) {
                 // still on its lead, which now hangs loose
             }
         }
-        if (st == PINNED && !level().isClientSide) playSound(SoundEvents.ARROW_HIT, 0.6F, 0.7F);
+        if (st == PINNED && !level().isClientSide()) playSound(SoundEvents.ARROW_HIT, 0.6F, 0.7F);
         checkedUpright = false;
         wake();
         if (ragdoll != null) {
@@ -899,7 +899,7 @@ public class CorpseEntity extends Entity {
             render.remove(key);
             entityData.set(RENDER_TAG, render);
         } else {
-            extraLoot.put(key, stack.save(new CompoundTag()));
+            extraLoot.put(key, com.harold.corpsedecay.Nbt.save(stack));
         }
     }
 
@@ -930,7 +930,7 @@ public class CorpseEntity extends Entity {
         entityData.set(STATE, (byte) FREE);
         entityData.set(HOLDER, -1);
         entityData.set(ROPED, false);
-        if (!figurePose().isEmpty() && figurePose().getBoolean("_sim")) entityData.set(FIGURE, new CompoundTag());
+        if (!figurePose().isEmpty() && figurePose().getBooleanOr("_sim", false)) entityData.set(FIGURE, new CompoundTag());
         checkedUpright = false;
         ragdoll = null;
         entityData.set(SETTLED, false);
@@ -940,13 +940,13 @@ public class CorpseEntity extends Entity {
     public void openLoot(Player player) {
         CorpseLoot loot = new CorpseLoot(this);
         net.minecraft.network.chat.Component name = getCustomName() != null ? getCustomName()
-                : EntityType.byString(mobType()).map(EntityType::getDescription).orElse(net.minecraft.network.chat.Component.literal("?"));
+                : com.harold.corpsedecay.Compat.entityType(mobType()).map(EntityType::getDescription).orElse(net.minecraft.network.chat.Component.literal("?"));
         player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inv, p) -> {
             net.minecraft.world.inventory.ChestMenu menu = net.minecraft.world.inventory.ChestMenu.threeRows(id, inv, loot);
             // things can be taken out of a body, not put in
             for (int i = 0; i < CorpseLoot.SIZE; i++) {
                 net.minecraft.world.inventory.Slot old = menu.slots.get(i);
-                net.minecraft.world.inventory.Slot slot = new net.minecraft.world.inventory.Slot(loot, i, old.x, old.y) {
+                net.minecraft.world.inventory.Slot slot = new net.minecraft.world.inventory.Slot(loot, i, old.x, old.y, net.minecraft.world.inventory.Slot.Section.CONTAINER) {
                     @Override
                     public boolean mayPlace(ItemStack stack) {
                         return false;
@@ -957,13 +957,13 @@ public class CorpseEntity extends Entity {
             }
             return menu;
         }, net.minecraft.network.chat.Component.translatable("container.corpsedecay.belongings", name)));
-        playSound(SoundEvents.ARMOR_EQUIP_LEATHER, 0.6F, 0.8F);
+        playSound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.6F, 0.8F);
     }
 
     private void dropStored() {
         for (int i = 0; i < STORE; i++) {
             ItemStack s = stored.get(i);
-            if (!s.isEmpty()) spawnAtLocation(s.copy(), 0.3F);
+            if (!s.isEmpty()) spawnAtLocation((net.minecraft.server.level.ServerLevel) level(), s.copy(), 0.3F);
             stored.set(i, ItemStack.EMPTY);
         }
     }
@@ -986,16 +986,16 @@ public class CorpseEntity extends Entity {
         if (holder() != -1) stopDrag(false);
         boolean mummy = mummy() != 0 && (kind() == CorpseKind.REMAINS || decay(0) > 0.5F);
         if (kind() == CorpseKind.REMAINS && dropLoot) {
-            spawnAtLocation(new ItemStack(Items.BONE, (mummy ? 1 : 2) + random.nextInt(mummy ? 3 : 4)), 0.3F);
-            if (mummy) spawnAtLocation(new ItemStack(Items.LEATHER, 1 + random.nextInt(2)), 0.3F); // the dried skin
+            spawnAtLocation((net.minecraft.server.level.ServerLevel) level(), new ItemStack(Items.BONE, (mummy ? 1 : 2) + random.nextInt(mummy ? 3 : 4)), 0.3F);
+            if (mummy) spawnAtLocation((net.minecraft.server.level.ServerLevel) level(), new ItemStack(Items.LEATHER, 1 + random.nextInt(2)), 0.3F); // the dried skin
         }
         boolean bones = !mummy && (kind() == CorpseKind.BONES || kind() == CorpseKind.REMAINS || decay(0) > 0.75F);
-        ParticleOptions particle = mummy ? new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.LEATHER))
+        ParticleOptions particle = mummy ? new ItemParticleOption(ParticleTypes.ITEM, (Items.LEATHER))
                 : bones ? new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BONE_BLOCK.defaultBlockState())
-                : new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.ROTTEN_FLESH));
+                : new ItemParticleOption(ParticleTypes.ITEM, (Items.ROTTEN_FLESH));
         AABB box = getBoundingBox();
         sl.sendParticles(particle, getX(), getY(), getZ(), 30, box.getXsize() / 3, box.getYsize() / 3, box.getZsize() / 3, 0.05);
-        playSound(bones ? SoundEvents.BONE_BLOCK_BREAK : mummy ? SoundEvents.ARMOR_EQUIP_LEATHER : SoundEvents.HONEY_BLOCK_BREAK, 0.8F, 0.9F);
+        playSound(bones ? com.harold.corpsedecay.Compat.sound("block.bone_block.break") : mummy ? SoundEvents.ARMOR_EQUIP_LEATHER.value() : com.harold.corpsedecay.Compat.sound("block.honey_block.break"), 0.8F, 0.9F);
         level().broadcastEntityEvent(this, EVENT_CRUMBLE);
         discard();
     }
@@ -1017,12 +1017,12 @@ public class CorpseEntity extends Entity {
      * shears cut a tied body down. A body bag puts the body in the bag.
      */
     @Override
-    public InteractionResult interact(Player player, InteractionHand hand) {
+    public InteractionResult interact(Player player, InteractionHand hand, Vec3 location) {
         ItemStack held = player.getItemInHand(hand);
-        boolean client = level().isClientSide;
+        boolean client = level().isClientSide();
         if (held.getItem() instanceof com.harold.corpsedecay.item.BodyBagItem) {
             if (!client) com.harold.corpsedecay.item.BodyBagItem.bag(held, this, player);
-            return InteractionResult.sidedSuccess(client);
+            return InteractionResult.SUCCESS;
         }
         if (held.is(Items.LEAD) && holder() != player.getId()) {
             if (!client) {
@@ -1030,7 +1030,7 @@ public class CorpseEntity extends Entity {
                 if (holder() != -1) stopDrag(true);
                 startDrag(player, true);
             }
-            return InteractionResult.sidedSuccess(client);
+            return InteractionResult.SUCCESS;
         }
         if (held.is(Items.SHEARS) && (roped() || state() == TIED || state() == HANGING)) {
             if (!client) {
@@ -1039,20 +1039,20 @@ public class CorpseEntity extends Entity {
                 if (roped()) stopDrag(false);
                 playSound(SoundEvents.SHEEP_SHEAR, 0.8F, 1.2F);
             }
-            return InteractionResult.sidedSuccess(client);
+            return InteractionResult.SUCCESS;
         }
         if (!held.isEmpty() && hand == InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (hand == InteractionHand.OFF_HAND && !held.isEmpty()) return InteractionResult.PASS;
         if (holder() == player.getId()) {
             if (!client) stopDrag(false);
-            return InteractionResult.sidedSuccess(client);
+            return InteractionResult.SUCCESS;
         }
         if (player.isShiftKeyDown()) {
             if (!client) {
                 if (state() != FREE) unfix(true);
                 else startDrag(player, false);
             }
-            return InteractionResult.sidedSuccess(client);
+            return InteractionResult.SUCCESS;
         }
         if (client) return InteractionResult.SUCCESS;
         if (!hasLoot()) return InteractionResult.PASS;
@@ -1064,7 +1064,7 @@ public class CorpseEntity extends Entity {
         for (ItemStack s : stored) if (!s.isEmpty()) return true;
         if (entityData.get(LOOT_MASK) != 0 || !extraLoot.isEmpty()) return true;
         for (Tag t : arrows()) {
-            if (((CompoundTag) t).getBoolean("Loot")) return true;
+            if (((CompoundTag) t).getBooleanOr("Loot", false)) return true;
         }
         return false;
     }
@@ -1075,15 +1075,15 @@ public class CorpseEntity extends Entity {
         for (int i = 0; i < 6; i++) {
             if ((mask & (1 << i)) == 0) continue;
             ItemStack s = entityData.get(EQUIP[i]);
-            if (!s.isEmpty()) spawnAtLocation(s.copy(), 0.3F);
+            if (!s.isEmpty()) spawnAtLocation((net.minecraft.server.level.ServerLevel) level(), s.copy(), 0.3F);
             entityData.set(EQUIP[i], ItemStack.EMPTY);
         }
         entityData.set(LOOT_MASK, 0);
         if (!extraLoot.isEmpty()) {
             CompoundTag render = renderTag().copy();
-            for (String key : extraLoot.getAllKeys()) {
-                ItemStack s = ItemStack.of(extraLoot.getCompound(key));
-                if (!s.isEmpty()) spawnAtLocation(s, 0.3F);
+            for (String key : extraLoot.keySet()) {
+                ItemStack s = com.harold.corpsedecay.Nbt.stack(extraLoot.getCompoundOrEmpty(key));
+                if (!s.isEmpty()) spawnAtLocation((net.minecraft.server.level.ServerLevel) level(), s, 0.3F);
                 render.remove(key);
             }
             extraLoot = new CompoundTag();
@@ -1093,8 +1093,8 @@ public class CorpseEntity extends Entity {
         boolean changed = false;
         for (Tag t : arrows()) {
             CompoundTag a = (CompoundTag) t;
-            if (a.getBoolean("Loot")) {
-                spawnAtLocation(StuckArrows.item(a), 0.3F);
+            if (a.getBooleanOr("Loot", false)) {
+                spawnAtLocation((net.minecraft.server.level.ServerLevel) level(), StuckArrows.item(a), 0.3F);
                 changed = true;
             } else {
                 kept.add(a);
@@ -1118,7 +1118,7 @@ public class CorpseEntity extends Entity {
     }
 
     @Override
-    public boolean canBeCollidedWith() {
+    public boolean canBeCollidedWith(Entity other) {
         return false;
     }
 
@@ -1127,8 +1127,8 @@ public class CorpseEntity extends Entity {
      * up. Arrows that hit it stay stuck in it.
      */
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (level().isClientSide || isRemoved() || isInvulnerableTo(source)) return false;
+    public boolean hurtServer(net.minecraft.server.level.ServerLevel serverLevel, DamageSource source, float amount) {
+        if (isRemoved() || isInvulnerableToBase(source)) return false;
         if (source.is(DamageTypeTags.IS_FIRE)) {
             burn();
             return false;
@@ -1205,8 +1205,8 @@ public class CorpseEntity extends Entity {
     // ---- bounds -----------------------------------------------------------------------------------
 
     @Override
-    protected AABB makeBoundingBox() {
-        if (!ready) return super.makeBoundingBox();
+    protected AABB makeBoundingBox(Vec3 c) {
+        if (!ready) return super.makeBoundingBox(c);
         float hw = bodyWidth() / 2F, hh = bodyHeight() * squash() / 2F, hd = bodyDepth() / 2F;
         Quaternionf q = orientation();
         Vector3f v = new Vector3f();
@@ -1218,7 +1218,6 @@ public class CorpseEntity extends Entity {
             ey = Math.max(ey, Math.abs(v.y));
             ez = Math.max(ez, Math.abs(v.z));
         }
-        Vec3 c = position();
         return new AABB(c.x - ex, c.y - ey, c.z - ez, c.x + ex, c.y + ey, c.z + ez);
     }
 
@@ -1236,43 +1235,54 @@ public class CorpseEntity extends Entity {
     // ---- saving -----------------------------------------------------------------------------------
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-        entityData.set(MOB_TYPE, tag.getString("MobType"));
-        entityData.set(RENDER_TAG, tag.getCompound("Render"));
-        entityData.set(BODY_W, tag.getFloat("BodyW"));
-        entityData.set(BODY_H, tag.getFloat("BodyH"));
-        entityData.set(BODY_D, tag.contains("BodyD") ? tag.getFloat("BodyD") : tag.getFloat("BodyW"));
-        ListTag o = tag.getList("Orient", Tag.TAG_FLOAT);
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput in) {
+        loadData(in.read("Corpse", CompoundTag.CODEC).orElseGet(CompoundTag::new));
+    }
+
+    @Override
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput out) {
+        CompoundTag tag = new CompoundTag();
+        saveData(tag);
+        out.store("Corpse", CompoundTag.CODEC, tag);
+    }
+
+    private void loadData(CompoundTag tag) {
+        entityData.set(MOB_TYPE, tag.getStringOr("MobType", ""));
+        entityData.set(RENDER_TAG, tag.getCompoundOrEmpty("Render"));
+        entityData.set(BODY_W, tag.getFloatOr("BodyW", 0F));
+        entityData.set(BODY_H, tag.getFloatOr("BodyH", 0F));
+        entityData.set(BODY_D, tag.contains("BodyD") ? tag.getFloatOr("BodyD", 0F) : tag.getFloatOr("BodyW", 0F));
+        ListTag o = tag.getListOrEmpty("Orient");
         if (o.size() == 4) {
-            entityData.set(ORIENT, new Quaternionf(o.getFloat(0), o.getFloat(1), o.getFloat(2), o.getFloat(3)).normalize());
+            entityData.set(ORIENT, new Quaternionf(o.getFloatOr(0, 0F), o.getFloatOr(1, 0F), o.getFloatOr(2, 0F), o.getFloatOr(3, 0F)).normalize());
         }
-        entityData.set(SETTLED, tag.getBoolean("Settled"));
-        entityData.set(DEATH_TIME, tag.getLong("DeathTime"));
-        entityData.set(BURN_TIME, tag.getLong("BurnTime"));
-        entityData.set(CAUSE, tag.getByte("Cause"));
-        entityData.set(SQUASH, tag.contains("Squash") ? tag.getFloat("Squash") : 1F);
-        entityData.set(MATERIAL, tag.getByte("Material"));
-        entityData.set(DECAY_TICKS, Math.max(20, tag.getInt("DecayTicks")));
-        skeletonTicks = tag.getLong("SkeletonTicks");
-        entityData.set(KIND, tag.getByte("Kind"));
-        entityData.set(LOOT_MASK, tag.getInt("LootMask"));
-        ListTag eq = tag.getList("Equipment", Tag.TAG_COMPOUND);
-        for (int i = 0; i < 6 && i < eq.size(); i++) entityData.set(EQUIP[i], ItemStack.of(eq.getCompound(i)));
+        entityData.set(SETTLED, tag.getBooleanOr("Settled", false));
+        entityData.set(DEATH_TIME, tag.getLongOr("DeathTime", 0L));
+        entityData.set(BURN_TIME, tag.getLongOr("BurnTime", 0L));
+        entityData.set(CAUSE, tag.getByteOr("Cause", (byte) 0));
+        entityData.set(SQUASH, tag.contains("Squash") ? tag.getFloatOr("Squash", 0F) : 1F);
+        entityData.set(MATERIAL, tag.getByteOr("Material", (byte) 0));
+        entityData.set(DECAY_TICKS, Math.max(20, tag.getIntOr("DecayTicks", 0)));
+        skeletonTicks = tag.getLongOr("SkeletonTicks", 0L);
+        entityData.set(KIND, tag.getByteOr("Kind", (byte) 0));
+        entityData.set(LOOT_MASK, tag.getIntOr("LootMask", 0));
+        ListTag eq = tag.getListOrEmpty("Equipment");
+        for (int i = 0; i < 6 && i < eq.size(); i++) entityData.set(EQUIP[i], com.harold.corpsedecay.Nbt.stack(eq.getCompoundOrEmpty(i)));
         CompoundTag arrows = new CompoundTag();
-        arrows.put("List", tag.getList("Arrows", Tag.TAG_COMPOUND));
+        arrows.put("List", tag.getListOrEmpty("Arrows"));
         entityData.set(ARROWS, arrows);
         CompoundTag decor = new CompoundTag();
-        decor.put("List", tag.getList("Growths", Tag.TAG_COMPOUND));
+        decor.put("List", tag.getListOrEmpty("Growths"));
         entityData.set(DECOR, decor);
-        entityData.set(MUMMY, tag.getByte("Mummy"));
-        entityData.set(FIGURE, tag.getCompound("Figure"));
-        extraLoot = tag.getCompound("ExtraLoot");
+        entityData.set(MUMMY, tag.getByteOr("Mummy", (byte) 0));
+        entityData.set(FIGURE, tag.getCompoundOrEmpty("Figure"));
+        extraLoot = tag.getCompoundOrEmpty("ExtraLoot");
         for (int i = 0; i < STORE; i++) stored.set(i, ItemStack.EMPTY);
-        ListTag st = tag.getList("Stored", Tag.TAG_COMPOUND);
-        for (int i = 0; i < st.size() && i < STORE; i++) stored.set(i, ItemStack.of(st.getCompound(i)));
-        entityData.set(STATE, tag.getByte("State"));
-        entityData.set(ANCHOR, net.minecraft.core.BlockPos.of(tag.getLong("Anchor")));
-        entityData.set(ROPED, tag.getBoolean("Roped"));
+        ListTag st = tag.getListOrEmpty("Stored");
+        for (int i = 0; i < st.size() && i < STORE; i++) stored.set(i, com.harold.corpsedecay.Nbt.stack(st.getCompoundOrEmpty(i)));
+        entityData.set(STATE, tag.getByteOr("State", (byte) 0));
+        entityData.set(ANCHOR, net.minecraft.core.BlockPos.of(tag.getLongOr("Anchor", 0L)));
+        entityData.set(ROPED, tag.getBooleanOr("Roped", false));
         entityData.set(HOLDER, -1); // nobody is dragging it after a reload
         if (state() != FREE) checkedUpright = true;
         ragdoll = null;
@@ -1280,8 +1290,7 @@ public class CorpseEntity extends Entity {
         lookVersion++;
     }
 
-    @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
+    private void saveData(CompoundTag tag) {
         tag.putString("MobType", mobType());
         if (!figurePose().isEmpty()) tag.put("Figure", figurePose());
         tag.put("Render", renderTag());
@@ -1306,14 +1315,14 @@ public class CorpseEntity extends Entity {
         tag.putByte("Kind", entityData.get(KIND));
         tag.putInt("LootMask", entityData.get(LOOT_MASK));
         ListTag eq = new ListTag();
-        for (int i = 0; i < 6; i++) eq.add(entityData.get(EQUIP[i]).save(new CompoundTag()));
+        for (int i = 0; i < 6; i++) eq.add(com.harold.corpsedecay.Nbt.save(entityData.get(EQUIP[i])));
         tag.put("Equipment", eq);
         tag.put("Arrows", arrows());
         tag.put("Growths", growths());
         tag.putByte("Mummy", entityData.get(MUMMY));
         tag.put("ExtraLoot", extraLoot);
         ListTag st = new ListTag();
-        for (ItemStack s : stored) st.add(s.save(new CompoundTag()));
+        for (ItemStack s : stored) st.add(com.harold.corpsedecay.Nbt.save(s));
         tag.put("Stored", st);
         tag.putByte("State", (byte) state());
         tag.putLong("Anchor", anchor().asLong());
@@ -1321,8 +1330,4 @@ public class CorpseEntity extends Entity {
         tag.putBoolean("Roped", roped());
     }
 
-    @Override
-    public Packet<ClientGamePacketListener> getAddEntityPacket() {
-        return new ClientboundAddEntityPacket(this);
-    }
 }

@@ -14,7 +14,6 @@ import net.minecraft.tags.StructureTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -22,7 +21,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkAccess;
-import net.minecraft.world.level.chunk.ChunkStatus;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -48,19 +47,19 @@ public class PirateFeature extends ModFeature {
 
     @Override
     public boolean place(ModFeature.Ctx ctx) {
-        if (DEBUG) LOG.info("PIRATE feature runs in chunk {}", new ChunkPos(ctx.origin()));
+        if (DEBUG) LOG.info("PIRATE feature runs in chunk {}", ChunkPos.containing(ctx.origin()));
         if (!Config.REMAINS.get()) return false;
         WorldGenLevel level = ctx.level();
-        ChunkPos here = new ChunkPos(ctx.origin());
-        ChunkAccess chunk = level.getChunk(here.x, here.z);
-        Registry<Structure> registry = level.registryAccess().registryOrThrow(Registries.STRUCTURE);
+        ChunkPos here = ChunkPos.containing(ctx.origin());
+        ChunkAccess chunk = level.getChunk(here.x(), here.z());
+        Registry<Structure> registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         boolean any = false;
         for (var e : chunk.getAllReferences().entrySet()) {
             if (!isShipwreck(registry, e.getKey())) continue;
             for (long packed : e.getValue()) {
-                ChunkPos sp = new ChunkPos(packed);
-                StructureStart start = level.getChunk(sp.x, sp.z, ChunkStatus.STRUCTURE_STARTS).getStartForStructure(e.getKey());
-                if (start == null || !start.isValid()) continue;
+                ChunkPos sp = ChunkPos.unpack(packed);
+                StructureStart start = level.getChunk(sp.x(), sp.z(), ChunkStatus.STRUCTURE_STARTS).getStartForStructure(e.getKey());
+                if (start == null || start.getPieces().isEmpty()) continue;
                 List<BoundingBox> boxes = new ArrayList<>();
                 for (StructurePiece piece : start.getPieces()) boxes.add(piece.getBoundingBox());
                 if (DEBUG) LOG.info("PIRATE chunk {} sees ship started in {} with {} pieces, box {}", here, sp, boxes.size(), boxes.get(0));
@@ -108,7 +107,7 @@ public class PirateFeature extends ModFeature {
             BoundingBox box = boxes.get(mine.nextInt(boxes.size()));
             int hx = box.minX() + mine.nextInt(box.getXSpan()), hz = box.minZ() + mine.nextInt(box.getZSpan());
             boolean captain = i == 0 && mine.nextFloat() < 0.75F;
-            ChunkPos home = new ChunkPos(new BlockPos(hx, 0, hz));
+            ChunkPos home = ChunkPos.containing(new BlockPos(hx, 0, hz));
             if (only != null && !home.equals(only)) continue;
             if (DEBUG) LOG.info("PIRATE member {} home {} in box {}", i, home, box);
             // somewhere on a plank floor in that chunk, starting at its spot
@@ -248,7 +247,7 @@ public class PirateFeature extends ModFeature {
         ItemStack s = new ItemStack(item);
         int r = clamp(((colour >> 16) & 255) + rand.nextInt(13) - 6), g = clamp(((colour >> 8) & 255) + rand.nextInt(13) - 6),
                 b = clamp((colour & 255) + rand.nextInt(13) - 6);
-        if (item instanceof DyeableLeatherItem d) d.setColor(s, (r << 16) | (g << 8) | b);
+        s.set(net.minecraft.core.component.DataComponents.DYED_COLOR, new net.minecraft.world.item.component.DyedItemColor((r << 16) | (g << 8) | b));
         return worn(s, rand);
     }
 

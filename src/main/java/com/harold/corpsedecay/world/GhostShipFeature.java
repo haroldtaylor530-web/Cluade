@@ -138,7 +138,7 @@ public class GhostShipFeature extends ModFeature {
     public boolean place(ModFeature.Ctx ctx) {
         if (!Config.REMAINS.get()) return false;
         WorldGenLevel level = ctx.level();
-        ChunkPos cp = new ChunkPos(ctx.origin());
+        ChunkPos cp = ChunkPos.containing(ctx.origin());
         RandomSource rand = ctx.random();
         Kind kind = Kind.pick(rand);
         Direction fwd = Direction.from2DDataValue(rand.nextInt(4));
@@ -277,12 +277,12 @@ public class GhostShipFeature extends ModFeature {
         BlockState hullBlock(int u, int y) {
             int sea = water();
             if (k.gilded) {
-                if (y == sea + 1) return Blocks.RED_TERRACOTTA.defaultBlockState();
-                if (y == deck) return Blocks.YELLOW_TERRACOTTA.defaultBlockState();
+                if (y == sea + 1) return Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState();
+                if (y == deck) return Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.YELLOW).defaultBlockState();
             }
             if (k.guns && y == deck - 1) {
                 // the gun deck: a yellow stripe with black ports along it
-                return ((u & 1) == 0 && u > stern + 2 && u < half - 3 ? Blocks.BLACK_TERRACOTTA : Blocks.YELLOW_TERRACOTTA).defaultBlockState();
+                return ((u & 1) == 0 && u > stern + 2 && u < half - 3 ? Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.BLACK) : Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.YELLOW)).defaultBlockState();
             }
             if (y == sea + 1) return Blocks.STRIPPED_DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, f.fwd.getAxis());
             return Blocks.DARK_OAK_PLANKS.defaultBlockState();
@@ -306,7 +306,7 @@ public class GhostShipFeature extends ModFeature {
                     boolean edge = !interior(u, v, deck);
                     for (int y = deck + 1; y <= deck + 3; y++) set(u, y, v, Blocks.AIR);
                     if (edge && u > qdFront) {
-                        set(u, deck + 1, v, k.gilded ? Blocks.RED_TERRACOTTA.defaultBlockState() : Blocks.DARK_OAK_PLANKS.defaultBlockState());
+                        set(u, deck + 1, v, k.gilded ? Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.RED).defaultBlockState() : Blocks.DARK_OAK_PLANKS.defaultBlockState());
                         set(u, deck + 2, v, Blocks.SPRUCE_FENCE);
                     }
                 }
@@ -323,7 +323,7 @@ public class GhostShipFeature extends ModFeature {
                         boolean wall = !interior(u, v, deck) || u == qdFront;
                         for (int y = base + 1; y <= base + 3; y++) set(u, y, v, wall ? Blocks.DARK_OAK_PLANKS : Blocks.AIR);
                         set(u, base + 4, v, Blocks.SPRUCE_PLANKS);
-                        if (k.gilded && wall) set(u, base + 4, v, Blocks.YELLOW_TERRACOTTA);
+                        if (k.gilded && wall) set(u, base + 4, v, Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.YELLOW));
                     }
                 }
                 // windows astern and down the sides
@@ -352,8 +352,7 @@ public class GhostShipFeature extends ModFeature {
             // in the cabin: the captain's sea chest, his books, a lantern burning blue
             set(stern + 1, deck + 1, 2, Blocks.CHEST.defaultBlockState()
                     .setValue(net.minecraft.world.level.block.ChestBlock.FACING, f.side.getOpposite()));
-            RandomizableContainerBlockEntity.setLootTable(level, rand, f.at(stern + 1, deck + 1, 2),
-                    Identifier.fromNamespaceAndPath("minecraft", k.gilded ? "chests/shipwreck_treasure" : "chests/shipwreck_map"));
+            net.minecraft.world.RandomizableContainer.setBlockEntityLootTable(level, rand, f.at(stern + 1, deck + 1, 2), net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("minecraft", k.gilded ? "chests/shipwreck_treasure" : "chests/shipwreck_map")));
             set(stern + 1, deck + 1, -2, Blocks.BOOKSHELF);
             set(stern + 1, deck + 2, -2, Blocks.BOOKSHELF);
             set(qdFront - 2, deck + 3, 1, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
@@ -381,7 +380,7 @@ public class GhostShipFeature extends ModFeature {
                 for (int v = -6; v <= 6; v++) {
                     if (!inside(u, v, deck)) continue;
                     boolean wall = !interior(u, v, deck) || u == fcStart;
-                    for (int y = deck + 1; y <= deck + 2; y++) set(u, y, v, wall ? (k.gilded && y == deck + 1 ? Blocks.RED_TERRACOTTA : Blocks.DARK_OAK_PLANKS) : Blocks.AIR);
+                    for (int y = deck + 1; y <= deck + 2; y++) set(u, y, v, wall ? (k.gilded && y == deck + 1 ? Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.RED) : Blocks.DARK_OAK_PLANKS) : Blocks.AIR);
                     set(u, fcTop, v, Blocks.SPRUCE_PLANKS);
                     if (wall && !(u == fcStart && v == 2)) set(u, fcTop + 1, v, Blocks.SPRUCE_FENCE);
                 }
@@ -407,7 +406,7 @@ public class GhostShipFeature extends ModFeature {
 
         BlockState sailcloth() {
             float r = rand.nextFloat();
-            return (r < 0.1F ? Blocks.SNOW_BLOCK : r < 0.16F ? Blocks.LIGHT_GRAY_WOOL : Blocks.WHITE_WOOL).defaultBlockState();
+            return (r < 0.1F ? Blocks.SNOW_BLOCK : r < 0.16F ? Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.LIGHT_GRAY) : Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE)).defaultBlockState();
         }
 
         void mast(Mast m) {
@@ -496,12 +495,12 @@ public class GhostShipFeature extends ModFeature {
             if (interior(main - 3, 2, floor)) {
                 set(main - 3, floor, 2, Blocks.CHEST.defaultBlockState()
                         .setValue(net.minecraft.world.level.block.ChestBlock.FACING, f.side.getOpposite()));
-                RandomizableContainerBlockEntity.setLootTable(level, rand, f.at(main - 3, floor, 2), Identifier.fromNamespaceAndPath("minecraft", "chests/shipwreck_supply"));
+                net.minecraft.world.RandomizableContainer.setBlockEntityLootTable(level, rand, f.at(main - 3, floor, 2), net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath("minecraft", "chests/shipwreck_supply")));
             }
             // bedrolls forward
             for (int u = bedsFrom(); u <= bedsFrom() + 3; u++) {
                 for (int v : new int[] {-1, 1}) {
-                    if (interior(u, v, floor) && get(u, floor, v).isAir()) set(u, floor, v, (v < 0 ? Blocks.BROWN_CARPET : Blocks.LIGHT_GRAY_CARPET).defaultBlockState());
+                    if (interior(u, v, floor) && get(u, floor, v).isAir()) set(u, floor, v, (v < 0 ? Blocks.CARPET.pick(net.minecraft.world.item.DyeColor.BROWN) : Blocks.CARPET.pick(net.minecraft.world.item.DyeColor.LIGHT_GRAY)).defaultBlockState());
                 }
             }
             set(bedsFrom() + 1, deck - 1, 0, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
@@ -690,7 +689,7 @@ public class GhostShipFeature extends ModFeature {
             int u = spots[i][0], v = spots[i][1];
             int y = i < 3 ? floor : b.deck + 1;
             if (!b.interior(u, v, y - 1) && !b.interior(u, v, b.deck)) continue;
-            if (!b.get(u, y, v).isAir() && !b.get(u, y, v).is(Blocks.BROWN_CARPET) && !b.get(u, y, v).is(Blocks.LIGHT_GRAY_CARPET)
+            if (!b.get(u, y, v).isAir() && !b.get(u, y, v).is(Blocks.CARPET.pick(net.minecraft.world.item.DyeColor.BROWN)) && !b.get(u, y, v).is(Blocks.CARPET.pick(net.minecraft.world.item.DyeColor.LIGHT_GRAY))
                     && !b.get(u, y, v).is(Blocks.SNOW)) continue;
             CorpseEntity c = RemainsFeature.placeBody(b.level.getLevel(), b.level, b.f.at(u, y - 1, v), net.minecraft.world.entity.EntityTypes.PILLAGER, r, CorpseEntity.ICE_MUMMY, 0.05);
             if (c == null) continue;
@@ -738,14 +737,10 @@ public class GhostShipFeature extends ModFeature {
                 "Tell my wife Mary I kept her letter in my coat. It is strangely warm up here now. I think I will rest a moment before I write the",
         };
         ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
-        CompoundTag t = book.getOrCreateTag();
-        t.putString("title", "Log of the " + ship);
-        t.putString("author", "Capt. " + captain);
-        t.putInt("generation", 2);
-        t.putBoolean("resolved", true);
-        ListTag list = new ListTag();
-        for (String p : pages) list.add(StringTag.valueOf(Component.Serializer.toJson(Component.literal(p))));
-        t.put("pages", list);
+        java.util.List<net.minecraft.server.network.Filterable<Component>> list = new java.util.ArrayList<>();
+        for (String p : pages) list.add(net.minecraft.server.network.Filterable.passThrough(Component.literal(p)));
+        book.set(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT, new net.minecraft.world.item.component.WrittenBookContent(
+                net.minecraft.server.network.Filterable.passThrough("Log of the " + ship), "Capt. " + captain, 2, list, true));
         return book;
     }
 

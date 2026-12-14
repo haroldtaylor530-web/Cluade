@@ -35,8 +35,8 @@ import net.minecraft.world.level.levelgen.feature.Feature;
  * campfire. Now and then the unlucky digger is still there.
  */
 public class DigSiteFeature extends ModFeature {
-    public static final Identifier CHEST_LOOT = Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "chests/dig_site");
-    public static final Identifier BRUSH_LOOT = Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "archaeology/dig_site");
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> CHEST_LOOT = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "chests/dig_site"));
+    public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> BRUSH_LOOT = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE, Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "archaeology/dig_site"));
     private static final TagKey<Biome> SANDY = TagKey.create(net.minecraft.core.registries.Registries.BIOME,
             Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "sandy"));
 
@@ -109,7 +109,7 @@ public class DigSiteFeature extends ModFeature {
         }
         BlockPos chest = ground(level, at(origin, along, across, -2, -2, 0));
         level.setBlock(chest, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, across), 2);
-        RandomizableContainerBlockEntity.setLootTable(level, rand, chest, CHEST_LOOT);
+        net.minecraft.world.RandomizableContainer.setBlockEntityLootTable(level, rand, chest, CHEST_LOOT);
         level.setBlock(ground(level, at(origin, along, across, 0, -2, 0)), Blocks.CRAFTING_TABLE.defaultBlockState(), 2);
         level.setBlock(ground(level, at(origin, along, across, 3, -3, 0)),
                 Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false), 2);

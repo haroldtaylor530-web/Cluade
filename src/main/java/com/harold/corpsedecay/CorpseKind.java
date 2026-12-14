@@ -34,16 +34,16 @@ public enum CorpseKind {
     }
 
     public static CorpseKind of(EntityType<?> type) {
-        if (type.is(ALREADY_BONES)) return BONES;
-        if (type.is(DOES_NOT_ROT)) return NO_DECAY;
-        if (type.is(NO_SKELETON)) return NO_BONES;
+        if (type.builtInRegistryHolder().is(ALREADY_BONES)) return BONES;
+        if (type.builtInRegistryHolder().is(DOES_NOT_ROT)) return NO_DECAY;
+        if (type.builtInRegistryHolder().is(NO_SKELETON)) return NO_BONES;
         return FLESH;
     }
 
     /** Whether the mob with this registry name leaves a beak and a pen behind. */
     public static boolean leavesBeakAndPen(String mobType) {
         EntityType<?> type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(mobType));
-        return type != null && type.is(BEAK_AND_PEN);
+        return type != null && type.builtInRegistryHolder().is(BEAK_AND_PEN);
     }
 
     public static CorpseKind byId(int id) {

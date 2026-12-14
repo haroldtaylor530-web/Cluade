@@ -31,10 +31,10 @@ public final class CorpseLoot implements Container {
         for (EquipmentSlot slot : EquipmentSlot.values()) {
             if (corpse.lootable(slot) && !corpse.equipment(slot).isEmpty()) entries.add(new Entry(GEAR, slot.ordinal(), null, null));
         }
-        for (String key : corpse.extraLoot().getAllKeys()) entries.add(new Entry(EXTRA, 0, key, null));
+        for (String key : corpse.extraLoot().keySet()) entries.add(new Entry(EXTRA, 0, key, null));
         for (Tag t : corpse.arrows()) {
             CompoundTag a = (CompoundTag) t;
-            if (a.getBoolean("Loot")) entries.add(new Entry(ARROW, 0, null, a));
+            if (a.getBooleanOr("Loot", false)) entries.add(new Entry(ARROW, 0, null, a));
         }
         for (int i = 0; i < corpse.stored().size(); i++) {
             if (!corpse.stored().get(i).isEmpty()) entries.add(new Entry(STORED, i, null, null));
@@ -58,7 +58,7 @@ public final class CorpseLoot implements Container {
         Entry e = entries.get(i);
         return switch (e.kind) {
             case GEAR -> corpse.lootable(EquipmentSlot.values()[e.index]) ? corpse.equipment(EquipmentSlot.values()[e.index]) : ItemStack.EMPTY;
-            case EXTRA -> corpse.extraLoot().contains(e.key) ? ItemStack.of(corpse.extraLoot().getCompound(e.key)) : ItemStack.EMPTY;
+            case EXTRA -> corpse.extraLoot().contains(e.key) ? com.harold.corpsedecay.Nbt.stack(corpse.extraLoot().getCompoundOrEmpty(e.key)) : ItemStack.EMPTY;
             case ARROW -> corpse.hasArrow(e.arrow) ? StuckArrows.item(e.arrow) : ItemStack.EMPTY;
             default -> e.index < corpse.stored().size() ? corpse.stored().get(e.index) : ItemStack.EMPTY;
         };

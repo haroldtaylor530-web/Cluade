@@ -50,9 +50,9 @@ public class FormationFeature extends ModFeature {
                 0F, 0.12F, new String[] {"giant_lizard"}, 0, 1,
                 new String[] {"fern", "fern", "fern", "leaf", "leaf", "dragonfly", "dragonfly", "snail", "fish", "shark_tooth"}, 0.08F),
         /** Triassic and Jurassic: banded red sandstone and mudstone, where long necks, plated backs and their hunters lie. */
-        RED_BEDS(new Layer[] {l(() -> Blocks.TERRACOTTA, 2), l(() -> Blocks.RED_SANDSTONE, 2), l(() -> Blocks.RED_TERRACOTTA, 1),
-                l(() -> Blocks.TERRACOTTA, 2), l(() -> Blocks.LIGHT_GRAY_TERRACOTTA, 1), l(() -> Blocks.RED_SANDSTONE, 1),
-                l(() -> Blocks.PURPLE_TERRACOTTA, 1)},
+        RED_BEDS(new Layer[] {l(() -> Blocks.TERRACOTTA, 2), l(() -> Blocks.RED_SANDSTONE, 2), l(() -> Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.RED), 1),
+                l(() -> Blocks.TERRACOTTA, 2), l(() -> Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.LIGHT_GRAY), 1), l(() -> Blocks.RED_SANDSTONE, 1),
+                l(() -> Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.PURPLE), 1)},
                 0F, 0.08F, new String[] {"sauropod", "sauropod", "plated", "sail_back", "tyrant", "small_hunter", "giant_lizard", "turtle"}, 1, 3,
                 new String[] {"fern", "leaf", "snail", "fish"}, 0.04F),
         /** Jurassic seas: grey limestone and shale, full of ammonites, with fish lizards and sea serpents. */
@@ -69,8 +69,8 @@ public class FormationFeature extends ModFeature {
                 new String[] {"urchin", "urchin", "urchin", "shark_tooth", "shark_tooth", "shark_tooth", "ammonite", "scallop", "scallop",
                         "starfish", "crab", "fish"}, 0.1F),
         /** Late Cretaceous river plains: sandstone, mudstone and lignite with the last great dinosaurs. */
-        HELL_CREEK(new Layer[] {l(() -> Blocks.SANDSTONE, 3), l(() -> Blocks.LIGHT_GRAY_TERRACOTTA, 1), l(FossilBlocks.LIGNITE, 1),
-                l(() -> Blocks.SANDSTONE, 2), l(() -> Blocks.BROWN_TERRACOTTA, 1)},
+        HELL_CREEK(new Layer[] {l(() -> Blocks.SANDSTONE, 3), l(() -> Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.LIGHT_GRAY), 1), l(FossilBlocks.LIGNITE, 1),
+                l(() -> Blocks.SANDSTONE, 2), l(() -> Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.BROWN), 1)},
                 0F, 0.06F, new String[] {"tyrant", "horned", "horned", "duckbill", "duckbill", "raptor", "turtle", "giant_lizard"}, 1, 3,
                 new String[] {"leaf", "leaf", "fern", "snail", "fish"}, 0.06F),
         /** Cretaceous desert: orange sandstone of old dunes, with raptors, horned dinosaurs and their nests. */
@@ -247,7 +247,7 @@ public class FormationFeature extends ModFeature {
      */
     static boolean replaceable(WorldGenLevel level, BlockPos p, BlockState s) {
         if (s.isAir() || !s.getFluidState().isEmpty() || s.hasBlockEntity() || s.is(Blocks.BEDROCK)) return false;
-        if (s.is(net.minecraftforge.common.Tags.Blocks.ORES)) return false;
+        if (s.is(net.neoforged.neoforge.common.Tags.Blocks.ORES)) return false;
         boolean soil = s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(Blocks.GRAVEL) || s.is(Blocks.CLAY) || s.is(Blocks.SNOW_BLOCK);
         boolean rock = s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.TERRACOTTA) || s.is(Blocks.SANDSTONE) || s.is(Blocks.RED_SANDSTONE)
                 || s.is(Blocks.CALCITE) || s.is(Blocks.PACKED_ICE) || s.is(Blocks.ICE);

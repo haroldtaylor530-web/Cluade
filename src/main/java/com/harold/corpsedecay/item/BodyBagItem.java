@@ -36,24 +36,24 @@ public class BodyBagItem extends Item {
     }
 
     public static ListTag bodies(ItemStack bag) {
-        return bag.hasTag() ? bag.getTag().getList("Bodies", Tag.TAG_COMPOUND) : new ListTag();
+        return bag.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.EMPTY)
+                .copyTag().getListOrEmpty("Bodies");
     }
 
     /** Puts a corpse in the bag. */
     public static boolean bag(ItemStack bag, CorpseEntity corpse, Player player) {
         ListTag list = bodies(bag);
         if (list.size() >= MAX) {
-            player.displayClientMessage(Component.translatable("item.corpsedecay.body_bag.full"), true);
+            player.sendOverlayMessage(Component.translatable("item.corpsedecay.body_bag.full"));
             return false;
         }
         if (corpse.holder() != -1) corpse.stopDrag(false);
         if (corpse.state() != CorpseEntity.FREE) corpse.unfix(true);
-        CompoundTag tag = new CompoundTag();
-        corpse.saveWithoutId(tag);
+        CompoundTag tag = com.harold.corpsedecay.Nbt.saveEntity(corpse);
         tag.putLong("BaggedAt", corpse.level().getGameTime());
         list.add(tag);
-        bag.getOrCreateTag().put("Bodies", list);
-        corpse.level().playSound(null, corpse.getX(), corpse.getY(), corpse.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 1F, 0.7F);
+        net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, bag, t -> t.put("Bodies", list));
+        corpse.level().playSound(null, corpse.getX(), corpse.getY(), corpse.getZ(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 1F, 0.7F);
         corpse.discard();
         return true;
     }
@@ -65,22 +65,22 @@ public class BodyBagItem extends Item {
         if (list.isEmpty()) return InteractionResult.PASS;
         Level level = ctx.getLevel();
         if (level instanceof ServerLevel sl) {
-            CompoundTag tag = list.getCompound(list.size() - 1);
-            CorpseEntity c = ModRegistry.CORPSE.get().create(sl);
+            CompoundTag tag = list.getCompoundOrEmpty(list.size() - 1);
+            CorpseEntity c = ModRegistry.CORPSE.get().create(sl, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
             if (c == null) return InteractionResult.FAIL;
-            c.load(tag);
+            com.harold.corpsedecay.Nbt.loadEntity(c, tag);
             c.setUUID(UUID.randomUUID());
             // no time passed in the bag
-            c.setDeathTime(c.deathTime() + (sl.getGameTime() - tag.getLong("BaggedAt")));
-            Vec3 at = ctx.getClickLocation().add(Vec3.atLowerCornerOf(ctx.getClickedFace().getNormal()).scale(0.3));
+            c.setDeathTime(c.deathTime() + (sl.getGameTime() - tag.getLongOr("BaggedAt", 0L)));
+            Vec3 at = ctx.getClickLocation().add(Vec3.atLowerCornerOf(ctx.getClickedFace().getUnitVec3i()).scale(0.3));
             c.setPos(at.x, at.y + Math.max(c.bodyWidth(), c.bodyDepth()) / 2.0 + 0.3, at.z);
             c.layDown();
             sl.addFreshEntity(c);
             list.remove(list.size() - 1);
-            bag.getOrCreateTag().put("Bodies", list);
-            sl.playSound(null, at.x, at.y, at.z, SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 1F, 0.6F);
+            net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, bag, t -> t.put("Bodies", list));
+            sl.playSound(null, at.x, at.y, at.z, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 1F, 0.6F);
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.SUCCESS;
     }
 
     @Override
@@ -89,15 +89,17 @@ public class BodyBagItem extends Item {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, Level level, List<Component> tip, TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display,
+            java.util.function.Consumer<Component> tip, TooltipFlag flag) {
         ListTag list = bodies(stack);
-        tip.add(Component.translatable("item.corpsedecay.body_bag.count", list.size(), MAX).withStyle(ChatFormatting.GRAY));
+        tip.accept(Component.translatable("item.corpsedecay.body_bag.count", list.size(), MAX).withStyle(ChatFormatting.GRAY));
         for (int i = 0; i < list.size(); i++) {
-            CompoundTag t = list.getCompound(i);
-            Component name = t.contains("CustomName") ? Component.Serializer.fromJson(t.getString("CustomName"))
-                    : EntityType.byString(t.getString("MobType")).map(EntityType::getDescription).orElse(Component.literal("?"));
-            if (name != null) tip.add(Component.literal("  ").append(name).withStyle(ChatFormatting.DARK_GRAY));
+            CompoundTag t = list.getCompoundOrEmpty(i);
+            Component name = t.read("CustomName", net.minecraft.network.chat.ComponentSerialization.CODEC).orElseGet(() ->
+                    com.harold.corpsedecay.Compat.entityType(t.getCompoundOrEmpty("Corpse").getStringOr("MobType", ""))
+                            .map(EntityType::getDescription).orElse(Component.literal("?")));
+            if (name != null) tip.accept(Component.literal("  ").append(name).withStyle(ChatFormatting.DARK_GRAY));
         }
-        if (list.isEmpty()) tip.add(Component.translatable("item.corpsedecay.body_bag.hint").withStyle(ChatFormatting.DARK_GRAY));
+        if (list.isEmpty()) tip.accept(Component.translatable("item.corpsedecay.body_bag.hint").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

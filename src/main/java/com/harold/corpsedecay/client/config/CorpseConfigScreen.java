@@ -136,7 +136,7 @@ public class CorpseConfigScreen extends Screen {
     }
 
     static DoubleUnaryOperator logPos(double min, double max) {
-        return v -> (Math.log(Mth.clamp(v, min, max)) - Math.log(min)) / (Math.log(max) - Math.log(min));
+        return v -> (Math.log(Math.clamp(v, min, max)) - Math.log(min)) / (Math.log(max) - Math.log(min));
     }
 
     static double logVal(double min, double max, double p) {
@@ -201,7 +201,7 @@ public class CorpseConfigScreen extends Screen {
     }
 
     private static float ease(float t) {
-        t = Mth.clamp(t, 0, 1);
+        t = Math.clamp(t, 0, 1);
         return 1 - (1 - t) * (1 - t) * (1 - t);
     }
 
@@ -573,7 +573,7 @@ public class CorpseConfigScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mx, double my, double delta) {
         int max = Math.max(0, contentHeight - (bottom - top));
-        scrollTarget = Mth.clamp(scrollTarget - (float) delta * 24F, 0, max);
+        scrollTarget = Math.clamp(scrollTarget - (float) delta * 24F, 0, max);
         return true;
     }
 
@@ -738,7 +738,7 @@ public class CorpseConfigScreen extends Screen {
             tx0 = x + 10;
             tx1 = x + w - 10;
             ty = yy + 8;
-            float p = (float) Mth.clamp(toPos.applyAsDouble(get()), 0, 1);
+            float p = (float) Math.clamp(toPos.applyAsDouble(get()), 0, 1);
             if (shown < 0) shown = p;
             shown += (p - shown) * Math.min(1, dt * (dragging == this ? 30 : 12));
             int kx = tx0 + Math.round((tx1 - tx0) * shown);
@@ -774,7 +774,7 @@ public class CorpseConfigScreen extends Screen {
         }
 
         void drag(double mx) {
-            double p = Mth.clamp((mx - tx0) / (double) Math.max(1, tx1 - tx0), 0, 1);
+            double p = Math.clamp((mx - tx0) / (double) Math.max(1, tx1 - tx0), 0, 1);
             double v = fromPos.applyAsDouble(p);
             pending.put(value, integer ? (Object) Integer.valueOf((int) Math.round(v)) : (Object) Double.valueOf(v));
         }

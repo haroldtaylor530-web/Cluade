@@ -33,7 +33,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
-import net.minecraftforge.event.TickEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
@@ -65,8 +64,8 @@ public final class SelfTest {
     }
 
     @SubscribeEvent
-    public static void onTick(TickEvent.ServerTickEvent e) {
-        if (e.phase != TickEvent.Phase.END || done) return;
+    public static void onTick(net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) {
+        if (done) return;
         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
         if (server == null) return;
         tick++;
@@ -85,7 +84,7 @@ public final class SelfTest {
             case 45 -> shootZombie();
             case 60 -> {
                 check(zombie.isAlive(), "zombie survives one arrow");
-                check(zombie.getPersistentData().getList("corpsedecay_arrows", 10).size() == 1, "arrow hit is remembered");
+                check(zombie.getPersistentData().getListOrEmpty("corpsedecay_arrows", 10).size() == 1, "arrow hit is remembered");
                 killOthers();
                 zombie.hurt(level.damageSources().generic(), 1000F);
             }
@@ -202,7 +201,7 @@ public final class SelfTest {
 
         // save and load
         CompoundTag saved = zombieCorpse.saveWithoutId(new CompoundTag());
-        CorpseEntity copy = com.harold.corpsedecay.ModRegistry.CORPSE.get().create(level);
+        CorpseEntity copy = com.harold.corpsedecay.ModRegistry.CORPSE.get().create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
         copy.load(saved);
         check(copy.settled() && copy.equipment(EquipmentSlot.CHEST).is(Items.DIAMOND_CHESTPLATE) && copy.arrows().size() == 1
                 && copy.lootable(EquipmentSlot.CHEST) && copy.deathTime() == zombieCorpse.deathTime(), "corpse saves and loads");
@@ -339,16 +338,16 @@ public final class SelfTest {
 
     /** Remains: placed like world generation places them, they last, can be looted and break into bones. */
     private static void fossilTest(MinecraftServer server) {
-        var placed = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
+        var placed = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
         for (String f : new String[] {"cave_remains", "surface_remains", "nether_remains", "end_remains", "fossil_bed",
                 "ammonite_fossil", "trilobite_fossil", "fish_fossil", "fern_fossil"}) {
-            check(placed.containsKey(new net.minecraft.resources.Identifier("corpsedecay", f)), f + " placement is loaded");
+            check(placed.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", f)), f + " placement is loaded");
         }
-        var mods = server.registryAccess().registryOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
+        var mods = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
         for (String m : new String[] {"cave_remains", "surface_remains", "nether_remains", "end_remains", "fossil_beds", "small_fossils"}) {
-            check(mods.containsKey(new net.minecraft.resources.Identifier("corpsedecay", m)), m + " is added to biomes");
+            check(mods.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", m)), m + " is added to biomes");
         }
-        check(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getTag(CorpseKind.REMAINS_MOBS)
+        check(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.get(CorpseKind.REMAINS_MOBS)
                 .map(t -> t.size() > 10).orElse(false), "there's a list of mobs whose remains turn up");
         net.minecraft.util.RandomSource rand = net.minecraft.util.RandomSource.create(5);
         EntityType<?>[] mobs = {net.minecraft.world.entity.EntityTypes.COW, net.minecraft.world.entity.EntityTypes.HORSE, net.minecraft.world.entity.EntityTypes.SKELETON, net.minecraft.world.entity.EntityTypes.SNIFFER};
@@ -415,13 +414,13 @@ public final class SelfTest {
      * skeletons on the sea floor and in the desert.
      */
     private static void mummyAndWhaleTest(MinecraftServer server, Runnable then) {
-        var placed = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
-        var mods = server.registryAccess().registryOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
+        var placed = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
+        var mods = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
         for (String f : new String[] {"bog_body", "ice_mummy", "whale_fall", "desert_whales"}) {
-            check(placed.containsKey(new net.minecraft.resources.Identifier("corpsedecay", f)), f + " placement is loaded");
+            check(placed.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", f)), f + " placement is loaded");
         }
         for (String m : new String[] {"bog_bodies", "ice_mummies", "whale_falls", "desert_whales"}) {
-            check(mods.containsKey(new net.minecraft.resources.Identifier("corpsedecay", m)), m + " is added to biomes");
+            check(mods.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", m)), m + " is added to biomes");
         }
         // a strip of swamp and a strip of snowy plains, and animals dying in each
         var src = server.createCommandSourceStack().withSuppressedOutput();
@@ -482,7 +481,7 @@ public final class SelfTest {
         if (blue != null) {
             CompoundTag saved = new CompoundTag();
             blue.saveWithoutId(saved);
-            var copy = com.harold.corpsedecay.ModRegistry.WHALE.get().create(level);
+            var copy = com.harold.corpsedecay.ModRegistry.WHALE.get().create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
             copy.load(saved);
             check(copy.length() == blue.length() && copy.seed() == blue.seed() && copy.facing() == blue.facing() && copy.flesh() == blue.flesh(),
                     "a whale skeleton saves and loads");
@@ -546,18 +545,18 @@ public final class SelfTest {
 
     /** The crews of shipwrecks: dressed as pirates, lying on plank decks, in the right structures. */
     private static void pirateTest(MinecraftServer server) {
-        var placed = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
-        var mods = server.registryAccess().registryOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
-        check(placed.containsKey(new net.minecraft.resources.Identifier("corpsedecay", "pirate_crew")), "pirate_crew placement is loaded");
-        check(mods.containsKey(new net.minecraft.resources.Identifier("corpsedecay", "pirate_crews")), "pirate_crews is added to biomes");
-        var structures = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
+        var placed = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
+        var mods = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
+        check(placed.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", "pirate_crew")), "pirate_crew placement is loaded");
+        check(mods.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", "pirate_crews")), "pirate_crews is added to biomes");
+        var structures = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
         boolean ships = true, others = false;
         for (String id : new String[] {"shipwreck", "shipwreck_beached"}) {
-            var s = structures.get(new net.minecraft.resources.Identifier("minecraft", id));
+            var s = structures.get(net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", id));
             ships &= s != null && com.harold.corpsedecay.world.PirateFeature.isShipwreck(structures, s);
         }
         for (String id : new String[] {"village_plains", "ocean_ruin_cold", "mineshaft"}) {
-            var s = structures.get(new net.minecraft.resources.Identifier("minecraft", id));
+            var s = structures.get(net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", id));
             others |= s != null && com.harold.corpsedecay.world.PirateFeature.isShipwreck(structures, s);
         }
         check(ships, "both kinds of shipwreck count as ships");
@@ -601,10 +600,10 @@ public final class SelfTest {
 
     /** A frozen ghost ship: whole, her crew standing where they froze, the captain's log on the chart table. */
     private static void ghostShipTest(MinecraftServer server) {
-        var placed = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
-        var mods = server.registryAccess().registryOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
-        check(placed.containsKey(new net.minecraft.resources.Identifier("corpsedecay", "ghost_ship"))
-                && mods.containsKey(new net.minecraft.resources.Identifier("corpsedecay", "ghost_ships")), "ghost ships sail the frozen oceans");
+        var placed = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
+        var mods = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
+        check(placed.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", "ghost_ship"))
+                && mods.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", "ghost_ships")), "ghost ships sail the frozen oceans");
         int sea = groundY + 30, cx = 150;
         var kinds = com.harold.corpsedecay.world.GhostShipFeature.Kind.values();
         com.harold.corpsedecay.world.GhostShipFeature.Ship ship = null;
@@ -619,7 +618,7 @@ public final class SelfTest {
             int deck = sea + 2;
             int sail = 0, ice = 0, standing = 0;
             for (BlockPos p : BlockPos.betweenClosed(cx - 18, deck + 3, cz - 7, cx + 22, deck + 26, cz + 7)) {
-                if (level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.WHITE_WOOL)) sail++;
+                if (level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.WOOL.pick(net.minecraft.world.item.DyeColor.WHITE))) sail++;
             }
             for (BlockPos p : BlockPos.betweenClosed(cx - 22, sea, cz - 12, cx + 22, sea, cz + 12)) {
                 if (level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.ICE)) ice++;
@@ -630,8 +629,8 @@ public final class SelfTest {
                 if (c.orientation().transform(new Vector3f(0, 1, 0)).y > 0.8F && !c.figurePose().isEmpty()) standing++;
             }
             var book = s.journal().getItem();
-            boolean log = s.journal().isInvisible() && book.is(Items.WRITTEN_BOOK) && book.getTag().getList("pages", 8).size() >= 9
-                    && book.getTag().getString("title").contains(s.name()) && book.getTag().getList("pages", 8).getString(0).contains(kind.name().toLowerCase())
+            boolean log = s.journal().isInvisible() && book.is(Items.WRITTEN_BOOK) && book.getTag().getListOrEmpty("pages", 8).size() >= 9
+                    && book.getTag().getStringOr("title", "").contains(s.name()) && book.getTag().getListOrEmpty("pages", 8).getStringOr(0, "").contains(kind.name().toLowerCase())
                     && s.journal().survives();
             String what = kind.name().toLowerCase();
             LOG.info("SELFTEST {}: {} hull, {} sail, {} ice, {} crew ({} standing)", what, s.hull(), sail, ice, s.crew().size(), standing);
@@ -642,7 +641,7 @@ public final class SelfTest {
                 int guns = 0, ports = 0;
                 for (BlockPos p : BlockPos.betweenClosed(cx - 18, deck - 1, cz - 7, cx + 18, deck + 1, cz + 7)) {
                     if (level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.ANVIL)) guns++;
-                    if (level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.BLACK_TERRACOTTA)) ports++;
+                    if (level.getBlockState(p).is(net.minecraft.world.level.block.Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.BLACK))) ports++;
                 }
                 check(guns >= 4 && ports >= 10, "a frigate has guns on deck and her gunports (" + guns + " guns, " + ports + " ports)");
             }
@@ -657,7 +656,7 @@ public final class SelfTest {
         CorpseEntity first = ship.crew().get(0);
         CompoundTag saved = new CompoundTag();
         first.saveWithoutId(saved);
-        CorpseEntity copy = com.harold.corpsedecay.ModRegistry.CORPSE.get().create(level);
+        CorpseEntity copy = com.harold.corpsedecay.ModRegistry.CORPSE.get().create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
         copy.load(saved);
         check(copy.figurePose().equals(first.figurePose()) && copy.orientation().equals(first.orientation(), 1e-4F), "a frozen figure keeps its pose when saved");
         check(first.equipment(EquipmentSlot.HEAD).is(Items.LEATHER_HELMET), "the captain still has his hat on");
@@ -670,14 +669,14 @@ public final class SelfTest {
 
     /** Fossil blocks: every kind of skeleton set into rock, bone beds, trees, nests, trails, a dig site. */
     private static void fossilBlockTest(MinecraftServer server) {
-        var placed = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
+        var placed = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
         for (String f : new String[] {"footprint_trail", "cave_footprint_trail", "petrified_tree", "fossil_nest",
                 "dig_site", "amber", "amber_mosquito", "scallop_fossil", "shark_tooth_fossil", "crinoid_fossil"}) {
-            check(placed.containsKey(new net.minecraft.resources.Identifier("corpsedecay", f)), f + " placement is loaded");
+            check(placed.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", f)), f + " placement is loaded");
         }
-        var mods = server.registryAccess().registryOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
+        var mods = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
         for (String m : new String[] {"footprint_trails", "petrified_trees", "fossil_nests", "dig_sites", "amber"}) {
-            check(mods.containsKey(new net.minecraft.resources.Identifier("corpsedecay", m)), m + " is added to biomes");
+            check(mods.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", m)), m + " is added to biomes");
         }
         int y0 = groundY + 12;
         // a block of rock, deepslate at one end, to set every kind of skeleton into
@@ -702,7 +701,7 @@ public final class SelfTest {
         boolean facing = true;
         for (BlockPos p : BlockPos.betweenClosed(-44, y0, -44, -2, y0 + 9, -4)) {
             var st = level.getBlockState(p);
-            var key = net.minecraft.core.registries.BuiltInRegistries.BLOCKS.getKey(st.getBlock());
+            var key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock());
             if (key == null || !key.getNamespace().equals("corpsedecay")) continue;
             if (key.getPath().startsWith("stone_")) stone++;
             if (key.getPath().startsWith("deepslate_")) deep++;
@@ -755,7 +754,7 @@ public final class SelfTest {
             if (st.is(net.minecraft.world.level.block.Blocks.CHEST)) chests++;
             if (st.is(net.minecraft.world.level.block.Blocks.SUSPICIOUS_GRAVEL) || st.is(net.minecraft.world.level.block.Blocks.SUSPICIOUS_SAND)) suspicious++;
             if (st.is(net.minecraft.world.level.block.Blocks.LADDER)) ladders++;
-            var key = net.minecraft.core.registries.BuiltInRegistries.BLOCKS.getKey(st.getBlock());
+            var key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(st.getBlock());
             if (key != null && key.getNamespace().equals("corpsedecay") && key.getPath().endsWith("_fossil")) wallBones++;
         }
         diggers = corpses(new AABB(20, groundY - 8, -44, 40, groundY + 3, -32)).size();
@@ -778,14 +777,14 @@ public final class SelfTest {
 
     /** Every rock formation, laid into a block of stone up in the air, and a tar pit. */
     private static void formationTest(MinecraftServer server) {
-        var placed = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
-        var mods = server.registryAccess().registryOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
+        var placed = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
+        var mods = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
         var all = com.harold.corpsedecay.world.FormationFeature.Formation.values();
         int good = 0;
         for (int i = 0; i < all.length; i++) {
             var f = all[i];
-            check(placed.containsKey(new net.minecraft.resources.Identifier("corpsedecay", f.id()))
-                    && mods.containsKey(new net.minecraft.resources.Identifier("corpsedecay", "formation_" + f.id())), f.id() + " generates in its biomes");
+            check(placed.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", f.id()))
+                    && mods.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", "formation_" + f.id())), f.id() + " generates in its biomes");
             int cx = -32 + (i % 3) * 30, cz = -32 + ((i / 3) % 3) * 30, cy = groundY + 70 + (i / 9) * 22;
             for (BlockPos p : BlockPos.betweenClosed(cx - 12, cy - 9, cz - 12, cx + 12, cy + 9, cz + 12)) {
                 level.setBlock(p, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
@@ -820,13 +819,13 @@ public final class SelfTest {
 
     /** The Cambrian beds deep down, and the Stone Age sites. */
     private static void cambrianAndNeolithicTest(MinecraftServer server, int y0) {
-        var placed = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
+        var placed = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
         for (String f : new String[] {"cambrian_bed", "opabinia_fossil", "hallucigenia_fossil", "painted_cave", "stone_circle", "dolmen", "barrow", "bone_hut"}) {
-            check(placed.containsKey(new net.minecraft.resources.Identifier("corpsedecay", f)), f + " placement is loaded");
+            check(placed.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", f)), f + " placement is loaded");
         }
-        var mods = server.registryAccess().registryOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
+        var mods = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
         for (String m : new String[] {"cambrian_fossils", "painted_caves", "neolithic_sites", "bone_huts"}) {
-            check(mods.containsKey(new net.minecraft.resources.Identifier("corpsedecay", m)), m + " is added to biomes");
+            check(mods.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", m)), m + " is added to biomes");
         }
         // a Cambrian bed, and an anomalocaris, in a fresh block of deepslate
         for (BlockPos p : BlockPos.betweenClosed(-44, y0 + 32, -44, -2, y0 + 38, -4)) level.setBlock(p, net.minecraft.world.level.block.Blocks.DEEPSLATE.defaultBlockState(), 2);
@@ -880,7 +879,7 @@ public final class SelfTest {
         check(com.harold.corpsedecay.block.FossilBlocks.FLINT_HAND_AXE.get() instanceof net.minecraft.world.item.AxeItem, "a flint hand axe is an axe");
         var recipes = server.getRecipeManager();
         for (String r : new String[] {"flint_hand_axe", "bone_flute", "red_dye_from_ochre"}) {
-            check(recipes.byKey(new net.minecraft.resources.Identifier("corpsedecay", r)).isPresent(), r + " can be crafted");
+            check(recipes.byKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", r)).isPresent(), r + " can be crafted");
         }
         formationTest(server);
         check(com.harold.corpsedecay.block.FossilBlocks.pieces(com.harold.corpsedecay.block.FossilBlocks.CAMBRIAN).size() == 10
@@ -1024,8 +1023,7 @@ public final class SelfTest {
     }
 
     @SubscribeEvent
-    public static void onTickScheduled(TickEvent.ServerTickEvent e) {
-        if (e.phase != TickEvent.Phase.END) return;
+    public static void onTickScheduled(net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) {
         for (Object[] s : new ArrayList<>(SCHEDULED)) {
             if ((int) s[0] <= tick) {
                 SCHEDULED.remove(s);

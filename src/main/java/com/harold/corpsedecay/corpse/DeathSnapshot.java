@@ -54,12 +54,12 @@ public final class DeathSnapshot {
         s.type = String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()));
         CompoundTag full = new CompoundTag();
         try {
-            mob.saveWithoutId(full);
+            full = com.harold.corpsedecay.Nbt.saveEntity(mob);
         } catch (Throwable ignored) {
             // a mob that can't be saved still gets a (default-looking) body
         }
         CompoundTag render = new CompoundTag();
-        for (String key : full.getAllKeys()) {
+        for (String key : full.keySet()) {
             if (!STRIP.contains(key)) render.put(key, full.get(key));
         }
         s.renderTag = render;
@@ -119,10 +119,10 @@ public final class DeathSnapshot {
             }
         }
         for (String key : EXTRA_GEAR_KEYS) {
-            if (!renderTag.contains(key, Tag.TAG_COMPOUND) || extraLoot.contains(key)) continue;
-            ItemStack worn = ItemStack.of(renderTag.getCompound(key));
+            if (!renderTag.getCompound(key).isPresent() || extraLoot.contains(key)) continue;
+            ItemStack worn = com.harold.corpsedecay.Nbt.stack(renderTag.getCompoundOrEmpty(key));
             if (!worn.isEmpty() && ItemStack.isSameItem(dropped, worn)) {
-                extraLoot.put(key, dropped.save(new CompoundTag()));
+                extraLoot.put(key, com.harold.corpsedecay.Nbt.save(dropped));
                 return true;
             }
         }
@@ -134,7 +134,7 @@ public final class DeathSnapshot {
         ItemStack left = stack.copy();
         for (ItemStack s : stored) {
             if (left.isEmpty()) break;
-            if (ItemStack.isSameItemSameTags(s, left) && s.getCount() < s.getMaxStackSize()) {
+            if (ItemStack.isSameItemSameComponents(s, left) && s.getCount() < s.getMaxStackSize()) {
                 int move = Math.min(left.getCount(), s.getMaxStackSize() - s.getCount());
                 s.grow(move);
                 left.shrink(move);

@@ -9,7 +9,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.item.DyeableLeatherItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -59,7 +58,7 @@ public class MummyFeature extends ModFeature {
                 BlockState s = level.getBlockState(p);
                 if (s.is(BlockTags.DIRT) || s.is(Blocks.CLAY) || s.is(Blocks.GRAVEL) || s.is(BlockTags.SAND)) {
                     level.setBlock(p, Blocks.MUD.defaultBlockState(), 2);
-                    if (level.getBlockState(p.above()).is(Blocks.GRASS) || level.getBlockState(p.above()).is(Blocks.FERN)) {
+                    if (level.getBlockState(p.above()).is(Blocks.SHORT_GRASS) || level.getBlockState(p.above()).is(Blocks.FERN)) {
                         level.setBlock(p.above(), Blocks.AIR.defaultBlockState(), 2);
                     }
                 }
@@ -177,7 +176,7 @@ public class MummyFeature extends ModFeature {
 
     private static ItemStack dyed(Item item, int colour) {
         ItemStack s = new ItemStack(item);
-        if (item instanceof DyeableLeatherItem d) d.setColor(s, colour);
+        s.set(net.minecraft.core.component.DataComponents.DYED_COLOR, new net.minecraft.world.item.component.DyedItemColor(colour));
         s.setDamageValue((int) (s.getMaxDamage() * 0.7F));
         return s;
     }

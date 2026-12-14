@@ -14,7 +14,7 @@ public class CorpseDecay {
 
     public CorpseDecay(IEventBus modBus, ModContainer container) {
         ModRegistry.register(modBus);
-        container.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
+        container.registerConfig(ModConfig.Type.LOCAL, Config.SPEC, MODID + "-common.toml");
         NeoForge.EVENT_BUS.register(DeathHandler.class);
         NeoForge.EVENT_BUS.register(com.harold.corpsedecay.world.LateCrews.class);
         if (Boolean.getBoolean("corpsedecay.selftest")) {

@@ -256,7 +256,7 @@ final class Scene {
             float t = time * f[2] + f[3];
             int x = (int) (f[0] * w + Math.sin(t) * 26 + Math.sin(t * 2.3F) * 8);
             int y = ground - 6 - (int) (f[1] * 40) + (int) (Math.cos(t * 1.4F) * 7);
-            float glow = Mth.clamp(0.5F + 0.5F * (float) Math.sin(time * (1.5F + f[2]) + f[3] * 3), 0, 1);
+            float glow = Math.clamp(0.5F + 0.5F * (float) Math.sin(time * (1.5F + f[2]) + f[3] * 3), 0, 1);
             glow = glow * glow;
             g.fill(x - 2, y - 2, x + 3, y + 3, alpha(0xFFD8F07A, glow * 0.10F));
             g.fill(x - 1, y - 1, x + 2, y + 2, alpha(0xFFD8F07A, glow * 0.25F));
@@ -273,7 +273,7 @@ final class Scene {
             }
             int x = (int) (m[0] * w + Math.sin(time * 0.6F + m[3]) * 10);
             int y = (int) (m[1] * h);
-            float life = Mth.clamp(Math.min(m[1], 1 - m[1]) * 5F, 0, 1);
+            float life = Math.clamp(Math.min(m[1], 1 - m[1]) * 5F, 0, 1);
             g.fill(x, y, x + 1, y + 1, alpha(0xFFD8CCBC, life * 0.35F));
         }
     }
