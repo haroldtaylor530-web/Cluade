@@ -17,8 +17,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /**
  * CI only: a server on ordinary world generation. Finds real shipwrecks, generates them the way the

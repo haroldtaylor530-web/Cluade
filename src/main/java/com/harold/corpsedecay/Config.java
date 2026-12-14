@@ -2,30 +2,30 @@ package com.harold.corpsedecay;
 
 import java.util.List;
 
-import net.minecraftforge.common.ForgeConfigSpec;
+import net.neoforged.neoforge.common.ModConfigSpec;
 
 /** Common config: config/corpsedecay-common.toml */
 public final class Config {
-    public static final ForgeConfigSpec SPEC;
+    public static final ModConfigSpec SPEC;
 
-    public static final ForgeConfigSpec.BooleanValue ENABLED;
-    public static final ForgeConfigSpec.BooleanValue ONLY_PLAYER_KILLS;
-    public static final ForgeConfigSpec.DoubleValue MINUTES_TO_SKELETON;
-    public static final ForgeConfigSpec.DoubleValue SKELETON_MINUTES;
-    public static final ForgeConfigSpec.IntValue MAX_CORPSES;
-    public static final ForgeConfigSpec.DoubleValue RAGDOLL_FORCE;
-    public static final ForgeConfigSpec.BooleanValue LOOT_ALL_EQUIPMENT;
-    public static final ForgeConfigSpec.BooleanValue KEEP_DROPS;
-    public static final ForgeConfigSpec.BooleanValue PIN_TO_WALLS;
-    public static final ForgeConfigSpec.BooleanValue FLIES;
-    public static final ForgeConfigSpec.BooleanValue MUMMIFY;
-    public static final ForgeConfigSpec.BooleanValue REMAINS;
-    public static final ForgeConfigSpec.BooleanValue FOSSILS;
-    public static final ForgeConfigSpec.BooleanValue ANCIENT_SITES;
-    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> EXCLUDED;
+    public static final ModConfigSpec.BooleanValue ENABLED;
+    public static final ModConfigSpec.BooleanValue ONLY_PLAYER_KILLS;
+    public static final ModConfigSpec.DoubleValue MINUTES_TO_SKELETON;
+    public static final ModConfigSpec.DoubleValue SKELETON_MINUTES;
+    public static final ModConfigSpec.IntValue MAX_CORPSES;
+    public static final ModConfigSpec.DoubleValue RAGDOLL_FORCE;
+    public static final ModConfigSpec.BooleanValue LOOT_ALL_EQUIPMENT;
+    public static final ModConfigSpec.BooleanValue KEEP_DROPS;
+    public static final ModConfigSpec.BooleanValue PIN_TO_WALLS;
+    public static final ModConfigSpec.BooleanValue FLIES;
+    public static final ModConfigSpec.BooleanValue MUMMIFY;
+    public static final ModConfigSpec.BooleanValue REMAINS;
+    public static final ModConfigSpec.BooleanValue FOSSILS;
+    public static final ModConfigSpec.BooleanValue ANCIENT_SITES;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> EXCLUDED;
 
     static {
-        ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
+        ModConfigSpec.Builder b = new ModConfigSpec.Builder();
         ENABLED = b.comment("Leave corpses when mobs die.").define("enabled", true);
         ONLY_PLAYER_KILLS = b.comment("Only leave corpses for mobs killed by a player.")
                 .define("onlyPlayerKills", false);

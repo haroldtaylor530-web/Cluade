@@ -10,21 +10,18 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
  * A tree that turned to stone, buried in the rock: usually a fallen trunk lying on its side,
  * sometimes a stump still standing on its roots. Lumps of amber (the old tree's resin) sit against
  * it, now and then with an insect caught inside.
  */
-public class PetrifiedTreeFeature extends Feature<NoneFeatureConfiguration> {
+public class PetrifiedTreeFeature extends ModFeature {
     public PetrifiedTreeFeature() {
-        super(NoneFeatureConfiguration.CODEC);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
+    public boolean place(ModFeature.Ctx ctx) {
         if (!Config.FOSSILS.get()) return false;
         return grow(ctx.level(), ctx.origin(), ctx.random(), ctx.random().nextFloat() < 0.3F) > 0;
     }

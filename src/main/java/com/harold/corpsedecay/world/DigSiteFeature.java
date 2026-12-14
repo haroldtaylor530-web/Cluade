@@ -8,7 +8,7 @@ import com.harold.corpsedecay.corpse.CorpseEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -27,8 +27,6 @@ import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
  * An abandoned dig: a pit dug down beside a fossil skeleton half freed from the wall, with a ladder
@@ -36,20 +34,19 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
  * and the diggers' camp left at the top: fence posts with torches, a chest of their things, a cold
  * campfire. Now and then the unlucky digger is still there.
  */
-public class DigSiteFeature extends Feature<NoneFeatureConfiguration> {
-    public static final ResourceLocation CHEST_LOOT = new ResourceLocation(CorpseDecay.MODID, "chests/dig_site");
-    public static final ResourceLocation BRUSH_LOOT = new ResourceLocation(CorpseDecay.MODID, "archaeology/dig_site");
+public class DigSiteFeature extends ModFeature {
+    public static final Identifier CHEST_LOOT = Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "chests/dig_site");
+    public static final Identifier BRUSH_LOOT = Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "archaeology/dig_site");
     private static final TagKey<Biome> SANDY = TagKey.create(net.minecraft.core.registries.Registries.BIOME,
-            new ResourceLocation(CorpseDecay.MODID, "sandy"));
+            Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "sandy"));
 
     static final int HALF_LENGTH = 5, WIDTH = 4, DEPTH = 4;
 
     public DigSiteFeature() {
-        super(NoneFeatureConfiguration.CODEC);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
+    public boolean place(ModFeature.Ctx ctx) {
         if (!Config.FOSSILS.get()) return false;
         return dig(ctx.level(), ctx.origin(), ctx.random(), Direction.from2DDataValue(ctx.random().nextInt(4)), true);
     }
@@ -122,7 +119,7 @@ public class DigSiteFeature extends Feature<NoneFeatureConfiguration> {
         // the digger who never left
         if (rand.nextFloat() < 0.3F) {
             BlockPos floor = at(origin, along, across, 2, 1, -DEPTH - 1);
-            CorpseEntity body = RemainsFeature.placeBody(level.getLevel(), level, floor, EntityType.ZOMBIE, rand,
+            CorpseEntity body = RemainsFeature.placeBody(level.getLevel(), level, floor, net.minecraft.world.entity.EntityTypes.ZOMBIE, rand,
                     sandy ? CorpseEntity.BLEACHED : CorpseEntity.OLD, 0.05);
             if (body != null) {
                 body.giveGear(EquipmentSlot.MAINHAND, new ItemStack(Items.BRUSH));

@@ -17,8 +17,6 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.material.Fluids;
 
 /**
@@ -34,7 +32,7 @@ import net.minecraft.world.level.material.Fluids;
  * in the sand where an ancient sea once was, with their tiny hind legs still there, among
  * wind-carved pillars of sandstone.
  */
-public class WhaleFeature extends Feature<NoneFeatureConfiguration> {
+public class WhaleFeature extends ModFeature {
     public enum Where { SEA, DESERT }
 
     /** Whale falls come in gatherings: the sea floor is split into cells this many chunks across ... */
@@ -49,12 +47,11 @@ public class WhaleFeature extends Feature<NoneFeatureConfiguration> {
     private final Where where;
 
     public WhaleFeature(Where where) {
-        super(NoneFeatureConfiguration.CODEC);
         this.where = where;
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
+    public boolean place(ModFeature.Ctx ctx) {
         WorldGenLevel level = ctx.level();
         RandomSource rand = ctx.random();
         BlockPos o = ctx.origin();

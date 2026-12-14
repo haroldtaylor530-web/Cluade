@@ -18,7 +18,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -30,8 +30,8 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.level.ChunkEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.level.ChunkEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 
 /**
  * Crews for shipwrecks that other mods build their own way, perhaps after the world generation
@@ -42,7 +42,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
  */
 public final class LateCrews {
     private static final Logger LOG = LogUtils.getLogger();
-    public static final TagKey<Structure> LATE_CREWS = TagKey.create(Registries.STRUCTURE, new ResourceLocation(CorpseDecay.MODID, "late_crews"));
+    public static final TagKey<Structure> LATE_CREWS = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "late_crews"));
     /** wait this long after the wreck's chunk loads before looking, and between tries */
     private static final int WAIT = 60, RETRY = 100, TRIES = 8;
 
@@ -87,7 +87,7 @@ public final class LateCrews {
         }
     }
 
-    private static String key(ServerLevel level, ResourceLocation id, ChunkPos pos) {
+    private static String key(ServerLevel level, Identifier id, ChunkPos pos) {
         return level.dimension().location() + "|" + id + "|" + pos.x + "," + pos.z;
     }
 

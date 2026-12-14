@@ -10,24 +10,21 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
  * An Ice Age tar pit: a pool of sticky tar that seeped up from below and trapped whatever walked
  * in. Skeletons of the animals it caught lie half sunk in it, blackened by the tar; bones poke out
  * round the edges. Walking in it is slow going.
  */
-public class TarPitFeature extends Feature<NoneFeatureConfiguration> {
-    private static final EntityType<?>[] VICTIMS = {EntityType.HORSE, EntityType.HORSE, EntityType.WOLF, EntityType.WOLF, EntityType.CAMEL,
-            EntityType.COW, EntityType.LLAMA, EntityType.RABBIT, EntityType.GOAT, EntityType.FOX, EntityType.POLAR_BEAR};
+public class TarPitFeature extends ModFeature {
+    private static final EntityType<?>[] VICTIMS = {net.minecraft.world.entity.EntityTypes.HORSE, net.minecraft.world.entity.EntityTypes.HORSE, net.minecraft.world.entity.EntityTypes.WOLF, net.minecraft.world.entity.EntityTypes.WOLF, net.minecraft.world.entity.EntityTypes.CAMEL,
+            net.minecraft.world.entity.EntityTypes.COW, net.minecraft.world.entity.EntityTypes.LLAMA, net.minecraft.world.entity.EntityTypes.RABBIT, net.minecraft.world.entity.EntityTypes.GOAT, net.minecraft.world.entity.EntityTypes.FOX, net.minecraft.world.entity.EntityTypes.POLAR_BEAR};
 
     public TarPitFeature() {
-        super(NoneFeatureConfiguration.CODEC);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
+    public boolean place(ModFeature.Ctx ctx) {
         if (!Config.FOSSILS.get()) return false;
         if (!NeolithicFeature.flat(ctx.level(), ctx.origin(), 4, 1)) return false;
         return pit(ctx.level(), ctx.origin(), ctx.random()) > 0;

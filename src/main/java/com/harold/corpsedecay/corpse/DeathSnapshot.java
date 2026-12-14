@@ -14,7 +14,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 /** Everything a corpse needs to know about the mob, captured the moment it dies. */
 public final class DeathSnapshot {
@@ -51,7 +51,7 @@ public final class DeathSnapshot {
 
     public static DeathSnapshot of(LivingEntity mob, DamageSource source) {
         DeathSnapshot s = new DeathSnapshot();
-        s.type = String.valueOf(ForgeRegistries.ENTITY_TYPES.getKey(mob.getType()));
+        s.type = String.valueOf(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()));
         CompoundTag full = new CompoundTag();
         try {
             mob.saveWithoutId(full);
@@ -79,7 +79,7 @@ public final class DeathSnapshot {
         s.cause = com.harold.corpsedecay.DeathCause.of(mob, source);
         s.burning = s.cause == com.harold.corpsedecay.DeathCause.BURNT;
         s.mummy = CorpseEntity.mummyFor(mob.level(), mob.blockPosition(), s.kind, s.cause);
-        if (source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.AbstractArrow arrow
+        if (source.getDirectEntity() instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow
                 && arrow.getDeltaMovement().lengthSqr() > 0.04) {
             s.pinDir = arrow.getDeltaMovement().normalize();
         }

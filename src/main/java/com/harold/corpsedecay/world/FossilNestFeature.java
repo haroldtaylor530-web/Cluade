@@ -10,20 +10,17 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
  * A nest that was buried before it hatched: a small hollow sealed in the rock with a clutch of
  * stone eggs on its floor, and sometimes the parent's skeleton in the wall beside it.
  */
-public class FossilNestFeature extends Feature<NoneFeatureConfiguration> {
+public class FossilNestFeature extends ModFeature {
     public FossilNestFeature() {
-        super(NoneFeatureConfiguration.CODEC);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
+    public boolean place(ModFeature.Ctx ctx) {
         if (!Config.FOSSILS.get()) return false;
         return nest(ctx.level(), ctx.origin(), ctx.random()) > 0;
     }

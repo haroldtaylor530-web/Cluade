@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:bone",
+    "minecraft:flint"
+  ],
+  "result": {
+    "id": "corpsedecay:bone_flute"
+  }
+}

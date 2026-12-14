@@ -4,86 +4,79 @@ import com.harold.corpsedecay.corpse.CorpseEntity;
 
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import com.mojang.serialization.MapCodec;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 import com.harold.corpsedecay.world.FossilBedFeature;
 import com.harold.corpsedecay.world.RemainsFeature;
 
 public final class ModRegistry {
-    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, CorpseDecay.MODID);
-    private static final DeferredRegister<net.minecraft.world.level.levelgen.feature.Feature<?>> FEATURES =
-            DeferredRegister.create(ForgeRegistries.FEATURES, CorpseDecay.MODID);
-    private static final DeferredRegister<net.minecraft.world.item.Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, CorpseDecay.MODID);
-    public static final RegistryObject<com.harold.corpsedecay.item.BodyBagItem> BODY_BAG = ITEMS.register("body_bag",
-            () -> new com.harold.corpsedecay.item.BodyBagItem(new net.minecraft.world.item.Item.Properties().stacksTo(1)));
-    private static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, CorpseDecay.MODID);
+    private static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(CorpseDecay.MODID);
+    private static final DeferredRegister<MapCodec<? extends Feature>> FEATURES = DeferredRegister.create(Registries.FEATURE_TYPE, CorpseDecay.MODID);
 
-    public static final RegistryObject<EntityType<CorpseEntity>> CORPSE = ENTITIES.register("corpse",
-            () -> EntityType.Builder.<CorpseEntity>of(CorpseEntity::new, MobCategory.MISC)
+    /** Registers a world feature type: its codec hands back this one instance. */
+    private static <F extends com.harold.corpsedecay.world.ModFeature> F feature(String name, F f) {
+        FEATURES.register(name, f::codec);
+        return f;
+    }
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CorpseDecay.MODID);
+    public static final DeferredItem<com.harold.corpsedecay.item.BodyBagItem> BODY_BAG = ITEMS.registerItem("body_bag",
+            com.harold.corpsedecay.item.BodyBagItem::new, p -> p.stacksTo(1));
+    private static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(Registries.PARTICLE_TYPE, CorpseDecay.MODID);
+
+    public static final DeferredHolder<EntityType<?>, EntityType<CorpseEntity>> CORPSE = ENTITIES.registerEntityType("corpse",
+            CorpseEntity::new, MobCategory.MISC, b -> b
                     .sized(0.6F, 0.6F)
                     .clientTrackingRange(8)
-                    .updateInterval(1)
-                    .build("corpse"));
+                    .updateInterval(1));
 
-    public static final RegistryObject<EntityType<com.harold.corpsedecay.corpse.WhaleRemainsEntity>> WHALE = ENTITIES.register("whale_remains",
-            () -> EntityType.Builder.<com.harold.corpsedecay.corpse.WhaleRemainsEntity>of(com.harold.corpsedecay.corpse.WhaleRemainsEntity::new, MobCategory.MISC)
+    public static final DeferredHolder<EntityType<?>, EntityType<com.harold.corpsedecay.corpse.WhaleRemainsEntity>> WHALE =
+            ENTITIES.registerEntityType("whale_remains", com.harold.corpsedecay.corpse.WhaleRemainsEntity::new, MobCategory.MISC, b -> b
                     .sized(1F, 1F)
                     .clientTrackingRange(10)
-                    .updateInterval(40)
-                    .build("whale_remains"));
+                    .updateInterval(40));
 
     static {
         for (RemainsFeature.Where w : RemainsFeature.Where.values()) {
-            FEATURES.register(w.name().toLowerCase(java.util.Locale.ROOT) + "_remains", () -> new RemainsFeature(w));
+            feature(w.name().toLowerCase(java.util.Locale.ROOT) + "_remains", new RemainsFeature(w));
         }
     }
-    public static final RegistryObject<FossilBedFeature> FOSSIL_BED = FEATURES.register("fossil_bed", FossilBedFeature::new);
-    public static final RegistryObject<com.harold.corpsedecay.world.FootprintTrailFeature> FOOTPRINT_TRAIL =
-            FEATURES.register("footprint_trail", () -> new com.harold.corpsedecay.world.FootprintTrailFeature(false));
-    public static final RegistryObject<com.harold.corpsedecay.world.FootprintTrailFeature> CAVE_FOOTPRINT_TRAIL =
-            FEATURES.register("cave_footprint_trail", () -> new com.harold.corpsedecay.world.FootprintTrailFeature(true));
-    public static final RegistryObject<com.harold.corpsedecay.world.PetrifiedTreeFeature> PETRIFIED_TREE =
-            FEATURES.register("petrified_tree", com.harold.corpsedecay.world.PetrifiedTreeFeature::new);
-    public static final RegistryObject<com.harold.corpsedecay.world.FossilNestFeature> FOSSIL_NEST =
-            FEATURES.register("fossil_nest", com.harold.corpsedecay.world.FossilNestFeature::new);
-    public static final RegistryObject<com.harold.corpsedecay.world.CambrianBedFeature> CAMBRIAN_BED =
-            FEATURES.register("cambrian_bed", com.harold.corpsedecay.world.CambrianBedFeature::new);
+    public static final FossilBedFeature FOSSIL_BED = feature("fossil_bed", new FossilBedFeature());
+    public static final com.harold.corpsedecay.world.FootprintTrailFeature FOOTPRINT_TRAIL = feature("footprint_trail", new com.harold.corpsedecay.world.FootprintTrailFeature(false));
+    public static final com.harold.corpsedecay.world.FootprintTrailFeature CAVE_FOOTPRINT_TRAIL = feature("cave_footprint_trail", new com.harold.corpsedecay.world.FootprintTrailFeature(true));
+    public static final com.harold.corpsedecay.world.PetrifiedTreeFeature PETRIFIED_TREE = feature("petrified_tree", new com.harold.corpsedecay.world.PetrifiedTreeFeature());
+    public static final com.harold.corpsedecay.world.FossilNestFeature FOSSIL_NEST = feature("fossil_nest", new com.harold.corpsedecay.world.FossilNestFeature());
+    public static final com.harold.corpsedecay.world.CambrianBedFeature CAMBRIAN_BED = feature("cambrian_bed", new com.harold.corpsedecay.world.CambrianBedFeature());
     static {
         for (com.harold.corpsedecay.world.NeolithicFeature.Kind k : com.harold.corpsedecay.world.NeolithicFeature.Kind.values()) {
-            FEATURES.register(k.name().toLowerCase(java.util.Locale.ROOT), () -> new com.harold.corpsedecay.world.NeolithicFeature(k));
+            feature(k.name().toLowerCase(java.util.Locale.ROOT), new com.harold.corpsedecay.world.NeolithicFeature(k));
         }
     }
     static {
         for (com.harold.corpsedecay.world.FormationFeature.Formation f : com.harold.corpsedecay.world.FormationFeature.Formation.values()) {
-            FEATURES.register(f.id(), () -> new com.harold.corpsedecay.world.FormationFeature(f));
+            feature(f.id(), new com.harold.corpsedecay.world.FormationFeature(f));
         }
     }
-    public static final RegistryObject<com.harold.corpsedecay.world.TarPitFeature> TAR_PIT =
-            FEATURES.register("tar_pit", com.harold.corpsedecay.world.TarPitFeature::new);
-    public static final RegistryObject<com.harold.corpsedecay.world.DigSiteFeature> DIG_SITE =
-            FEATURES.register("dig_site", com.harold.corpsedecay.world.DigSiteFeature::new);
+    public static final com.harold.corpsedecay.world.TarPitFeature TAR_PIT = feature("tar_pit", new com.harold.corpsedecay.world.TarPitFeature());
+    public static final com.harold.corpsedecay.world.DigSiteFeature DIG_SITE = feature("dig_site", new com.harold.corpsedecay.world.DigSiteFeature());
 
-    public static final RegistryObject<com.harold.corpsedecay.world.MummyFeature> BOG_BODY =
-            FEATURES.register("bog_body", () -> new com.harold.corpsedecay.world.MummyFeature(com.harold.corpsedecay.world.MummyFeature.Where.BOG));
-    public static final RegistryObject<com.harold.corpsedecay.world.MummyFeature> ICE_MUMMY =
-            FEATURES.register("ice_mummy", () -> new com.harold.corpsedecay.world.MummyFeature(com.harold.corpsedecay.world.MummyFeature.Where.ICE));
-    public static final RegistryObject<com.harold.corpsedecay.world.WhaleFeature> WHALE_FALL =
-            FEATURES.register("whale_fall", () -> new com.harold.corpsedecay.world.WhaleFeature(com.harold.corpsedecay.world.WhaleFeature.Where.SEA));
-    public static final RegistryObject<com.harold.corpsedecay.world.WhaleFeature> DESERT_WHALES =
-            FEATURES.register("desert_whales", () -> new com.harold.corpsedecay.world.WhaleFeature(com.harold.corpsedecay.world.WhaleFeature.Where.DESERT));
+    public static final com.harold.corpsedecay.world.MummyFeature BOG_BODY = feature("bog_body", new com.harold.corpsedecay.world.MummyFeature(com.harold.corpsedecay.world.MummyFeature.Where.BOG));
+    public static final com.harold.corpsedecay.world.MummyFeature ICE_MUMMY = feature("ice_mummy", new com.harold.corpsedecay.world.MummyFeature(com.harold.corpsedecay.world.MummyFeature.Where.ICE));
+    public static final com.harold.corpsedecay.world.WhaleFeature WHALE_FALL = feature("whale_fall", new com.harold.corpsedecay.world.WhaleFeature(com.harold.corpsedecay.world.WhaleFeature.Where.SEA));
+    public static final com.harold.corpsedecay.world.WhaleFeature DESERT_WHALES = feature("desert_whales", new com.harold.corpsedecay.world.WhaleFeature(com.harold.corpsedecay.world.WhaleFeature.Where.DESERT));
 
-    public static final RegistryObject<com.harold.corpsedecay.world.PirateFeature> PIRATE_CREW =
-            FEATURES.register("pirate_crew", com.harold.corpsedecay.world.PirateFeature::new);
+    public static final com.harold.corpsedecay.world.PirateFeature PIRATE_CREW = feature("pirate_crew", new com.harold.corpsedecay.world.PirateFeature());
 
-    public static final RegistryObject<com.harold.corpsedecay.world.GhostShipFeature> GHOST_SHIP =
-            FEATURES.register("ghost_ship", com.harold.corpsedecay.world.GhostShipFeature::new);
+    public static final com.harold.corpsedecay.world.GhostShipFeature GHOST_SHIP = feature("ghost_ship", new com.harold.corpsedecay.world.GhostShipFeature());
 
-    public static final RegistryObject<SimpleParticleType> FLY = PARTICLES.register("fly", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> FLY = PARTICLES.register("fly", () -> new SimpleParticleType(false));
 
     private ModRegistry() {
     }
@@ -91,7 +84,7 @@ public final class ModRegistry {
     static void register(IEventBus bus) {
         ENTITIES.register(bus);
         ITEMS.register(bus);
-        bus.addListener((net.minecraftforge.event.BuildCreativeModeTabContentsEvent e) -> {
+        bus.addListener((net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent e) -> {
             if (e.getTabKey() == net.minecraft.world.item.CreativeModeTabs.TOOLS_AND_UTILITIES) e.accept(BODY_BAG);
         });
         PARTICLES.register(bus);

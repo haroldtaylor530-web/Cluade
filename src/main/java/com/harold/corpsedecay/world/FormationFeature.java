@@ -17,8 +17,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
  * A rock formation: a great lens of layered rock (strata, sometimes steeply tilted) laid into the
@@ -28,7 +26,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
  * the swamps and forests, red beds in the badlands, the Flaming Cliffs under the desert, permafrost
  * in the snow.
  */
-public class FormationFeature extends Feature<NoneFeatureConfiguration> {
+public class FormationFeature extends ModFeature {
     record Layer(Supplier<BlockState> block, int thickness) {
     }
 
@@ -114,12 +112,11 @@ public class FormationFeature extends Feature<NoneFeatureConfiguration> {
     private final Formation formation;
 
     public FormationFeature(Formation formation) {
-        super(NoneFeatureConfiguration.CODEC);
         this.formation = formation;
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
+    public boolean place(ModFeature.Ctx ctx) {
         if (!Config.FOSSILS.get()) return false;
         RandomSource rand = ctx.random();
         return form(ctx.level(), ctx.origin(), rand, formation, 8 + rand.nextInt(5), 4 + rand.nextInt(4), 8 + rand.nextInt(5)) > 0;

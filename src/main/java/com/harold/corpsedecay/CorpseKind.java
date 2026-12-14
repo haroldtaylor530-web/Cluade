@@ -1,7 +1,7 @@
 package com.harold.corpsedecay;
 
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 
@@ -30,7 +30,7 @@ public enum CorpseKind {
     public static final TagKey<EntityType<?>> END_REMAINS_MOBS = tag("end_remains_mobs");
 
     private static TagKey<EntityType<?>> tag(String name) {
-        return TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation(CorpseDecay.MODID, name));
+        return TagKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(CorpseDecay.MODID, name));
     }
 
     public static CorpseKind of(EntityType<?> type) {
@@ -42,7 +42,7 @@ public enum CorpseKind {
 
     /** Whether the mob with this registry name leaves a beak and a pen behind. */
     public static boolean leavesBeakAndPen(String mobType) {
-        EntityType<?> type = net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation(mobType));
+        EntityType<?> type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(mobType));
         return type != null && type.is(BEAK_AND_PEN);
     }
 

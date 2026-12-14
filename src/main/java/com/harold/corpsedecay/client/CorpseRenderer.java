@@ -11,7 +11,7 @@ import com.harold.corpsedecay.corpse.StuckArrows;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -26,12 +26,12 @@ import net.minecraft.client.renderer.entity.layers.TropicalFishPatternLayer;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.Arrow;
-import net.minecraft.world.entity.projectile.SpectralArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.entity.projectile.arrow.SpectralArrow;
 
 /** Draws a corpse: the dead mob's own model, in the ragdoll's pose, at its stage of decay. */
 public class CorpseRenderer extends EntityRenderer<CorpseEntity> {
@@ -52,7 +52,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity> {
     }
 
     @Override
-    public ResourceLocation getTextureLocation(CorpseEntity corpse) {
+    public Identifier getTextureLocation(CorpseEntity corpse) {
         return TextureAtlas.LOCATION_BLOCKS;
     }
 
@@ -67,7 +67,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity> {
         CorpseKind kind = corpse.kind();
         boolean remains = kind == CorpseKind.REMAINS;
         float decay = kind == CorpseKind.BONES || kind == CorpseKind.NO_DECAY ? 0F : remains ? 1F : corpse.decay(partial);
-        ResourceLocation original = renderer.getTextureLocation(puppet);
+        Identifier original = renderer.getTextureLocation(puppet);
         boolean burnt = corpse.burnt();
         DeathCause cause = corpse.cause();
         // old remains are drawn like a rotted-away body of their own kind, then weathered
@@ -79,7 +79,7 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity> {
                 : cause == DeathCause.DROWNED ? DecayTextures.DROWNED
                 : cause == DeathCause.FROZEN ? DecayTextures.FROZEN
                 : cause == DeathCause.WITHERED ? DecayTextures.WITHERED : DecayTextures.NORMAL;
-        ResourceLocation tex = DecayTextures.get(original, cc.info, texKind, variant, decay);
+        Identifier tex = DecayTextures.get(original, cc.info, texKind, variant, decay);
         RenderType type = null;
         if (tex != null && tex != original) {
             boolean fading = kind == CorpseKind.NO_BONES && decay > 0.8F;
@@ -220,8 +220,8 @@ public class CorpseRenderer extends EntityRenderer<CorpseEntity> {
         var blocks = net.minecraft.client.Minecraft.getInstance().getBlockRenderer();
         for (int i = 0; i < list.size(); i++) {
             CompoundTag t = list.getCompound(i);
-            net.minecraft.world.level.block.Block block = net.minecraftforge.registries.ForgeRegistries.BLOCKS
-                    .getValue(new ResourceLocation(t.getString("Block")));
+            net.minecraft.world.level.block.Block block = net.minecraft.core.registries.BuiltInRegistries.BLOCKS
+                    .getValue(Identifier.parse(t.getString("Block")));
             if (block == null || block == net.minecraft.world.level.block.Blocks.AIR) continue;
             float sc = t.getFloat("Scale");
             ps.pushPose();

@@ -23,19 +23,19 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.util.FakePlayer;
-import net.minecraftforge.common.util.FakePlayerFactory;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.server.ServerLifecycleHooks;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 /** Runs on a dedicated server in CI (-Dcorpsedecay.selftest=true): kills mobs and checks the corpses. */
 public final class SelfTest {
@@ -115,21 +115,21 @@ public final class SelfTest {
         for (int x = -12; x <= 12; x++) {
             for (int z = -12; z <= 12; z++) level.getChunk(new BlockPos(x * 4, groundY, z * 4));
         }
-        zombie = spawn(EntityType.ZOMBIE, 0, 0);
+        zombie = spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, 0, 0);
         zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
         zombie.setDropChance(EquipmentSlot.HEAD, 0F);
         zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
         zombie.setDropChance(EquipmentSlot.CHEST, 2F);
         zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
         zombie.setDropChance(EquipmentSlot.MAINHAND, 0F);
-        others.add(spawn(EntityType.COW, 4, 0));
-        others.add(spawn(EntityType.SPIDER, -4, 0));
-        Mob skeleton = spawn(EntityType.SKELETON, 0, 4);
+        others.add(spawn(net.minecraft.world.entity.EntityTypes.COW, 4, 0));
+        others.add(spawn(net.minecraft.world.entity.EntityTypes.SPIDER, -4, 0));
+        Mob skeleton = spawn(net.minecraft.world.entity.EntityTypes.SKELETON, 0, 4);
         skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
         others.add(skeleton);
-        others.add(spawn(EntityType.VILLAGER, 4, 4));
-        others.add(spawn(EntityType.IRON_GOLEM, -4, 4));
-        Entity stand = EntityType.ARMOR_STAND.create(level);
+        others.add(spawn(net.minecraft.world.entity.EntityTypes.VILLAGER, 4, 4));
+        others.add(spawn(net.minecraft.world.entity.EntityTypes.IRON_GOLEM, -4, 4));
+        Entity stand = net.minecraft.world.entity.EntityTypes.ARMOR_STAND.create(level);
         stand.moveTo(8, groundY, 8, 0, 0);
         level.addFreshEntity(stand);
         others.add(null);
@@ -263,9 +263,9 @@ public final class SelfTest {
         for (int y = 0; y < 4; y++) {
             for (int x = 18; x <= 22; x++) level.setBlockAndUpdate(new BlockPos(x, groundY + y, 21), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
         }
-        Mob victim = spawn(EntityType.ZOMBIE, 20, 20);
+        Mob victim = spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, 20, 20);
         victim.moveTo(20.5, groundY, 20.65, 0, 0);
-        Mob attacker = spawn(EntityType.ZOMBIE, 20, 18);
+        Mob attacker = spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, 20, 18);
         victim.hurt(level.damageSources().mobAttack(attacker), 1000F);
         attacker.discard();
         later(server, 120, () -> {
@@ -281,7 +281,7 @@ public final class SelfTest {
 
     /** Burning to death leaves a charred body; setting a body alight chars it too. */
     private static void fireTest(MinecraftServer server) {
-        Mob cow = spawn(EntityType.COW, 26, 26);
+        Mob cow = spawn(net.minecraft.world.entity.EntityTypes.COW, 26, 26);
         cow.setSecondsOnFire(5);
         cow.hurt(level.damageSources().onFire(), 1000F);
         CorpseEntity plain = zombieCorpse;
@@ -312,7 +312,7 @@ public final class SelfTest {
                 {ds.anvil(null), com.harold.corpsedecay.DeathCause.CRUSHED},
         };
         for (int i = 0; i < cases.length; i++) {
-            Mob cow = spawn(EntityType.COW, 40 + i * 4, 40);
+            Mob cow = spawn(net.minecraft.world.entity.EntityTypes.COW, 40 + i * 4, 40);
             cow.hurt((net.minecraft.world.damagesource.DamageSource) cases[i][0], 1000F);
         }
         later(server, 3, () -> {
@@ -342,22 +342,22 @@ public final class SelfTest {
         var placed = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
         for (String f : new String[] {"cave_remains", "surface_remains", "nether_remains", "end_remains", "fossil_bed",
                 "ammonite_fossil", "trilobite_fossil", "fish_fossil", "fern_fossil"}) {
-            check(placed.containsKey(new net.minecraft.resources.ResourceLocation("corpsedecay", f)), f + " placement is loaded");
+            check(placed.containsKey(new net.minecraft.resources.Identifier("corpsedecay", f)), f + " placement is loaded");
         }
-        var mods = server.registryAccess().registryOrThrow(net.minecraftforge.registries.ForgeRegistries.Keys.BIOME_MODIFIERS);
+        var mods = server.registryAccess().registryOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
         for (String m : new String[] {"cave_remains", "surface_remains", "nether_remains", "end_remains", "fossil_beds", "small_fossils"}) {
-            check(mods.containsKey(new net.minecraft.resources.ResourceLocation("corpsedecay", m)), m + " is added to biomes");
+            check(mods.containsKey(new net.minecraft.resources.Identifier("corpsedecay", m)), m + " is added to biomes");
         }
         check(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getTag(CorpseKind.REMAINS_MOBS)
                 .map(t -> t.size() > 10).orElse(false), "there's a list of mobs whose remains turn up");
         net.minecraft.util.RandomSource rand = net.minecraft.util.RandomSource.create(5);
-        EntityType<?>[] mobs = {EntityType.COW, EntityType.HORSE, EntityType.SKELETON, EntityType.SNIFFER};
+        EntityType<?>[] mobs = {net.minecraft.world.entity.EntityTypes.COW, net.minecraft.world.entity.EntityTypes.HORSE, net.minecraft.world.entity.EntityTypes.SKELETON, net.minecraft.world.entity.EntityTypes.SNIFFER};
         for (int i = 0; i < mobs.length; i++) {
             BlockPos floor = new BlockPos(40 + i * 5, groundY - 1, 50);
             CorpseEntity r = com.harold.corpsedecay.world.RemainsFeature.placeBody(level, level, floor, mobs[i], rand, i, i == 3 ? 0.4 : 0.1);
             check(r != null, "remains " + i + " made");
             if (r == null) continue;
-            if (mobs[i] == EntityType.SKELETON) {
+            if (mobs[i] == net.minecraft.world.entity.EntityTypes.SKELETON) {
                 r.giveGear(net.minecraft.world.entity.EquipmentSlot.MAINHAND, new net.minecraft.world.item.ItemStack(Items.IRON_SWORD));
                 r.addOldArrow(rand);
                 r.addGrowth(net.minecraft.world.level.block.Blocks.BROWN_MUSHROOM, 0.5F, rand);
@@ -416,12 +416,12 @@ public final class SelfTest {
      */
     private static void mummyAndWhaleTest(MinecraftServer server, Runnable then) {
         var placed = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
-        var mods = server.registryAccess().registryOrThrow(net.minecraftforge.registries.ForgeRegistries.Keys.BIOME_MODIFIERS);
+        var mods = server.registryAccess().registryOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
         for (String f : new String[] {"bog_body", "ice_mummy", "whale_fall", "desert_whales"}) {
-            check(placed.containsKey(new net.minecraft.resources.ResourceLocation("corpsedecay", f)), f + " placement is loaded");
+            check(placed.containsKey(new net.minecraft.resources.Identifier("corpsedecay", f)), f + " placement is loaded");
         }
         for (String m : new String[] {"bog_bodies", "ice_mummies", "whale_falls", "desert_whales"}) {
-            check(mods.containsKey(new net.minecraft.resources.ResourceLocation("corpsedecay", m)), m + " is added to biomes");
+            check(mods.containsKey(new net.minecraft.resources.Identifier("corpsedecay", m)), m + " is added to biomes");
         }
         // a strip of swamp and a strip of snowy plains, and animals dying in each
         var src = server.createCommandSourceStack().withSuppressedOutput();
@@ -429,15 +429,15 @@ public final class SelfTest {
         server.getCommands().performPrefixedCommand(src, "fillbiome 24 " + (groundY - 4) + " -48 35 " + (groundY + 6) + " -38 minecraft:snowy_plains");
         check(level.getBiome(new BlockPos(12, groundY, -44)).is(net.minecraft.world.level.biome.Biomes.SWAMP), "the test strip is swamp now");
         for (int cx = -1; cx <= 2; cx++) level.setChunkForced(cx, -3, true); // keep the strip ticking
-        spawn(EntityType.COW, 11, -44).hurt(level.damageSources().generic(), 1000F);
-        Mob burnt = spawn(EntityType.COW, 16, -44);
+        spawn(net.minecraft.world.entity.EntityTypes.COW, 11, -44).hurt(level.damageSources().generic(), 1000F);
+        Mob burnt = spawn(net.minecraft.world.entity.EntityTypes.COW, 16, -44);
         burnt.setSecondsOnFire(5);
         burnt.hurt(level.damageSources().onFire(), 1000F);
-        spawn(EntityType.VILLAGER, 27, -44).hurt(level.damageSources().generic(), 1000F);
-        spawn(EntityType.SKELETON, 32, -44).hurt(level.damageSources().generic(), 1000F);
-        spawn(EntityType.COW, 0, -44).hurt(level.damageSources().generic(), 1000F);
-        spawn(EntityType.SQUID, -30, -30).hurt(level.damageSources().generic(), 1000F);
-        spawn(EntityType.SPIDER, -34, -30).hurt(level.damageSources().generic(), 1000F);
+        spawn(net.minecraft.world.entity.EntityTypes.VILLAGER, 27, -44).hurt(level.damageSources().generic(), 1000F);
+        spawn(net.minecraft.world.entity.EntityTypes.SKELETON, 32, -44).hurt(level.damageSources().generic(), 1000F);
+        spawn(net.minecraft.world.entity.EntityTypes.COW, 0, -44).hurt(level.damageSources().generic(), 1000F);
+        spawn(net.minecraft.world.entity.EntityTypes.SQUID, -30, -30).hurt(level.damageSources().generic(), 1000F);
+        spawn(net.minecraft.world.entity.EntityTypes.SPIDER, -34, -30).hurt(level.damageSources().generic(), 1000F);
         // an old bog body and an old frozen hunter in a lump of ice
         net.minecraft.util.RandomSource rand = net.minecraft.util.RandomSource.create(77);
         CorpseEntity bog = com.harold.corpsedecay.world.MummyFeature.bogBody(level, new BlockPos(38, groundY - 1, -24), rand);
@@ -547,17 +547,17 @@ public final class SelfTest {
     /** The crews of shipwrecks: dressed as pirates, lying on plank decks, in the right structures. */
     private static void pirateTest(MinecraftServer server) {
         var placed = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
-        var mods = server.registryAccess().registryOrThrow(net.minecraftforge.registries.ForgeRegistries.Keys.BIOME_MODIFIERS);
-        check(placed.containsKey(new net.minecraft.resources.ResourceLocation("corpsedecay", "pirate_crew")), "pirate_crew placement is loaded");
-        check(mods.containsKey(new net.minecraft.resources.ResourceLocation("corpsedecay", "pirate_crews")), "pirate_crews is added to biomes");
+        var mods = server.registryAccess().registryOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
+        check(placed.containsKey(new net.minecraft.resources.Identifier("corpsedecay", "pirate_crew")), "pirate_crew placement is loaded");
+        check(mods.containsKey(new net.minecraft.resources.Identifier("corpsedecay", "pirate_crews")), "pirate_crews is added to biomes");
         var structures = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
         boolean ships = true, others = false;
         for (String id : new String[] {"shipwreck", "shipwreck_beached"}) {
-            var s = structures.get(new net.minecraft.resources.ResourceLocation("minecraft", id));
+            var s = structures.get(new net.minecraft.resources.Identifier("minecraft", id));
             ships &= s != null && com.harold.corpsedecay.world.PirateFeature.isShipwreck(structures, s);
         }
         for (String id : new String[] {"village_plains", "ocean_ruin_cold", "mineshaft"}) {
-            var s = structures.get(new net.minecraft.resources.ResourceLocation("minecraft", id));
+            var s = structures.get(new net.minecraft.resources.Identifier("minecraft", id));
             others |= s != null && com.harold.corpsedecay.world.PirateFeature.isShipwreck(structures, s);
         }
         check(ships, "both kinds of shipwreck count as ships");
@@ -602,9 +602,9 @@ public final class SelfTest {
     /** A frozen ghost ship: whole, her crew standing where they froze, the captain's log on the chart table. */
     private static void ghostShipTest(MinecraftServer server) {
         var placed = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
-        var mods = server.registryAccess().registryOrThrow(net.minecraftforge.registries.ForgeRegistries.Keys.BIOME_MODIFIERS);
-        check(placed.containsKey(new net.minecraft.resources.ResourceLocation("corpsedecay", "ghost_ship"))
-                && mods.containsKey(new net.minecraft.resources.ResourceLocation("corpsedecay", "ghost_ships")), "ghost ships sail the frozen oceans");
+        var mods = server.registryAccess().registryOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
+        check(placed.containsKey(new net.minecraft.resources.Identifier("corpsedecay", "ghost_ship"))
+                && mods.containsKey(new net.minecraft.resources.Identifier("corpsedecay", "ghost_ships")), "ghost ships sail the frozen oceans");
         int sea = groundY + 30, cx = 150;
         var kinds = com.harold.corpsedecay.world.GhostShipFeature.Kind.values();
         com.harold.corpsedecay.world.GhostShipFeature.Ship ship = null;
@@ -673,11 +673,11 @@ public final class SelfTest {
         var placed = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
         for (String f : new String[] {"footprint_trail", "cave_footprint_trail", "petrified_tree", "fossil_nest",
                 "dig_site", "amber", "amber_mosquito", "scallop_fossil", "shark_tooth_fossil", "crinoid_fossil"}) {
-            check(placed.containsKey(new net.minecraft.resources.ResourceLocation("corpsedecay", f)), f + " placement is loaded");
+            check(placed.containsKey(new net.minecraft.resources.Identifier("corpsedecay", f)), f + " placement is loaded");
         }
-        var mods = server.registryAccess().registryOrThrow(net.minecraftforge.registries.ForgeRegistries.Keys.BIOME_MODIFIERS);
+        var mods = server.registryAccess().registryOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
         for (String m : new String[] {"footprint_trails", "petrified_trees", "fossil_nests", "dig_sites", "amber"}) {
-            check(mods.containsKey(new net.minecraft.resources.ResourceLocation("corpsedecay", m)), m + " is added to biomes");
+            check(mods.containsKey(new net.minecraft.resources.Identifier("corpsedecay", m)), m + " is added to biomes");
         }
         int y0 = groundY + 12;
         // a block of rock, deepslate at one end, to set every kind of skeleton into
@@ -702,7 +702,7 @@ public final class SelfTest {
         boolean facing = true;
         for (BlockPos p : BlockPos.betweenClosed(-44, y0, -44, -2, y0 + 9, -4)) {
             var st = level.getBlockState(p);
-            var key = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(st.getBlock());
+            var key = net.minecraft.core.registries.BuiltInRegistries.BLOCKS.getKey(st.getBlock());
             if (key == null || !key.getNamespace().equals("corpsedecay")) continue;
             if (key.getPath().startsWith("stone_")) stone++;
             if (key.getPath().startsWith("deepslate_")) deep++;
@@ -755,7 +755,7 @@ public final class SelfTest {
             if (st.is(net.minecraft.world.level.block.Blocks.CHEST)) chests++;
             if (st.is(net.minecraft.world.level.block.Blocks.SUSPICIOUS_GRAVEL) || st.is(net.minecraft.world.level.block.Blocks.SUSPICIOUS_SAND)) suspicious++;
             if (st.is(net.minecraft.world.level.block.Blocks.LADDER)) ladders++;
-            var key = net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(st.getBlock());
+            var key = net.minecraft.core.registries.BuiltInRegistries.BLOCKS.getKey(st.getBlock());
             if (key != null && key.getNamespace().equals("corpsedecay") && key.getPath().endsWith("_fossil")) wallBones++;
         }
         diggers = corpses(new AABB(20, groundY - 8, -44, 40, groundY + 3, -32)).size();
@@ -779,13 +779,13 @@ public final class SelfTest {
     /** Every rock formation, laid into a block of stone up in the air, and a tar pit. */
     private static void formationTest(MinecraftServer server) {
         var placed = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
-        var mods = server.registryAccess().registryOrThrow(net.minecraftforge.registries.ForgeRegistries.Keys.BIOME_MODIFIERS);
+        var mods = server.registryAccess().registryOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
         var all = com.harold.corpsedecay.world.FormationFeature.Formation.values();
         int good = 0;
         for (int i = 0; i < all.length; i++) {
             var f = all[i];
-            check(placed.containsKey(new net.minecraft.resources.ResourceLocation("corpsedecay", f.id()))
-                    && mods.containsKey(new net.minecraft.resources.ResourceLocation("corpsedecay", "formation_" + f.id())), f.id() + " generates in its biomes");
+            check(placed.containsKey(new net.minecraft.resources.Identifier("corpsedecay", f.id()))
+                    && mods.containsKey(new net.minecraft.resources.Identifier("corpsedecay", "formation_" + f.id())), f.id() + " generates in its biomes");
             int cx = -32 + (i % 3) * 30, cz = -32 + ((i / 3) % 3) * 30, cy = groundY + 70 + (i / 9) * 22;
             for (BlockPos p : BlockPos.betweenClosed(cx - 12, cy - 9, cz - 12, cx + 12, cy + 9, cz + 12)) {
                 level.setBlock(p, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
@@ -822,11 +822,11 @@ public final class SelfTest {
     private static void cambrianAndNeolithicTest(MinecraftServer server, int y0) {
         var placed = server.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
         for (String f : new String[] {"cambrian_bed", "opabinia_fossil", "hallucigenia_fossil", "painted_cave", "stone_circle", "dolmen", "barrow", "bone_hut"}) {
-            check(placed.containsKey(new net.minecraft.resources.ResourceLocation("corpsedecay", f)), f + " placement is loaded");
+            check(placed.containsKey(new net.minecraft.resources.Identifier("corpsedecay", f)), f + " placement is loaded");
         }
-        var mods = server.registryAccess().registryOrThrow(net.minecraftforge.registries.ForgeRegistries.Keys.BIOME_MODIFIERS);
+        var mods = server.registryAccess().registryOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
         for (String m : new String[] {"cambrian_fossils", "painted_caves", "neolithic_sites", "bone_huts"}) {
-            check(mods.containsKey(new net.minecraft.resources.ResourceLocation("corpsedecay", m)), m + " is added to biomes");
+            check(mods.containsKey(new net.minecraft.resources.Identifier("corpsedecay", m)), m + " is added to biomes");
         }
         // a Cambrian bed, and an anomalocaris, in a fresh block of deepslate
         for (BlockPos p : BlockPos.betweenClosed(-44, y0 + 32, -44, -2, y0 + 38, -4)) level.setBlock(p, net.minecraft.world.level.block.Blocks.DEEPSLATE.defaultBlockState(), 2);
@@ -880,7 +880,7 @@ public final class SelfTest {
         check(com.harold.corpsedecay.block.FossilBlocks.FLINT_HAND_AXE.get() instanceof net.minecraft.world.item.AxeItem, "a flint hand axe is an axe");
         var recipes = server.getRecipeManager();
         for (String r : new String[] {"flint_hand_axe", "bone_flute", "red_dye_from_ochre"}) {
-            check(recipes.byKey(new net.minecraft.resources.ResourceLocation("corpsedecay", r)).isPresent(), r + " can be crafted");
+            check(recipes.byKey(new net.minecraft.resources.Identifier("corpsedecay", r)).isPresent(), r + " can be crafted");
         }
         formationTest(server);
         check(com.harold.corpsedecay.block.FossilBlocks.pieces(com.harold.corpsedecay.block.FossilBlocks.CAMBRIAN).size() == 10
@@ -893,12 +893,12 @@ public final class SelfTest {
         int bx = 70, bz = 70;
         FakePlayer p = FakePlayerFactory.getMinecraft(level);
         // drops stay in the body
-        Mob chicken = spawn(EntityType.CHICKEN, bx, bz);
+        Mob chicken = spawn(net.minecraft.world.entity.EntityTypes.CHICKEN, bx, bz);
         p.moveTo(bx, groundY, bz - 2);
         chicken.hurt(level.damageSources().playerAttack(p), 1000F);
         // pinned to a wall: a stone wall at z = bz + 13, a zombie just in front, shot from the front
         for (int y = 0; y < 4; y++) for (int dx = -2; dx <= 2; dx++) level.setBlockAndUpdate(new BlockPos(bx + dx, groundY + y, bz + 13), Blocks.STONE.defaultBlockState());
-        net.minecraft.world.entity.monster.Zombie pinned = spawn(EntityType.ZOMBIE, bx, bz + 12.15);
+        net.minecraft.world.entity.monster.Zombie pinned = spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, bx, bz + 12.15);
         pinned.setBaby(false); // a baby is too short for the arrow
         pinned.setNoAi(true);
         pinned.setHealth(1F);
@@ -923,7 +923,7 @@ public final class SelfTest {
                 check(pin.state() == CorpseEntity.FREE && !pin.settled(), "hitting it pulls it off the wall and it falls");
             }
             // dragging by hand: the body follows the player
-            Mob z2 = spawn(EntityType.ZOMBIE, bx + 6, bz);
+            Mob z2 = spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, bx + 6, bz);
             z2.hurt(level.damageSources().generic(), 1000F);
             later(server, 60, () -> {
                 CorpseEntity body = nearest(corpses(new AABB(bx + 2, groundY - 3, bz - 4, bx + 10, groundY + 4, bz + 4)), bx + 6, bz);
@@ -956,7 +956,7 @@ public final class SelfTest {
                 check(body.getY() < post.getY() && Math.abs(body.getX() - (post.getX() + 0.5)) < 0.1 && body.figurePose().contains("right_arm"),
                         "it hangs under the knot by its wrists");
                 // a fence on the ground: tied standing against the post
-                Mob z3 = spawn(EntityType.ZOMBIE, bx + 14, bz);
+                Mob z3 = spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, bx + 14, bz);
                 z3.hurt(level.damageSources().generic(), 1000F);
                 BlockPos low = new BlockPos(bx + 14, groundY, bz - 3);
                 level.setBlockAndUpdate(low, Blocks.OAK_FENCE.defaultBlockState());
@@ -1000,7 +1000,7 @@ public final class SelfTest {
     private static void limitTest(MinecraftServer server) {
         int max = com.harold.corpsedecay.Config.MAX_CORPSES.get();
         for (int i = 0; i < max + 8; i++) {
-            Mob chicken = spawn(EntityType.CHICKEN, 30 + (i % 10) * 2, 30 + (i / 10) * 2);
+            Mob chicken = spawn(net.minecraft.world.entity.EntityTypes.CHICKEN, 30 + (i % 10) * 2, 30 + (i / 10) * 2);
             chicken.hurt(level.damageSources().generic(), 1000F);
         }
         later(server, 3, () -> {

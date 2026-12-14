@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
  * Client side of one corpse: a stand-in copy of the dead mob (never added to the world) that the
@@ -58,8 +58,8 @@ public final class CorpseClient {
     /** limbs held in place while the rest swing (a body tied up), or null */
     private CompoundTag held;
 
-    public net.minecraft.world.entity.projectile.Arrow arrow;
-    public net.minecraft.world.entity.projectile.SpectralArrow spectral;
+    public net.minecraft.world.entity.projectile.arrow.Arrow arrow;
+    public net.minecraft.world.entity.projectile.arrow.SpectralArrow spectral;
 
     public static CorpseClient of(CorpseEntity corpse) {
         if (corpse.clientState instanceof CorpseClient c) return c;
@@ -105,7 +105,7 @@ public final class CorpseClient {
         puppet = null;
         renderer = null;
         info = null;
-        EntityType<?> type = ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation(corpse.mobType()));
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(corpse.mobType()));
         if (type == null) return false;
         Entity e;
         try {

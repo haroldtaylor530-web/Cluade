@@ -16,7 +16,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.Mth;
 
@@ -41,7 +41,7 @@ public final class DecayTextures {
     public static void clear() {
         Minecraft mc = Minecraft.getInstance();
         for (Source s : SOURCES.values()) {
-            for (ResourceLocation rl : s.stages) {
+            for (Identifier rl : s.stages) {
                 if (rl != null) mc.getTextureManager().release(rl);
             }
         }
@@ -56,7 +56,7 @@ public final class DecayTextures {
     /** Looks a body can have besides plain rotting. */
     public static final int NORMAL = 0, BURNT = 1, DROWNED = 2, FROZEN = 3, WITHERED = 5, BOG = 6, FREEZE_DRIED = 7, REMAINS = 20;
 
-    public static ResourceLocation get(ResourceLocation original, ModelInfo info, CorpseKind kind, int variant, float decay) {
+    public static Identifier get(Identifier original, ModelInfo info, CorpseKind kind, int variant, float decay) {
         if (kind == CorpseKind.NO_DECAY || original == null) return original;
         String key = original + "|" + System.identityHashCode(info) + "|" + kind.ordinal() + "|" + variant;
         Source src = SOURCES.computeIfAbsent(key, k -> Source.build(original, info, kind, variant));
@@ -80,9 +80,9 @@ public final class DecayTextures {
         boolean burnt;
         int variant;
         String id;
-        final ResourceLocation[] stages = new ResourceLocation[STAGES];
+        final Identifier[] stages = new Identifier[STAGES];
 
-        static Source build(ResourceLocation original, ModelInfo info, CorpseKind kind, int variant) {
+        static Source build(Identifier original, ModelInfo info, CorpseKind kind, int variant) {
             Source s = new Source();
             s.kind = kind;
             s.variant = variant;
@@ -261,7 +261,7 @@ public final class DecayTextures {
             }
         }
 
-        ResourceLocation makeStage(int stage) {
+        Identifier makeStage(int stage) {
             float p = stage / (float) (STAGES - 1);
             boolean last = stage == STAGES - 1;
             try {
@@ -273,7 +273,7 @@ public final class DecayTextures {
                     }
                 }
                 DynamicTexture tex = new DynamicTexture(img);
-                ResourceLocation rl = new ResourceLocation(CorpseDecay.MODID, "decay/" + id + "_" + stage);
+                Identifier rl = Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "decay/" + id + "_" + stage);
                 Minecraft.getInstance().getTextureManager().register(rl, tex);
                 return rl;
             } catch (Throwable t) {

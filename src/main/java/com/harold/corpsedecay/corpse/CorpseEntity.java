@@ -34,8 +34,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -351,7 +351,7 @@ public class CorpseEntity extends Entity {
 
     private static net.minecraft.tags.TagKey<net.minecraft.world.level.biome.Biome> biomeTag(String name) {
         return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BIOME,
-                new net.minecraft.resources.ResourceLocation(com.harold.corpsedecay.CorpseDecay.MODID, name));
+                new net.minecraft.resources.Identifier(com.harold.corpsedecay.CorpseDecay.MODID, name));
     }
 
     /**
@@ -388,7 +388,7 @@ public class CorpseEntity extends Entity {
         float w = mob.getWidth(), h = mob.getHeight();
         boolean upright = h > w * 1.9F;
         boolean flat = w >= h * 1.5F;
-        c.entityData.set(MOB_TYPE, String.valueOf(net.minecraftforge.registries.ForgeRegistries.ENTITY_TYPES.getKey(mob)));
+        c.entityData.set(MOB_TYPE, String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob)));
         c.entityData.set(BODY_W, w);
         c.entityData.set(BODY_H, h);
         c.entityData.set(BODY_D, upright || flat ? w : Math.max(w, h * 1.3F));
@@ -480,7 +480,7 @@ public class CorpseEntity extends Entity {
         }
         ListTag list = growths().copy();
         CompoundTag t = new CompoundTag();
-        t.putString("Block", String.valueOf(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(block)));
+        t.putString("Block", String.valueOf(net.minecraft.core.registries.BuiltInRegistries.BLOCKS.getKey(block)));
         t.putFloat("X", p[0]);
         t.putFloat("Y", p[1]);
         t.putFloat("Z", p[2]);

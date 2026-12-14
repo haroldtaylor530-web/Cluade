@@ -11,7 +11,7 @@ import com.harold.corpsedecay.corpse.CorpseEntity;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -27,8 +27,6 @@ import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
  * Traces of the first farmers and hunters, from the New Stone Age:
@@ -43,20 +41,19 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
  * <li>mammoth-bone huts in the cold: a ring of bones around a hearth.</li>
  * </ul>
  */
-public class NeolithicFeature extends Feature<NoneFeatureConfiguration> {
+public class NeolithicFeature extends ModFeature {
     public enum Kind { PAINTED_CAVE, STONE_CIRCLE, DOLMEN, BARROW, BONE_HUT }
 
-    public static final ResourceLocation LOOT = new ResourceLocation(CorpseDecay.MODID, "chests/neolithic");
+    public static final Identifier LOOT = Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "chests/neolithic");
 
     private final Kind kind;
 
     public NeolithicFeature(Kind kind) {
-        super(NoneFeatureConfiguration.CODEC);
         this.kind = kind;
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
+    public boolean place(ModFeature.Ctx ctx) {
         if (!Config.ANCIENT_SITES.get()) return false;
         WorldGenLevel level = ctx.level();
         RandomSource rand = ctx.random();
@@ -311,7 +308,7 @@ public class NeolithicFeature extends Feature<NoneFeatureConfiguration> {
 
     /** The remains of one of the people of that time, with a flint axe and a hide tunic. */
     static void person(WorldGenLevel level, BlockPos floor, RandomSource rand, boolean tunic) {
-        CorpseEntity body = RemainsFeature.placeBody(level.getLevel(), level, floor, EntityType.SKELETON, rand,
+        CorpseEntity body = RemainsFeature.placeBody(level.getLevel(), level, floor, net.minecraft.world.entity.EntityTypes.SKELETON, rand,
                 rand.nextBoolean() ? CorpseEntity.OLD : CorpseEntity.DARK, 0.03);
         if (body == null) return;
         body.giveGear(EquipmentSlot.MAINHAND, new ItemStack(FossilBlocks.FLINT_HAND_AXE.get()));

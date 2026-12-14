@@ -12,8 +12,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
  * A Cambrian bed, deep down in the oldest rock: a thin layer crowded with the strange sea creatures
@@ -21,13 +19,12 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
  * marrella, little pikaia, jellyfish, reef cups, worm burrows, trilobites) and now and then the
  * great hunter of that sea, anomalocaris, two blocks long.
  */
-public class CambrianBedFeature extends Feature<NoneFeatureConfiguration> {
+public class CambrianBedFeature extends ModFeature {
     public CambrianBedFeature() {
-        super(NoneFeatureConfiguration.CODEC);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
+    public boolean place(ModFeature.Ctx ctx) {
         if (!Config.FOSSILS.get()) return false;
         return bed(ctx.level(), ctx.origin(), ctx.random()) > 0;
     }

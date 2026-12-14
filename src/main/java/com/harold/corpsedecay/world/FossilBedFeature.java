@@ -16,8 +16,6 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
  * Fossils set into the rock. Mostly a whole skeleton seen side-on, one of many kinds of creature
@@ -26,7 +24,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
  * instead: a jumble of loose bones and shells where many things died together. Only plain rock is
  * replaced, so where it meets a cave or an ore the bones are simply missing, as if worn away.
  */
-public class FossilBedFeature extends Feature<NoneFeatureConfiguration> {
+public class FossilBedFeature extends ModFeature {
     private static final Map<Character, String> LETTERS = new HashMap<>();
 
     static {
@@ -34,11 +32,10 @@ public class FossilBedFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     public FossilBedFeature() {
-        super(NoneFeatureConfiguration.CODEC);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
+    public boolean place(ModFeature.Ctx ctx) {
         if (!Config.FOSSILS.get()) return false;
         RandomSource rand = ctx.random();
         if (rand.nextFloat() < 0.15F) return boneBed(ctx.level(), ctx.origin(), rand) > 0;

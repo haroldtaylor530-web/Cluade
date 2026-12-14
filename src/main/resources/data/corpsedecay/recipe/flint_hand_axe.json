@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:flint",
+    "minecraft:flint",
+    "minecraft:stick"
+  ],
+  "result": {
+    "id": "corpsedecay:flint_hand_axe"
+  }
+}

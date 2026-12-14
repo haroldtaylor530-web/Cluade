@@ -14,14 +14,14 @@ import java.util.function.DoubleUnaryOperator;
 
 import com.harold.corpsedecay.Config;
 
-import net.minecraft.Util;
+import net.minecraft.util.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
@@ -29,8 +29,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.fml.ModList;
 
 /** Corpse Decay's settings screen, opened from the Mods list. */
 public class CorpseConfigScreen extends Screen {
@@ -39,7 +39,7 @@ public class CorpseConfigScreen extends Screen {
 
     private final Screen parent;
     private final Scene scene = new Scene();
-    private final Map<ForgeConfigSpec.ConfigValue<?>, Object> pending = new LinkedHashMap<>();
+    private final Map<ModConfigSpec.ConfigValue<?>, Object> pending = new LinkedHashMap<>();
     private final List<Tab> tabs = new ArrayList<>();
     private final List<String> excluded = new ArrayList<>();
     private int tab;
@@ -98,7 +98,7 @@ public class CorpseConfigScreen extends Screen {
     // ---------------------------------------------------------------- values
 
     private void load() {
-        for (ForgeConfigSpec.ConfigValue<?> v : List.of(Config.ENABLED, Config.ONLY_PLAYER_KILLS, Config.RAGDOLL_FORCE,
+        for (ModConfigSpec.ConfigValue<?> v : List.of(Config.ENABLED, Config.ONLY_PLAYER_KILLS, Config.RAGDOLL_FORCE,
                 Config.LOOT_ALL_EQUIPMENT, Config.KEEP_DROPS, Config.PIN_TO_WALLS, Config.MAX_CORPSES, Config.MINUTES_TO_SKELETON, Config.SKELETON_MINUTES,
                 Config.FLIES, Config.MUMMIFY, Config.REMAINS, Config.FOSSILS, Config.ANCIENT_SITES)) {
             pending.put(v, saved(v));
@@ -107,7 +107,7 @@ public class CorpseConfigScreen extends Screen {
         for (Object o : (List<?>) saved(Config.EXCLUDED)) excluded.add(String.valueOf(o));
     }
 
-    private static Object saved(ForgeConfigSpec.ConfigValue<?> v) {
+    private static Object saved(ModConfigSpec.ConfigValue<?> v) {
         try {
             return v.get();
         } catch (IllegalStateException e) {
@@ -115,22 +115,22 @@ public class CorpseConfigScreen extends Screen {
         }
     }
 
-    private boolean changed(ForgeConfigSpec.ConfigValue<?> v) {
+    private boolean changed(ModConfigSpec.ConfigValue<?> v) {
         return !Objects.equals(saved(v), pending.get(v));
     }
 
     @SuppressWarnings({ "unchecked", "rawtypes" })
     private void save() {
         if (!Config.SPEC.isLoaded()) return;
-        for (Map.Entry<ForgeConfigSpec.ConfigValue<?>, Object> e : pending.entrySet()) {
-            if (changed(e.getKey())) ((ForgeConfigSpec.ConfigValue) e.getKey()).set(e.getValue());
+        for (Map.Entry<ModConfigSpec.ConfigValue<?>, Object> e : pending.entrySet()) {
+            if (changed(e.getKey())) ((ModConfigSpec.ConfigValue) e.getKey()).set(e.getValue());
         }
-        if (!excluded.equals(saved(Config.EXCLUDED))) ((ForgeConfigSpec.ConfigValue) Config.EXCLUDED).set(new ArrayList<>(excluded));
+        if (!excluded.equals(saved(Config.EXCLUDED))) ((ModConfigSpec.ConfigValue) Config.EXCLUDED).set(new ArrayList<>(excluded));
         Config.SPEC.save();
     }
 
     private void resetAll() {
-        for (ForgeConfigSpec.ConfigValue<?> v : pending.keySet()) pending.put(v, v.getDefault());
+        for (ModConfigSpec.ConfigValue<?> v : pending.keySet()) pending.put(v, v.getDefault());
         excluded.clear();
         for (Object o : Config.EXCLUDED.getDefault()) excluded.add(String.valueOf(o));
     }
@@ -360,7 +360,7 @@ public class CorpseConfigScreen extends Screen {
         if (input == null) return;
         String q = input.getValue().trim().toLowerCase(Locale.ROOT);
         if (q.isEmpty()) return;
-        for (ResourceLocation id : BuiltInRegistries.ENTITY_TYPE.keySet()) {
+        for (Identifier id : BuiltInRegistries.ENTITY_TYPE.keySet()) {
             String s = id.toString();
             if ((s.contains(q)) && !excluded.contains(s)) suggestions.add(s);
         }
@@ -375,7 +375,7 @@ public class CorpseConfigScreen extends Screen {
         id = id.trim().toLowerCase(Locale.ROOT);
         if (id.isEmpty()) return;
         if (!id.contains(":")) id = "minecraft:" + id;
-        if (ResourceLocation.tryParse(id) == null || excluded.contains(id)) return;
+        if (Identifier.tryParse(id) == null || excluded.contains(id)) return;
         excluded.add(id);
         input.setValue("");
         click();
@@ -407,7 +407,7 @@ public class CorpseConfigScreen extends Screen {
         }
         for (int i = 0; i < excluded.size(); i++) {
             String id = excluded.get(i);
-            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.tryParse(id)).orElse(null);
+            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.tryParse(id)).orElse(null);
             SpawnEggItem egg = type == null ? null : SpawnEggItem.byId(type);
             int cw = font.width(id) + 30;
             if (x + cw > x1 && x > x0) {
@@ -650,10 +650,10 @@ public class CorpseConfigScreen extends Screen {
 
     private final class Toggle extends Row {
         final String label, desc;
-        final ForgeConfigSpec.BooleanValue value;
+        final ModConfigSpec.BooleanValue value;
         float anim = -1;
 
-        Toggle(String label, String desc, ForgeConfigSpec.BooleanValue value) {
+        Toggle(String label, String desc, ModConfigSpec.BooleanValue value) {
             this.label = label;
             this.desc = desc;
             this.value = value;
@@ -701,14 +701,14 @@ public class CorpseConfigScreen extends Screen {
 
     private final class Slider extends Row {
         final String label, desc;
-        final ForgeConfigSpec.ConfigValue<?> value;
+        final ModConfigSpec.ConfigValue<?> value;
         final boolean integer;
         final DoubleUnaryOperator toPos, fromPos;
         final DoubleFunction<String> fmt;
         float shown = -1;
         int tx0, tx1, ty;
 
-        Slider(String label, String desc, ForgeConfigSpec.ConfigValue<?> value, boolean integer, DoubleUnaryOperator toPos,
+        Slider(String label, String desc, ModConfigSpec.ConfigValue<?> value, boolean integer, DoubleUnaryOperator toPos,
                 DoubleUnaryOperator fromPos, DoubleFunction<String> fmt) {
             this.label = label;
             this.desc = desc;

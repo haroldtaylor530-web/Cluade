@@ -17,8 +17,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
  * Bodies that never rotted. In swamps, bog bodies: people (and now and then an animal) who went into
@@ -27,18 +25,17 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
  * with an axe or bow, sometimes an arrow still in their back, or animals caught by the cold, some
  * lying in the snow and some melting out of a sheet of clear ice.
  */
-public class MummyFeature extends Feature<NoneFeatureConfiguration> {
+public class MummyFeature extends ModFeature {
     public enum Where { BOG, ICE }
 
     private final Where where;
 
     public MummyFeature(Where where) {
-        super(NoneFeatureConfiguration.CODEC);
         this.where = where;
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
+    public boolean place(ModFeature.Ctx ctx) {
         if (!Config.REMAINS.get()) return false;
         WorldGenLevel level = ctx.level();
         BlockPos floor = ctx.origin().below();
@@ -49,8 +46,8 @@ public class MummyFeature extends Feature<NoneFeatureConfiguration> {
 
     // ---- bog bodies ---------------------------------------------------------------------------------
 
-    private static final EntityType<?>[] BOG_ANIMALS = {EntityType.COW, EntityType.SHEEP, EntityType.PIG, EntityType.HORSE,
-            EntityType.WOLF, EntityType.FOX, EntityType.GOAT};
+    private static final EntityType<?>[] BOG_ANIMALS = {net.minecraft.world.entity.EntityTypes.COW, net.minecraft.world.entity.EntityTypes.SHEEP, net.minecraft.world.entity.EntityTypes.PIG, net.minecraft.world.entity.EntityTypes.HORSE,
+            net.minecraft.world.entity.EntityTypes.WOLF, net.minecraft.world.entity.EntityTypes.FOX, net.minecraft.world.entity.EntityTypes.GOAT};
 
     /** A bog body lying in a patch of mud at {@code floor}; returns it, or null. */
     public static CorpseEntity bogBody(WorldGenLevel level, BlockPos floor, RandomSource rand) {
@@ -69,7 +66,7 @@ public class MummyFeature extends Feature<NoneFeatureConfiguration> {
             }
         }
         boolean person = rand.nextFloat() < 0.72F;
-        EntityType<?> mob = person ? (rand.nextFloat() < 0.8F ? EntityType.VILLAGER : EntityType.PILLAGER)
+        EntityType<?> mob = person ? (rand.nextFloat() < 0.8F ? net.minecraft.world.entity.EntityTypes.VILLAGER : net.minecraft.world.entity.EntityTypes.PILLAGER)
                 : BOG_ANIMALS[rand.nextInt(BOG_ANIMALS.length)];
         boolean wet = !level.getFluidState(floor.above()).isEmpty();
         double sink = wet ? 0.3 + rand.nextDouble() * 0.15 : 0.35 + rand.nextDouble() * 0.15;
@@ -106,8 +103,8 @@ public class MummyFeature extends Feature<NoneFeatureConfiguration> {
 
     // ---- frozen mummies ------------------------------------------------------------------------------
 
-    private static final EntityType<?>[] ICE_ANIMALS = {EntityType.WOLF, EntityType.FOX, EntityType.POLAR_BEAR, EntityType.GOAT,
-            EntityType.HORSE, EntityType.LLAMA, EntityType.RABBIT, EntityType.SHEEP};
+    private static final EntityType<?>[] ICE_ANIMALS = {net.minecraft.world.entity.EntityTypes.WOLF, net.minecraft.world.entity.EntityTypes.FOX, net.minecraft.world.entity.EntityTypes.POLAR_BEAR, net.minecraft.world.entity.EntityTypes.GOAT,
+            net.minecraft.world.entity.EntityTypes.HORSE, net.minecraft.world.entity.EntityTypes.LLAMA, net.minecraft.world.entity.EntityTypes.RABBIT, net.minecraft.world.entity.EntityTypes.SHEEP};
 
     /**
      * A freeze-dried body at {@code floor}: lying in the snow, or (if {@code inIce}) frozen into a
@@ -115,7 +112,7 @@ public class MummyFeature extends Feature<NoneFeatureConfiguration> {
      */
     public static CorpseEntity iceMummy(WorldGenLevel level, BlockPos floor, RandomSource rand, boolean inIce) {
         boolean person = rand.nextFloat() < 0.55F;
-        EntityType<?> mob = person ? (rand.nextFloat() < 0.75F ? EntityType.VILLAGER : EntityType.PILLAGER)
+        EntityType<?> mob = person ? (rand.nextFloat() < 0.75F ? net.minecraft.world.entity.EntityTypes.VILLAGER : net.minecraft.world.entity.EntityTypes.PILLAGER)
                 : ICE_ANIMALS[rand.nextInt(ICE_ANIMALS.length)];
         CorpseEntity body = RemainsFeature.placeBody(level.getLevel(), level, floor, mob, rand, CorpseEntity.ICE_MUMMY,
                 inIce ? 0.45 : 0.08 + rand.nextDouble() * 0.1);

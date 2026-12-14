@@ -23,17 +23,17 @@ import net.minecraft.world.entity.animal.horse.Horse;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerType;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.Arrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.neoforged.bus.api.SubscribeEvent;
 
 /**
  * CI only (-Dcorpsedecay.clienttest=true): lines mobs up in front of the camera on a flat world,
@@ -102,17 +102,17 @@ public final class ClientSelfTest {
             l.setBlockAndUpdate(new BlockPos(ex + 15, g, ez), net.minecraft.world.level.block.Blocks.OAK_FENCE.defaultBlockState());
             l.setBlockAndUpdate(new BlockPos(ex + 15, g + 1, ez), net.minecraft.world.level.block.Blocks.OAK_FENCE.defaultBlockState());
             // pinned: shot from the front, the wall right behind
-            net.minecraft.world.entity.monster.Zombie pz = net.minecraft.world.entity.EntityType.ZOMBIE.create(l);
+            net.minecraft.world.entity.monster.Zombie pz = net.minecraft.world.entity.net.minecraft.world.entity.EntityTypes.ZOMBIE.create(l);
             pz.moveTo(ex + 0.5, g, ez + 3.65, 180F, 0F);
             pz.setNoAi(true);
             pz.setBaby(false);
             pz.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
             l.addFreshEntity(pz);
-            net.minecraft.world.entity.projectile.Arrow arrow = new net.minecraft.world.entity.projectile.Arrow(l, ex + 0.5, g + 1.3, ez + 3.2);
+            net.minecraft.world.entity.projectile.arrow.Arrow arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(l, ex + 0.5, g + 1.3, ez + 3.2);
             arrow.setDeltaMovement(0, 0, 3);
             pz.hurt(l.damageSources().arrow(arrow, player()), 1000F);
-            for (Object[] m : new Object[][] { { net.minecraft.world.entity.EntityType.ZOMBIE, ex + 8, ez - 2 }, { net.minecraft.world.entity.EntityType.COW, ex + 10, ez - 2 },
-                    { net.minecraft.world.entity.EntityType.VILLAGER, ex + 15, ez - 2 } }) {
+            for (Object[] m : new Object[][] { { net.minecraft.world.entity.net.minecraft.world.entity.EntityTypes.ZOMBIE, ex + 8, ez - 2 }, { net.minecraft.world.entity.net.minecraft.world.entity.EntityTypes.COW, ex + 10, ez - 2 },
+                    { net.minecraft.world.entity.net.minecraft.world.entity.EntityTypes.VILLAGER, ex + 15, ez - 2 } }) {
                 net.minecraft.world.entity.Mob mob = ((net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>) m[0]).create(l);
                 mob.moveTo((int) m[1] + 0.5, g, (int) m[2] + 0.5, 0F, 0F);
                 mob.setNoAi(true);
@@ -120,7 +120,7 @@ public final class ClientSelfTest {
                 mob.hurt(l.damageSources().generic(), 1000F);
             }
             // a body with something to loot
-            net.minecraft.world.entity.monster.Zombie lz = net.minecraft.world.entity.EntityType.ZOMBIE.create(l);
+            net.minecraft.world.entity.monster.Zombie lz = net.minecraft.world.entity.net.minecraft.world.entity.EntityTypes.ZOMBIE.create(l);
             lz.moveTo(ex + 3.5, g, ez - 5.5, 0F, 0F);
             lz.setNoAi(true);
             lz.setBaby(false);
@@ -451,38 +451,38 @@ public final class ClientSelfTest {
         for (Entity e : level.getEntitiesOfClass(Entity.class, area, e -> !(e instanceof ServerPlayer))) e.discard();
 
         // front row
-        spawn("cow", EntityType.COW, -6, 0);
-        Sheep sheep = (Sheep) spawn("sheep", EntityType.SHEEP, -3.6, 0);
+        spawn("cow", net.minecraft.world.entity.EntityTypes.COW, -6, 0);
+        Sheep sheep = (Sheep) spawn("sheep", net.minecraft.world.entity.EntityTypes.SHEEP, -3.6, 0);
         sheep.setColor(DyeColor.RED);
-        Mob zombie = spawn("zombie_armour", EntityType.ZOMBIE, -1.2, 0);
+        Mob zombie = spawn("zombie_armour", net.minecraft.world.entity.EntityTypes.ZOMBIE, -1.2, 0);
         zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
         zombie.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
         zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
         zombie.setDropChance(EquipmentSlot.CHEST, 2F);
-        Villager villager = (Villager) spawn("villager", EntityType.VILLAGER, 1.2, 0);
+        Villager villager = (Villager) spawn("villager", net.minecraft.world.entity.EntityTypes.VILLAGER, 1.2, 0);
         villager.setVillagerData(villager.getVillagerData().setProfession(VillagerProfession.LIBRARIAN).setType(VillagerType.PLAINS).setLevel(2));
-        Horse horse = (Horse) spawn("horse", EntityType.HORSE, 3.8, 0);
+        Horse horse = (Horse) spawn("horse", net.minecraft.world.entity.EntityTypes.HORSE, 3.8, 0);
         CompoundTag h = new CompoundTag();
         horse.addAdditionalSaveData(h);
         h.put("SaddleItem", new ItemStack(Items.SADDLE).save(new CompoundTag()));
         h.put("ArmorItem", new ItemStack(Items.IRON_HORSE_ARMOR).save(new CompoundTag()));
         h.putBoolean("Tame", true);
         horse.readAdditionalSaveData(h);
-        Mob skeleton = spawn("skeleton", EntityType.SKELETON, 6.4, 0);
+        Mob skeleton = spawn("skeleton", net.minecraft.world.entity.EntityTypes.SKELETON, 6.4, 0);
         skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
         // back row
-        spawn("pig", EntityType.PIG, -6, 4);
-        spawn("chicken", EntityType.CHICKEN, -3.6, 4);
-        spawn("zombie", EntityType.ZOMBIE, -1.2, 4);
-        Mob pillager = spawn("pillager", EntityType.PILLAGER, 1.2, 4);
+        spawn("pig", net.minecraft.world.entity.EntityTypes.PIG, -6, 4);
+        spawn("chicken", net.minecraft.world.entity.EntityTypes.CHICKEN, -3.6, 4);
+        spawn("zombie", net.minecraft.world.entity.EntityTypes.ZOMBIE, -1.2, 4);
+        Mob pillager = spawn("pillager", net.minecraft.world.entity.EntityTypes.PILLAGER, 1.2, 4);
         pillager.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.CROSSBOW));
-        spawn("spider", EntityType.SPIDER, 3.8, 4);
-        spawn("wolf", EntityType.WOLF, 6.4, 4);
+        spawn("spider", net.minecraft.world.entity.EntityTypes.SPIDER, 3.8, 4);
+        spawn("wolf", net.minecraft.world.entity.EntityTypes.WOLF, 6.4, 4);
         // these two die burning
-        spawn("zombie_burnt", EntityType.ZOMBIE, 8.8, 0);
-        spawn("cow_burnt", EntityType.COW, 8.8, 4);
-        spawn("squid", EntityType.SQUID, 11.4, 0);
-        spawn("glow_squid", EntityType.GLOW_SQUID, 11.4, 4);
+        spawn("zombie_burnt", net.minecraft.world.entity.EntityTypes.ZOMBIE, 8.8, 0);
+        spawn("cow_burnt", net.minecraft.world.entity.EntityTypes.COW, 8.8, 4);
+        spawn("squid", net.minecraft.world.entity.EntityTypes.SQUID, 11.4, 0);
+        spawn("glow_squid", net.minecraft.world.entity.EntityTypes.GLOW_SQUID, 11.4, 4);
         // a row dying other ways; the drowned cow in a pool so it floats
         for (int dx = -1; dx <= 1; dx++) {
             for (int dz = -1; dz <= 1; dz++) {
@@ -490,14 +490,14 @@ public final class ClientSelfTest {
                 level.setBlockAndUpdate(new net.minecraft.core.BlockPos(-6 + dx, ground - 2, 8 + dz), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
             }
         }
-        spawn("cow_drowned", EntityType.COW, -6, 8);
-        spawn("zombie_frozen", EntityType.ZOMBIE, -3, 8);
-        spawn("cow_exploded", EntityType.COW, 0, 8);
-        spawn("zombie_withered", EntityType.ZOMBIE, 3, 8);
-        spawn("zombie_fell", EntityType.ZOMBIE, 6, 8);
-        spawn("cow_crushed", EntityType.COW, 9, 8);
+        spawn("cow_drowned", net.minecraft.world.entity.EntityTypes.COW, -6, 8);
+        spawn("zombie_frozen", net.minecraft.world.entity.EntityTypes.ZOMBIE, -3, 8);
+        spawn("cow_exploded", net.minecraft.world.entity.EntityTypes.COW, 0, 8);
+        spawn("zombie_withered", net.minecraft.world.entity.EntityTypes.ZOMBIE, 3, 8);
+        spawn("zombie_fell", net.minecraft.world.entity.EntityTypes.ZOMBIE, 6, 8);
+        spawn("cow_crushed", net.minecraft.world.entity.EntityTypes.COW, 9, 8);
         // old remains, weathered different ways, with gear and things growing on them
-        CorpseEntity r = remains("remains_adventurer", EntityType.SKELETON, -7, net.minecraft.world.level.block.Blocks.GRASS_BLOCK, CorpseEntity.OLD, 0.05);
+        CorpseEntity r = remains("remains_adventurer", net.minecraft.world.entity.EntityTypes.SKELETON, -7, net.minecraft.world.level.block.Blocks.GRASS_BLOCK, CorpseEntity.OLD, 0.05);
         if (r != null) {
             r.giveGear(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
             r.giveGear(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
@@ -507,22 +507,22 @@ public final class ClientSelfTest {
             r.addGrowth(net.minecraft.world.level.block.Blocks.GRASS, 0.55F, level.random);
             level.setBlockAndUpdate(new net.minecraft.core.BlockPos(-8, ground, 13), net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
         }
-        r = remains("remains_mossy", EntityType.COW, -4, net.minecraft.world.level.block.Blocks.MOSS_BLOCK, CorpseEntity.MOSSY, 0.05);
+        r = remains("remains_mossy", net.minecraft.world.entity.EntityTypes.COW, -4, net.minecraft.world.level.block.Blocks.MOSS_BLOCK, CorpseEntity.MOSSY, 0.05);
         if (r != null) {
             r.addGrowth(net.minecraft.world.level.block.Blocks.MOSS_CARPET, 0.45F, level.random);
             r.addGrowth(net.minecraft.world.level.block.Blocks.BROWN_MUSHROOM, 0.6F, level.random);
             r.addGrowth(net.minecraft.world.level.block.Blocks.RED_MUSHROOM, 0.6F, level.random);
         }
-        r = remains("remains_piglin", EntityType.PIGLIN, -1, net.minecraft.world.level.block.Blocks.CRIMSON_NYLIUM, CorpseEntity.CHARRED, 0.05);
+        r = remains("remains_piglin", net.minecraft.world.entity.EntityTypes.PIGLIN, -1, net.minecraft.world.level.block.Blocks.CRIMSON_NYLIUM, CorpseEntity.CHARRED, 0.05);
         if (r != null) {
             r.giveGear(EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_HELMET));
             r.giveGear(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
             r.addGrowth(net.minecraft.world.level.block.Blocks.CRIMSON_FUNGUS, 0.6F, level.random);
         }
-        remains("remains_ender", EntityType.ENDERMAN, 2, net.minecraft.world.level.block.Blocks.END_STONE, CorpseEntity.ENDER, 0.05);
-        r = remains("remains_bleached", EntityType.ZOMBIE, 5, net.minecraft.world.level.block.Blocks.SAND, CorpseEntity.BLEACHED, 0.3);
+        remains("remains_ender", net.minecraft.world.entity.EntityTypes.ENDERMAN, 2, net.minecraft.world.level.block.Blocks.END_STONE, CorpseEntity.ENDER, 0.05);
+        r = remains("remains_bleached", net.minecraft.world.entity.EntityTypes.ZOMBIE, 5, net.minecraft.world.level.block.Blocks.SAND, CorpseEntity.BLEACHED, 0.3);
         if (r != null) r.giveGear(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SHOVEL));
-        r = remains("remains_cave", EntityType.SKELETON, 8, net.minecraft.world.level.block.Blocks.DEEPSLATE, CorpseEntity.DARK, 0.05);
+        r = remains("remains_cave", net.minecraft.world.entity.EntityTypes.SKELETON, 8, net.minecraft.world.level.block.Blocks.DEEPSLATE, CorpseEntity.DARK, 0.05);
         if (r != null) {
             r.giveGear(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
             r.giveGear(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
@@ -557,13 +557,13 @@ public final class ClientSelfTest {
             for (int z = z0; z <= z1; z++) level.setBlock(new net.minecraft.core.BlockPos(x, g - 1, z), net.minecraft.world.level.block.Blocks.SNOW_BLOCK.defaultBlockState(), 2);
         }
         int live = MUMMY_Z + 14;
-        mob("bog_villager", EntityType.VILLAGER, -7, g, live);
-        mob("bog_cow", EntityType.COW, -3, g, live);
-        mob("bog_horse", EntityType.HORSE, 1, g, live);
-        Mob iceMan = mob("ice_villager", EntityType.VILLAGER, 8, g, live);
+        mob("bog_villager", net.minecraft.world.entity.EntityTypes.VILLAGER, -7, g, live);
+        mob("bog_cow", net.minecraft.world.entity.EntityTypes.COW, -3, g, live);
+        mob("bog_horse", net.minecraft.world.entity.EntityTypes.HORSE, 1, g, live);
+        Mob iceMan = mob("ice_villager", net.minecraft.world.entity.EntityTypes.VILLAGER, 8, g, live);
         iceMan.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.LEATHER_CHESTPLATE));
-        mob("ice_wolf", EntityType.WOLF, 12, g, live);
-        mob("ice_cow", EntityType.COW, 16, g, live);
+        mob("ice_wolf", net.minecraft.world.entity.EntityTypes.WOLF, 12, g, live);
+        mob("ice_cow", net.minecraft.world.entity.EntityTypes.COW, 16, g, live);
         net.minecraft.util.RandomSource r = net.minecraft.util.RandomSource.create(1234);
         // old bog bodies: two in the mud, one under a pool
         for (int x = -6; x <= 0; x++) {

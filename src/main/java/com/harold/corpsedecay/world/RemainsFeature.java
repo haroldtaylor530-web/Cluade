@@ -13,7 +13,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
@@ -34,8 +34,6 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -45,22 +43,21 @@ import net.minecraft.world.phys.Vec3;
  * mushrooms in dark places, cobwebs in caves, dead bushes and cactus in the desert, snow in the
  * cold, roots and fungus in the nether. Old bones in the end are stained dark purple.
  */
-public class RemainsFeature extends Feature<NoneFeatureConfiguration> {
+public class RemainsFeature extends ModFeature {
     public enum Where { CAVE, SURFACE, NETHER, END }
 
-    public static final ResourceLocation CHEST_LOOT = new ResourceLocation(CorpseDecay.MODID, "chests/remains");
+    public static final Identifier CHEST_LOOT = Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "chests/remains");
     private static final TagKey<Biome> SANDY = TagKey.create(net.minecraft.core.registries.Registries.BIOME,
-            new ResourceLocation(CorpseDecay.MODID, "sandy"));
+            Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "sandy"));
 
     private final Where where;
 
     public RemainsFeature(Where where) {
-        super(NoneFeatureConfiguration.CODEC);
         this.where = where;
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
+    public boolean place(ModFeature.Ctx ctx) {
         if (!Config.REMAINS.get()) return false;
         WorldGenLevel level = ctx.level();
         RandomSource rand = ctx.random();
@@ -90,7 +87,7 @@ public class RemainsFeature extends Feature<NoneFeatureConfiguration> {
         double sink = sandy ? 0.22 + rand.nextDouble() * 0.18 : 0.03 + rand.nextDouble() * 0.09;
         CorpseEntity body = placeBody(server, level, floor, mob, rand, material, sink);
         if (body == null) return null;
-        if (adventurer) equip(body, rand, where, mob == EntityType.PIGLIN);
+        if (adventurer) equip(body, rand, where, mob == net.minecraft.world.entity.EntityTypes.PIGLIN);
         int arrows = rand.nextFloat() < (adventurer ? 0.35F : 0.3F) ? 1 + rand.nextInt(adventurer ? 3 : 2) : 0;
         for (int i = 0; i < arrows; i++) body.addOldArrow(rand);
         dress(level, floor, biome, rand, where, body);
@@ -115,9 +112,9 @@ public class RemainsFeature extends Feature<NoneFeatureConfiguration> {
 
     private static EntityType<?> adventurerType(RandomSource rand, Where where) {
         return switch (where) {
-            case NETHER -> rand.nextFloat() < 0.45F ? EntityType.PIGLIN : EntityType.SKELETON;
-            case END -> EntityType.SKELETON;
-            default -> rand.nextFloat() < 0.25F ? EntityType.ZOMBIE : EntityType.SKELETON;
+            case NETHER -> rand.nextFloat() < 0.45F ? net.minecraft.world.entity.EntityTypes.PIGLIN : net.minecraft.world.entity.EntityTypes.SKELETON;
+            case END -> net.minecraft.world.entity.EntityTypes.SKELETON;
+            default -> rand.nextFloat() < 0.25F ? net.minecraft.world.entity.EntityTypes.ZOMBIE : net.minecraft.world.entity.EntityTypes.SKELETON;
         };
     }
 
@@ -332,6 +329,6 @@ public class RemainsFeature extends Feature<NoneFeatureConfiguration> {
 
     /** The resource key of a placed feature, for tests. */
     public static ResourceKey<?> key(String name) {
-        return ResourceKey.create(net.minecraft.core.registries.Registries.PLACED_FEATURE, new ResourceLocation(CorpseDecay.MODID, name));
+        return ResourceKey.create(net.minecraft.core.registries.Registries.PLACED_FEATURE, Identifier.fromNamespaceAndPath(CorpseDecay.MODID, name));
     }
 }

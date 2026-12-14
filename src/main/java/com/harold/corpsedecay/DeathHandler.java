@@ -10,22 +10,22 @@ import com.harold.corpsedecay.corpse.CorpseEntity;
 import com.harold.corpsedecay.corpse.DeathSnapshot;
 import com.harold.corpsedecay.corpse.StuckArrows;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.ThrownTrident;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingDropsEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
  * Swaps dying mobs for corpses. The mob is snapshotted when it dies, gear it would have dropped
@@ -43,7 +43,7 @@ public final class DeathHandler {
     public static boolean eligible(LivingEntity mob) {
         if (!Config.ENABLED.get() || !(mob instanceof Mob) || mob instanceof Player) return false;
         if (mob.getType().is(CorpseKind.NO_CORPSE)) return false;
-        ResourceLocation id = ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());
+        Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
         return id == null || !Config.EXCLUDED.get().contains(id.toString());
     }
 

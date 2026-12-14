@@ -9,24 +9,21 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
  * A trail of footprints left in mud that turned to rock, across bare rock on the surface (badlands,
  * stony peaks and shores) or across a cave floor: left, right, left, a stride apart, wandering a
  * little as it goes.
  */
-public class FootprintTrailFeature extends Feature<NoneFeatureConfiguration> {
+public class FootprintTrailFeature extends ModFeature {
     private final boolean cave;
 
     public FootprintTrailFeature(boolean cave) {
-        super(NoneFeatureConfiguration.CODEC);
         this.cave = cave;
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
+    public boolean place(ModFeature.Ctx ctx) {
         if (!Config.FOSSILS.get()) return false;
         WorldGenLevel level = ctx.level();
         BlockPos start = cave ? caveFloor(level, ctx.origin()) : ctx.origin().below();

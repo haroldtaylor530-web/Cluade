@@ -24,8 +24,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkStatus;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
@@ -38,7 +36,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
  * bandanas, shirts, boots, boarding axes, bows, crossbows). Which spots they lie in is fixed by the
  * ship, so each chunk the ship covers adds only the ones that are in it.
  */
-public class PirateFeature extends Feature<NoneFeatureConfiguration> {
+public class PirateFeature extends ModFeature {
     private static final boolean DEBUG = Boolean.getBoolean("corpsedecay.gentest");
     private static final org.slf4j.Logger LOG = com.mojang.logging.LogUtils.getLogger();
 
@@ -46,11 +44,10 @@ public class PirateFeature extends Feature<NoneFeatureConfiguration> {
     public static final String CREW_TAG = "corpsedecay_crew";
 
     public PirateFeature() {
-        super(NoneFeatureConfiguration.CODEC);
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
+    public boolean place(ModFeature.Ctx ctx) {
         if (DEBUG) LOG.info("PIRATE feature runs in chunk {}", new ChunkPos(ctx.origin()));
         if (!Config.REMAINS.get()) return false;
         WorldGenLevel level = ctx.level();
@@ -202,9 +199,9 @@ public class PirateFeature extends Feature<NoneFeatureConfiguration> {
     public static CorpseEntity crewMember(WorldGenLevel level, BlockPos floor, RandomSource rand, boolean captain) {
         boolean wet = !level.getFluidState(floor.above()).isEmpty();
         float r = rand.nextFloat();
-        EntityType<?> mob = captain ? (rand.nextBoolean() ? EntityType.PILLAGER : EntityType.VINDICATOR)
-                : r < 0.40F ? EntityType.PILLAGER : r < 0.55F ? EntityType.VINDICATOR : r < 0.80F ? EntityType.SKELETON
-                : wet && r < 0.92F ? EntityType.DROWNED : EntityType.ZOMBIE;
+        EntityType<?> mob = captain ? (rand.nextBoolean() ? net.minecraft.world.entity.EntityTypes.PILLAGER : net.minecraft.world.entity.EntityTypes.VINDICATOR)
+                : r < 0.40F ? net.minecraft.world.entity.EntityTypes.PILLAGER : r < 0.55F ? net.minecraft.world.entity.EntityTypes.VINDICATOR : r < 0.80F ? net.minecraft.world.entity.EntityTypes.SKELETON
+                : wet && r < 0.92F ? net.minecraft.world.entity.EntityTypes.DROWNED : net.minecraft.world.entity.EntityTypes.ZOMBIE;
         int material = !wet ? CorpseEntity.BLEACHED : rand.nextFloat() < 0.7F ? CorpseEntity.OLD : CorpseEntity.MOSSY;
         CorpseEntity body = RemainsFeature.placeBody(level.getLevel(), level, floor, mob, rand, material, 0.05 + rand.nextDouble() * 0.1);
         if (body == null) return null;

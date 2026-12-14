@@ -16,7 +16,7 @@ import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -38,8 +38,6 @@ import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.feature.Feature;
-import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
-import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -52,9 +50,8 @@ import net.minecraft.world.phys.Vec3;
  * bedrolls in the hold. The captain sits at the chart table on the quarterdeck with his log open
  * in front of him.
  */
-public class GhostShipFeature extends Feature<NoneFeatureConfiguration> {
+public class GhostShipFeature extends ModFeature {
     public GhostShipFeature() {
-        super(NoneFeatureConfiguration.CODEC);
     }
 
     /** What was built, for the tests. */
@@ -138,7 +135,7 @@ public class GhostShipFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     @Override
-    public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
+    public boolean place(ModFeature.Ctx ctx) {
         if (!Config.REMAINS.get()) return false;
         WorldGenLevel level = ctx.level();
         ChunkPos cp = new ChunkPos(ctx.origin());
@@ -356,7 +353,7 @@ public class GhostShipFeature extends Feature<NoneFeatureConfiguration> {
             set(stern + 1, deck + 1, 2, Blocks.CHEST.defaultBlockState()
                     .setValue(net.minecraft.world.level.block.ChestBlock.FACING, f.side.getOpposite()));
             RandomizableContainerBlockEntity.setLootTable(level, rand, f.at(stern + 1, deck + 1, 2),
-                    new ResourceLocation("minecraft", k.gilded ? "chests/shipwreck_treasure" : "chests/shipwreck_map"));
+                    Identifier.fromNamespaceAndPath("minecraft", k.gilded ? "chests/shipwreck_treasure" : "chests/shipwreck_map"));
             set(stern + 1, deck + 1, -2, Blocks.BOOKSHELF);
             set(stern + 1, deck + 2, -2, Blocks.BOOKSHELF);
             set(qdFront - 2, deck + 3, 1, Blocks.SOUL_LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true));
@@ -499,7 +496,7 @@ public class GhostShipFeature extends Feature<NoneFeatureConfiguration> {
             if (interior(main - 3, 2, floor)) {
                 set(main - 3, floor, 2, Blocks.CHEST.defaultBlockState()
                         .setValue(net.minecraft.world.level.block.ChestBlock.FACING, f.side.getOpposite()));
-                RandomizableContainerBlockEntity.setLootTable(level, rand, f.at(main - 3, floor, 2), new ResourceLocation("minecraft", "chests/shipwreck_supply"));
+                RandomizableContainerBlockEntity.setLootTable(level, rand, f.at(main - 3, floor, 2), Identifier.fromNamespaceAndPath("minecraft", "chests/shipwreck_supply"));
             }
             // bedrolls forward
             for (int u = bedsFrom(); u <= bedsFrom() + 3; u++) {
@@ -630,16 +627,16 @@ public class GhostShipFeature extends Feature<NoneFeatureConfiguration> {
         int d = b.deck + 1, q = b.top + 1, floor = b.keel + 2;
         int main = k.main().u;
         // the captain at the chart table, bent over his log
-        CorpseEntity cap = stand(b, crew, EntityType.PILLAGER, b.stern + 2, q + 0.5 - 0.75, -1, 0, -1, 0.3F,
+        CorpseEntity cap = stand(b, crew, net.minecraft.world.entity.EntityTypes.PILLAGER, b.stern + 2, q + 0.5 - 0.75, -1, 0, -1, 0.3F,
                 with(SEATED_LEGS, pose("right_arm", -1.2, 0.15, 0, "left_arm", -1.05, -0.25, 0, "head", 0.65, 0, 0)), true);
         if (cap != null) dressCaptain(cap, k, r);
         // the helmsman, hands still on the wheel
-        CorpseEntity helm = stand(b, crew, EntityType.PILLAGER, b.qdFront - 2, q, 0, 1, 0, 0.05F,
+        CorpseEntity helm = stand(b, crew, net.minecraft.world.entity.EntityTypes.PILLAGER, b.qdFront - 2, q, 0, 1, 0, 0.05F,
                 pose("right_arm", -1.25, 0.12, 0, "left_arm", -1.25, -0.12, 0, "head", 0.1, 0, 0), true);
         if (helm != null) dressSailor(helm, k, r);
         // Mr Pike, the mate, alone at the bow with his glass to his eye
         int bow = b.half - 3;
-        CorpseEntity pike = stand(b, crew, EntityType.PILLAGER, bow, b.floorAbove(bow), 0, 1, 0, 0F,
+        CorpseEntity pike = stand(b, crew, net.minecraft.world.entity.EntityTypes.PILLAGER, bow, b.floorAbove(bow), 0, 1, 0, 0F,
                 pose("right_arm", -2.1, -0.55, 0, "left_arm", -0.5, 0, 0, "head", -0.2, 0, 0), true);
         if (pike != null) {
             dressSailor(pike, k, r);
@@ -651,26 +648,26 @@ public class GhostShipFeature extends Feature<NoneFeatureConfiguration> {
             if (isMast(k, u) || u >= b.fcStart) continue;
             int v = s * (b.hw(u, b.deck) - 1);
             if (Math.abs(v) < 1) continue;
-            CorpseEntity c = stand(b, crew, EntityType.PILLAGER, u, d, v, 0, s, 0.35F,
+            CorpseEntity c = stand(b, crew, net.minecraft.world.entity.EntityTypes.PILLAGER, u, d, v, 0, s, 0.35F,
                     pose("right_arm", -1.0, 0.1, 0, "left_arm", -1.1, -0.1, 0, "head", 0.35, 0, 0), true);
             if (c != null) dressSailor(c, k, r);
         }
         // one sat with his back to the mainmast, arms wrapped round himself
-        CorpseEntity sat = stand(b, crew, EntityType.PILLAGER, main - 1, d - 0.75, 0, -1, 0, -0.12F,
+        CorpseEntity sat = stand(b, crew, net.minecraft.world.entity.EntityTypes.PILLAGER, main - 1, d - 0.75, 0, -1, 0, -0.12F,
                 with(pose("right_leg", -1.25, 0.25, 0, "left_leg", -1.25, -0.25, 0),
                         pose("right_arm", -0.85, 0.55, 0, "left_arm", -0.85, -0.55, 0, "head", 0.75, 0, 0)), true);
         if (sat != null) dressSailor(sat, k, r);
         // one hauling on a line at the foremast
         Mast fore = k.fore();
         if (fore != null && fore.u - 1 < b.fcStart) {
-            CorpseEntity haul = stand(b, crew, EntityType.PILLAGER, fore.u - 1, d, -1, 1, 0, -0.1F,
+            CorpseEntity haul = stand(b, crew, net.minecraft.world.entity.EntityTypes.PILLAGER, fore.u - 1, d, -1, 1, 0, -0.1F,
                     pose("right_arm", -2.7, 0, 0.1, "left_arm", -2.4, 0, -0.1, "head", -0.35, 0, 0, "right_leg", -0.3, 0, 0, "left_leg", 0.35, 0, 0), false);
             if (haul != null) dressSailor(haul, k, r);
         }
         // one caught mid-stride crossing the deck
         int walkU = b.qdFront + 3;
         if (!isMast(k, walkU)) {
-            CorpseEntity walk = stand(b, crew, EntityType.PILLAGER, walkU, d, -2, 1, 0, 0.08F,
+            CorpseEntity walk = stand(b, crew, net.minecraft.world.entity.EntityTypes.PILLAGER, walkU, d, -2, 1, 0, 0.08F,
                     pose("right_leg", -0.5, 0, 0, "left_leg", 0.45, 0, 0, "right_arm", 0.45, 0, 0, "left_arm", -0.5, 0, 0), true);
             if (walk != null) dressSailor(walk, k, r);
         }
@@ -678,12 +675,12 @@ public class GhostShipFeature extends Feature<NoneFeatureConfiguration> {
         if (k.guns) {
             int u = b.qdFront + 6;
             int v = b.hw(u, b.deck) - 2;
-            CorpseEntity gunner = stand(b, crew, EntityType.PILLAGER, u, d - 0.4, v, 0, 1, 0.5F,
+            CorpseEntity gunner = stand(b, crew, net.minecraft.world.entity.EntityTypes.PILLAGER, u, d - 0.4, v, 0, 1, 0.5F,
                     pose("right_leg", -1.1, 0, 0, "left_leg", -0.2, 0, 0, "right_arm", -1.3, 0, 0, "left_arm", -1.0, 0, 0, "head", 0.3, 0, 0), true);
             if (gunner != null) dressSailor(gunner, k, r);
         }
         // below: the cook, asleep at the galley table
-        CorpseEntity cook = stand(b, crew, EntityType.VILLAGER, b.qdFront + 3, floor + 0.5 - 0.75, 0, 0, -1, 0.55F,
+        CorpseEntity cook = stand(b, crew, net.minecraft.world.entity.EntityTypes.VILLAGER, b.qdFront + 3, floor + 0.5 - 0.75, 0, 0, -1, 0.55F,
                 with(SEATED_LEGS, pose("head", 0.9, 0, 0)), false);
         if (cook != null) cook.giveGear(EquipmentSlot.CHEST, PirateFeature.dyed(Items.LEATHER_CHESTPLATE, 0xD8D2C0, r));
         // those who didn't leave their bedrolls, and one in the cabin
@@ -695,7 +692,7 @@ public class GhostShipFeature extends Feature<NoneFeatureConfiguration> {
             if (!b.interior(u, v, y - 1) && !b.interior(u, v, b.deck)) continue;
             if (!b.get(u, y, v).isAir() && !b.get(u, y, v).is(Blocks.BROWN_CARPET) && !b.get(u, y, v).is(Blocks.LIGHT_GRAY_CARPET)
                     && !b.get(u, y, v).is(Blocks.SNOW)) continue;
-            CorpseEntity c = RemainsFeature.placeBody(b.level.getLevel(), b.level, b.f.at(u, y - 1, v), EntityType.PILLAGER, r, CorpseEntity.ICE_MUMMY, 0.05);
+            CorpseEntity c = RemainsFeature.placeBody(b.level.getLevel(), b.level, b.f.at(u, y - 1, v), net.minecraft.world.entity.EntityTypes.PILLAGER, r, CorpseEntity.ICE_MUMMY, 0.05);
             if (c == null) continue;
             dressSailor(c, k, r);
             crew.add(c);
