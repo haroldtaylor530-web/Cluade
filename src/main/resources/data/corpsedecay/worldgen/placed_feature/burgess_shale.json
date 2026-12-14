@@ -13,20 +13,20 @@
       "heightmap": "WORLD_SURFACE_WG"
     },
     {
-      "type": "minecraft:random_offset",
-      "xz_spread": 0,
-      "y_spread": -12
+      "type": "minecraft:offset",
+      "x": 0,
+      "y": -12,
+      "z": 0
     },
     {
-      "type": "minecraft:random_offset",
-      "xz_spread": 0,
-      "y_spread": {
+      "type": "minecraft:offset",
+      "x": 0,
+      "y": {
         "type": "minecraft:uniform",
-        "value": {
-          "min_inclusive": -16,
-          "max_inclusive": 4
-        }
-      }
+        "min_inclusive": -16,
+        "max_inclusive": 4
+      },
+      "z": 0
     },
     {
       "type": "minecraft:biome"

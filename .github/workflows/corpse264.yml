@@ -30,13 +30,46 @@ jobs:
           set -o pipefail
           chmod +x gradlew
           ./gradlew build --stacktrace 2>&1 | tee build.log
+      - name: Server self-test
+        id: selftest
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: |
+          mkdir -p run-selftest && echo "eula=true" > run-selftest/eula.txt
+          printf 'online-mode=false\nspawn-protection=0\nlevel-type=minecraft\\:flat\nspawn-monsters=false\ngenerate-structures=false\n' > run-selftest/server.properties
+          echo 'generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:stone","height":3},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains"}' >> run-selftest/server.properties
+          timeout 900 ./gradlew runServer -Pselftest -Prundir=run-selftest 2>&1 | tee selftest.log || true
+          grep -q "SELFTEST PASS" selftest.log
+      - name: World generation test
+        id: gentest
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: |
+          mkdir -p run-gentest && echo "eula=true" > run-gentest/eula.txt
+          printf 'online-mode=false\nspawn-protection=0\n' > run-gentest/server.properties
+          timeout 900 ./gradlew runServer -Pgentest -Prundir=run-gentest 2>&1 | tee gentest.log || true
+          grep -q "GENTEST PASS" gentest.log
+      - name: Client screenshots
+        id: clienttest
+        if: steps.selftest.outcome == 'success'
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri > /dev/null
+          mkdir -p run-client/saves && cp -r run-selftest/world run-client/saves/test
+          echo "eula=true" > run-client/eula.txt
+          timeout 1500 xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX +render -noreset" ./gradlew runClient -Pclienttest -Prundir=run-client 2>&1 | tee clienttest.log || true
+          grep -q "CLIENTTEST DONE" clienttest.log
       - name: Publish the jar and log on the ci-corpse264 branch
         if: always()
         run: |
           mkdir -p out
-          cp build.log out/ 2>/dev/null || true
+          cp build.log selftest.log gentest.log clienttest.log out/ 2>/dev/null || true
           cp build/libs/*.jar out/ 2>/dev/null || true
-          echo "build: ${{ steps.build.outcome }}" > out/status.txt
+          cp run-selftest/logs/latest.log out/server-latest.log 2>/dev/null || true
+          cp run-gentest/logs/latest.log out/gentest-latest.log 2>/dev/null || true
+          cp run-client/logs/latest.log out/client-latest.log 2>/dev/null || true
+          mkdir -p out/shots && cp run-client/screenshots/*.png out/shots/ 2>/dev/null || true
+          echo "build=${{ steps.build.outcome }} selftest=${{ steps.selftest.outcome }} gentest=${{ steps.gentest.outcome }} clienttest=${{ steps.clienttest.outcome }}" > out/status.txt
           cd out
           git init -q -b ci-corpse264
           git -c user.name=ci -c user.email=ci@localhost add -A
