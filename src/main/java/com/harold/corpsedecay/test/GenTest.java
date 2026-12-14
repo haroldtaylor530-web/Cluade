@@ -62,7 +62,7 @@ public class GenTest {
         for (BlockPos found : SHIPS) {
             List<CorpseEntity> crew = level.getEntitiesOfClass(CorpseEntity.class,
                     new AABB(found.getX() - 48, level.getMinY(), found.getZ() - 48, found.getX() + 48, level.getMaxY(), found.getZ() + 48),
-                    c -> c.getTags().contains(com.harold.corpsedecay.world.PirateFeature.CREW_TAG));
+                    c -> c.entityTags().contains(com.harold.corpsedecay.world.PirateFeature.CREW_TAG));
             LOG.info("GENTEST shipwreck near {} has {} bodies", found, crew.size());
             if (!crew.isEmpty()) crewed++;
             bodies += crew.size();
@@ -76,7 +76,7 @@ public class GenTest {
             for (BlockPos found : SHIPS) {
                 List<CorpseEntity> crew = level.getEntitiesOfClass(CorpseEntity.class,
                         new AABB(found.getX() - 48, level.getMinY(), found.getZ() - 48, found.getX() + 48, level.getMaxY(), found.getZ() + 48),
-                        c -> c.getTags().contains(com.harold.corpsedecay.world.PirateFeature.CREW_TAG));
+                        c -> c.entityTags().contains(com.harold.corpsedecay.world.PirateFeature.CREW_TAG));
                 if (crew.isEmpty()) continue;
                 // the crewman nearest the rest of them, to point the camera at, and another
                 CorpseEntity mid = crew.get(0);
@@ -95,7 +95,7 @@ public class GenTest {
                         other.getX(), other.getY(), other.getZ()));
             }
             try {
-                java.nio.file.Files.writeString(server.getServerDirectory().toPath().resolve("wrecks.txt"), out.toString());
+                java.nio.file.Files.writeString(server.getServerDirectory().resolve("wrecks.txt"), out.toString());
             } catch (java.io.IOException ex) {
                 LOG.error("GENTEST couldn't write wrecks.txt", ex);
             }

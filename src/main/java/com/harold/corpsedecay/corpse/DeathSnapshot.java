@@ -25,6 +25,11 @@ public final class DeathSnapshot {
             "PortalCooldown", "Invulnerable", "Offers", "Gossips", "Inventory", "ArmorItems", "HandItems",
             "ArmorDropChances", "HandDropChances", "CustomName", "CustomNameVisible", "ForgeData", "ForgeCaps",
             "TicksFrozen", "Health", "AbsorptionAmount", "CanPickUpLoot", "PersistenceRequired", "Xp",
+            // 26.x names
+            "fall_distance", "invulnerable_time", "NeoForgeData", "attributes", "active_effects", "equipment", "drop_chances",
+            "sleeping_pos", "home_pos", "home_radius", "last_hurt_by_player_memory_time", "ticks_since_last_hurt_by_mob",
+            "current_impulse_context_reset_grace_time", "current_explosion_impact_pos", "locator_bar_icon", "data",
+            "DeathLootTable", "DeathLootTableSeed", "NoGravity", "FoodLevel",
             "LastRestock", "RestocksToday", "LastGossipDecay", "AngerTime", "AngryAt", "Items", "Tags",
             "SleepingX", "SleepingY", "SleepingZ", "NoAI", "Silent", "Glowing", "HasVisualFire", "Owner",
             "DrownedConversionTime", "InWaterTime", "ConversionTime", "Bred", "InLove", "LoveCause");
@@ -33,8 +38,10 @@ public final class DeathSnapshot {
     public CompoundTag renderTag;
     public float width, height, bodyYaw;
     public Vec3 feet, velocity, push;
-    public final ItemStack[] equipment = new ItemStack[6];
-    public final boolean[] lootable = new boolean[6];
+    /** every equipment slot, by ordinal (8 since 1.21.5: saddle and body armour are slots now) */
+    public static final int SLOTS = EquipmentSlot.values().length;
+    public final ItemStack[] equipment = new ItemStack[SLOTS];
+    public final boolean[] lootable = new boolean[SLOTS];
     public ListTag arrows;
     public CompoundTag extraLoot = new CompoundTag();
     public Component name;
@@ -110,7 +117,7 @@ public final class DeathSnapshot {
 
     /** Moves gear the mob would have dropped onto the body instead (it can be taken off it later). */
     public boolean claimDrop(ItemStack dropped, boolean lootAll) {
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < SLOTS; i++) {
             if (lootable[i] || equipment[i].isEmpty()) continue;
             if (ItemStack.isSameItem(dropped, equipment[i])) {
                 equipment[i] = dropped.copy();
@@ -148,7 +155,7 @@ public final class DeathSnapshot {
 
     /** With lootAllEquipment on, anything still worn becomes lootable too. */
     public void lootEverything() {
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < SLOTS; i++) {
             if (!equipment[i].isEmpty()) lootable[i] = true;
         }
     }

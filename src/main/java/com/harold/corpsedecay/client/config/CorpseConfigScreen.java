@@ -15,7 +15,7 @@ import java.util.function.DoubleUnaryOperator;
 import com.harold.corpsedecay.Config;
 
 import net.minecraft.util.Util;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -185,7 +185,7 @@ public class CorpseConfigScreen extends Screen {
         input.setHint(Component.literal("minecraft:bat").withStyle(s -> s.withColor(0x6A6460)));
         input.setValue(text);
         input.setResponder(s -> updateSuggestions());
-        input.visible = tab == 3;
+        input.setVisible(tab == 3);
         addWidget(input);
         updateSuggestions();
     }
@@ -196,7 +196,7 @@ public class CorpseConfigScreen extends Screen {
         tabSwitched = Util.getMillis();
         scroll = scrollTarget = 0;
         dragging = null;
-        input.visible = tab == 3;
+        input.setVisible(tab == 3);
         if (tab != 3) input.setFocused(false);
     }
 
@@ -206,10 +206,10 @@ public class CorpseConfigScreen extends Screen {
     }
 
     private void click() {
-        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
     }
 
-    private void frame(GuiGraphics g, int x1, int y1, int x2, int y2, int fill, int edge, float a) {
+    private void frame(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int fill, int edge, float a) {
         g.fill(x1 + 1, y1 + 1, x2 - 1, y2 - 1, alpha(fill, a));
         g.fill(x1 + 1, y1, x2 - 1, y1 + 1, alpha(lerp(edge, 0xFFFFFFFF, 0.12F), a));
         g.fill(x1 + 1, y2 - 1, x2 - 1, y2, alpha(edge, a));
@@ -220,51 +220,54 @@ public class CorpseConfigScreen extends Screen {
     // ---------------------------------------------------------------- drawing
 
     @Override
-    public void renderBackground(GuiGraphics g) {
+    public void extractBackground(GuiGraphicsExtractor g) {
+        // the scene behind the panel is the background
     }
 
     @Override
-    public void render(GuiGraphics g, int mx, int my, float pt) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mx = g.mouseX(), my = g.mouseY();
+        float pt = g.partialTicks();
         long now = Util.getMillis();
         float dt = last == 0 ? 0 : Math.min(0.1F, (now - last) / 1000F);
         last = now;
         float open = ease((now - opened) / 700F);
         scene.render(g, width, height, dt);
 
-        g.pose().pushPose();
-        g.pose().translate(0, (1 - open) * 14, 0);
+        g.pose().pushMatrix();
+        g.pose().translate((float) (0), (float) ((1 - open) * 14));
         header(g, open);
         tabs(g, mx, my, open, dt);
         content(g, mx, my, open, dt, pt);
         buttons(g, mx, my, open);
-        g.pose().popPose();
+        g.pose().popMatrix();
 
         if (open < 1) g.fill(0, 0, width, height, alpha(0xFF000000, 1 - open));
     }
 
-    private void header(GuiGraphics g, float a) {
+    private void header(GuiGraphicsExtractor g, float a) {
         String title = "CORPSE DECAY";
         float t = scene.time();
         int scale = width < 300 ? 1 : 2;
         int tw = font.width(title) * scale;
         int x = (width - tw) / 2;
-        g.pose().pushPose();
-        g.pose().translate(x, 10, 0);
-        g.pose().scale(scale, scale, 1);
+        g.pose().pushMatrix();
+        g.pose().translate((float) (x), (float) (10));
+        g.pose().scale((float) (scale), (float) (scale));
         int cx0 = 0;
         for (int i = 0; i < title.length(); i++) {
             String ch = String.valueOf(title.charAt(i));
             float bob = (float) Math.sin(t * 1.6F + i * 0.55F) * 0.8F;
             float glow = 0.5F + 0.5F * (float) Math.sin(t * 0.9F - i * 0.35F);
             int col = lerp(0xFFD9D0B8, 0xFFFFFAEA, glow * 0.6F);
-            g.pose().pushPose();
-            g.pose().translate(0, bob, 0);
-            g.drawString(font, ch, cx0 + 1, 1, alpha(0xFF2A1E26, a), false);
-            g.drawString(font, ch, cx0, 0, alpha(col, a), false);
-            g.pose().popPose();
+            g.pose().pushMatrix();
+            g.pose().translate((float) (0), (float) (bob));
+            g.text(font, ch, cx0 + 1, 1, alpha(0xFF2A1E26, a), false);
+            g.text(font, ch, cx0, 0, alpha(col, a), false);
+            g.pose().popMatrix();
             cx0 += font.width(ch);
         }
-        g.pose().popPose();
+        g.pose().popMatrix();
         // a line of little bones under the title
         int ly = 10 + 9 * scale + 3;
         int lw = Math.min(tw + 40, width - 20);
@@ -277,10 +280,10 @@ public class CorpseConfigScreen extends Screen {
         boolean remote = minecraft.level != null && !minecraft.hasSingleplayerServer();
         String sub = remote ? "this server uses its own settings; these are for your own worlds"
                 : "settings  ·  v" + version;
-        if (a > 0.1F) g.drawCenteredString(font, sub, width / 2, ly + 4, alpha(remote ? AMBER : DIM, a));
+        if (a > 0.1F) g.centeredText(font, sub, width / 2, ly + 4, alpha(remote ? AMBER : DIM, a));
     }
 
-    private void tabs(GuiGraphics g, int mx, int my, float a, float dt) {
+    private void tabs(GuiGraphicsExtractor g, int mx, int my, float a, float dt) {
         frame(g, left, top, tabsRight, bottom, PANEL, EDGE, a);
         int ty = top + 5 + tab * 26;
         if (tabBar < 0) tabBar = ty;
@@ -294,11 +297,11 @@ public class CorpseConfigScreen extends Screen {
             boolean hover = mx >= left && mx < tabsRight && my >= y && my < y + 22;
             if (hover && i != tab) g.fill(left + 2, y, tabsRight - 2, y + 22, alpha(0x14FFFFFF, a));
             float bounce = i == tab ? (float) Math.sin(scene.time() * 2.4F) * 0.8F : 0;
-            g.pose().pushPose();
-            g.pose().translate(0, bounce, 0);
-            g.renderItem(tb.icon(), left + 5, y + 3);
-            g.pose().popPose();
-            if (!compact && a > 0.1F) g.drawString(font, tb.name(), left + 25, y + 7, alpha(i == tab ? BONE : DIM, a), false);
+            g.pose().pushMatrix();
+            g.pose().translate((float) (0), (float) (bounce));
+            g.item(tb.icon(), left + 5, y + 3);
+            g.pose().popMatrix();
+            if (!compact && a > 0.1F) g.text(font, tb.name(), left + 25, y + 7, alpha(i == tab ? BONE : DIM, a), false);
         }
         // a buried skull at the bottom of the tab column
         if (!compact && bottom - top > 26 * tabs.size() + 50) {
@@ -307,7 +310,7 @@ public class CorpseConfigScreen extends Screen {
         }
     }
 
-    private void skull(GuiGraphics g, int x, int y, int p, int col, int hole) {
+    private void skull(GuiGraphicsExtractor g, int x, int y, int p, int col, int hole) {
         String[] art = { " ##### ", "#######", "#o##o##", "#######", " #.#.# ", " ##### " };
         for (int r = 0; r < art.length; r++) {
             for (int c = 0; c < art[r].length(); c++) {
@@ -319,7 +322,7 @@ public class CorpseConfigScreen extends Screen {
         }
     }
 
-    private void content(GuiGraphics g, int mx, int my, float a, float dt, float pt) {
+    private void content(GuiGraphicsExtractor g, int mx, int my, float a, float dt, float pt) {
         frame(g, cx, top, right, bottom, PANEL, EDGE, a);
         float ca = ease((Util.getMillis() - tabSwitched) / 280F) * a;
         int off = (int) ((1 - ca) * 12);
@@ -381,7 +384,7 @@ public class CorpseConfigScreen extends Screen {
         click();
     }
 
-    private void exclusions(GuiGraphics g, int mx, int my, float a, int off, float pt) {
+    private void exclusions(GuiGraphicsExtractor g, int mx, int my, float a, int off, float pt) {
         int x0 = cx + 8, x1 = right - 8;
         // the input box and its Add button
         int bx1 = x1 - 52;
@@ -390,25 +393,25 @@ public class CorpseConfigScreen extends Screen {
         input.setX(x0 + 5);
         input.setY(top + 13);
         input.setWidth(bx1 - x0 - 10);
-        if (a > 0.1F) input.render(g, mx, my, pt);
+        if (a > 0.1F) input.extractRenderState(g);
         boolean addHover = mx >= bx1 + 4 && mx < x1 && my >= top + 8 && my < top + 26;
         frame(g, bx1 + 4, top + 8, x1, top + 26, addHover ? 0xFF2A3420 : 0xFF1C1A20, addHover ? ACCENT : EDGE, a);
-        if (a > 0.1F) g.drawCenteredString(font, "Add", (bx1 + 4 + x1) / 2, top + 13, alpha(addHover ? ACCENT : BONE, a));
+        if (a > 0.1F) g.centeredText(font, "Add", (bx1 + 4 + x1) / 2, top + 13, alpha(addHover ? ACCENT : BONE, a));
 
         // the chips
         chipHits.clear();
         int y = top + 34;
-        if (a > 0.1F) g.drawString(font, "Mobs that never leave a body:", x0 + off, y, alpha(DIM, a), false);
+        if (a > 0.1F) g.text(font, "Mobs that never leave a body:", x0 + off, y, alpha(DIM, a), false);
         y += 13;
         int x = x0;
         if (excluded.isEmpty() && a > 0.1F) {
-            g.drawString(font, "None. Type a mob's id above, like minecraft:bat.", x0 + off, y + 4, alpha(0xFF6A6460, a), false);
+            g.text(font, "None. Type a mob's id above, like minecraft:bat.", x0 + off, y + 4, alpha(0xFF6A6460, a), false);
             y += 16;
         }
         for (int i = 0; i < excluded.size(); i++) {
             String id = excluded.get(i);
             EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.tryParse(id)).orElse(null);
-            SpawnEggItem egg = type == null ? null : SpawnEggItem.byId(type);
+            net.minecraft.world.item.Item egg = type == null ? null : SpawnEggItem.byId(type).map(net.minecraft.core.Holder::value).orElse(null);
             int cw = font.width(id) + 30;
             if (x + cw > x1 && x > x0) {
                 x = x0;
@@ -418,14 +421,14 @@ public class CorpseConfigScreen extends Screen {
             boolean xHover = hover && mx >= x + off + cw - 12;
             frame(g, x + off, y, x + off + cw, y + 17, hover ? 0xFF2A2430 : 0xFF1C1820,
                     type == null ? 0xFF6A3A30 : hover ? EDGE_LIT : EDGE, a);
-            g.pose().pushPose();
-            g.pose().translate(x + off + 3, y + 2.5F, 0);
-            g.pose().scale(0.75F, 0.75F, 1);
-            g.renderItem(egg != null ? new ItemStack(egg) : new ItemStack(Items.SKELETON_SKULL), 0, 0);
-            g.pose().popPose();
+            g.pose().pushMatrix();
+            g.pose().translate((float) (x + off + 3), (float) (y + 2.5F));
+            g.pose().scale((float) (0.75F), (float) (0.75F));
+            g.item(egg != null ? new ItemStack(egg) : new ItemStack(Items.SKELETON_SKULL), 0, 0);
+            g.pose().popMatrix();
             if (a > 0.1F) {
-                g.drawString(font, id, x + off + 17, y + 5, alpha(type == null ? 0xFFC08070 : BONE, a), false);
-                g.drawString(font, "×", x + off + cw - 9, y + 5, alpha(xHover ? 0xFFFF7060 : DIM, a), false);
+                g.text(font, id, x + off + 17, y + 5, alpha(type == null ? 0xFFC08070 : BONE, a), false);
+                g.text(font, "×", x + off + cw - 9, y + 5, alpha(xHover ? 0xFFFF7060 : DIM, a), false);
             }
             chipHits.add(new int[] { x + off + cw - 12, y, x + off + cw, y + 17, i });
             x += cw + 4;
@@ -436,7 +439,7 @@ public class CorpseConfigScreen extends Screen {
                     "Red ones aren't in this game (maybe from a mod that isn't installed). The entity tag #corpsedecay:no_corpse works too."),
                     x1 - x0)) {
                 if (y > bottom - 12) break;
-                g.drawString(font, line, x0 + off, y, alpha(0xFF6A6460, a), false);
+                g.text(font, line, x0 + off, y, alpha(0xFF6A6460, a), false);
                 y += 10;
             }
         }
@@ -449,7 +452,7 @@ public class CorpseConfigScreen extends Screen {
                 int ly = sy + 2 + i * 12;
                 boolean h = mx >= x0 && mx < bx1 && my >= ly && my < ly + 12;
                 if (h) g.fill(x0 + 1, ly, bx1 - 1, ly + 12, alpha(0x30B8D47A, a));
-                g.drawString(font, suggestions.get(i), x0 + 5, ly + 2, alpha(h ? ACCENT : BONE, a), false);
+                g.text(font, suggestions.get(i), x0 + 5, ly + 2, alpha(h ? ACCENT : BONE, a), false);
             }
         }
     }
@@ -464,7 +467,7 @@ public class CorpseConfigScreen extends Screen {
         return new int[] { x, y, x + bw, y + 20 };
     }
 
-    private void buttons(GuiGraphics g, int mx, int my, float a) {
+    private void buttons(GuiGraphicsExtractor g, int mx, int my, float a) {
         for (int i = 0; i < 3; i++) {
             int[] b = button(i);
             boolean hover = mx >= b[0] && mx < b[2] && my >= b[1] && my < b[3];
@@ -479,7 +482,7 @@ public class CorpseConfigScreen extends Screen {
             }
             String text = armed ? "Click again to reset" : BUTTONS[i];
             if (font.width(text) > b[2] - b[0] - 6) text = armed ? "Sure?" : i == 0 ? "Reset" : i == 2 ? "Save" : text;
-            if (a > 0.1F) g.drawCenteredString(font, text, (b[0] + b[2]) / 2, b[1] + 6,
+            if (a > 0.1F) g.centeredText(font, text, (b[0] + b[2]) / 2, b[1] + 6,
                     alpha(armed ? AMBER : i == 2 ? (hover ? ACCENT : 0xFFD8E8B0) : BONE, a));
         }
     }
@@ -487,7 +490,8 @@ public class CorpseConfigScreen extends Screen {
     // ---------------------------------------------------------------- input
 
     @Override
-    public boolean mouseClicked(double mx, double my, int button) {
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        double mx = event.x(), my = event.y();
         if (tab == 3) {
             if (input.isFocused() && !suggestions.isEmpty()) {
                 int sy = top + 27, x0 = cx + 8, bx1 = right - 8 - 52;
@@ -499,7 +503,7 @@ public class CorpseConfigScreen extends Screen {
                     }
                 }
             }
-            if (input.mouseClicked(mx, my, button)) {
+            if (input.mouseClicked(event, doubleClick)) {
                 setFocused(input);
                 input.setFocused(true);
                 return true;
@@ -528,7 +532,7 @@ public class CorpseConfigScreen extends Screen {
                         resetArmed = 0;
                     } else resetArmed = Util.getMillis();
                 } else if (i == 1) {
-                    minecraft.setScreen(parent);
+                    minecraft.gui.setScreen(parent);
                 } else {
                     onClose();
                 }
@@ -548,37 +552,39 @@ public class CorpseConfigScreen extends Screen {
                 if (r.inside(mx, my) && r.click(mx, my)) return true;
             }
         }
-        return super.mouseClicked(mx, my, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+    public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dx, double dy) {
+        double mx = event.x();
         if (dragging != null) {
             dragging.drag(mx);
             return true;
         }
-        return super.mouseDragged(mx, my, button, dx, dy);
+        return super.mouseDragged(event, dx, dy);
     }
 
     @Override
-    public boolean mouseReleased(double mx, double my, int button) {
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
         if (dragging != null) {
             dragging = null;
-            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BONE_BLOCK_HIT, 1.4F, 0.5F));
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(com.harold.corpsedecay.Compat.sound("block.bone_block.hit")), 1.4F, 0.5F));
             return true;
         }
-        return super.mouseReleased(mx, my, button);
+        return super.mouseReleased(event);
     }
 
     @Override
-    public boolean mouseScrolled(double mx, double my, double delta) {
+    public boolean mouseScrolled(double mx, double my, double scrollX, double delta) {
         int max = Math.max(0, contentHeight - (bottom - top));
         scrollTarget = Math.clamp(scrollTarget - (float) delta * 24F, 0, max);
         return true;
     }
 
     @Override
-    public boolean keyPressed(int key, int scan, int mods) {
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        int key = event.key(), mods = event.modifiers();
         if (tab == 3 && input.isFocused() && (key == 257 || key == 335)) {
             addExcluded(suggestions.isEmpty() || input.getValue().contains(":") ? input.getValue() : suggestions.get(0));
             return true;
@@ -588,13 +594,13 @@ public class CorpseConfigScreen extends Screen {
             click();
             return true;
         }
-        return super.keyPressed(key, scan, mods);
+        return super.keyPressed(event);
     }
 
     @Override
     public void onClose() {
         save();
-        minecraft.setScreen(parent);
+        minecraft.gui.setScreen(parent);
     }
 
     // ---------------------------------------------------------------- rows
@@ -604,7 +610,7 @@ public class CorpseConfigScreen extends Screen {
 
         abstract int height(int w);
 
-        abstract void render(GuiGraphics g, int mx, int my, float a, float dt);
+        abstract void render(GuiGraphicsExtractor g, int mx, int my, float a, float dt);
 
         boolean click(double mx, double my) {
             return false;
@@ -625,9 +631,9 @@ public class CorpseConfigScreen extends Screen {
             return font.split(Component.literal(s), Math.max(40, width));
         }
 
-        void label(GuiGraphics g, String text, boolean changed, float a) {
+        void label(GuiGraphicsExtractor g, String text, boolean changed, float a) {
             if (a < 0.1F) return;
-            g.drawString(font, text, x + 8, y + 7, alpha(BONE, a), true);
+            g.text(font, text, x + 8, y + 7, alpha(BONE, a), true);
             if (changed) {
                 int dx = x + 8 + font.width(text) + 4;
                 float s = 0.6F + 0.4F * (float) Math.sin(scene.time() * 4);
@@ -635,15 +641,15 @@ public class CorpseConfigScreen extends Screen {
             }
         }
 
-        int desc(GuiGraphics g, String text, int width, int yy, float a) {
+        int desc(GuiGraphicsExtractor g, String text, int width, int yy, float a) {
             for (FormattedCharSequence l : lines(text, width)) {
-                if (a > 0.1F) g.drawString(font, l, x + 8, yy, alpha(DIM, a), false);
+                if (a > 0.1F) g.text(font, l, x + 8, yy, alpha(DIM, a), false);
                 yy += 10;
             }
             return yy;
         }
 
-        void hover(GuiGraphics g, int mx, int my, float a) {
+        void hover(GuiGraphicsExtractor g, int mx, int my, float a) {
             if (inside(mx, my)) g.fill(x + 1, y, x + w - 1, y + h, alpha(0x10FFFFFF, a));
         }
     }
@@ -669,7 +675,7 @@ public class CorpseConfigScreen extends Screen {
         }
 
         @Override
-        void render(GuiGraphics g, int mx, int my, float a, float dt) {
+        void render(GuiGraphicsExtractor g, int mx, int my, float a, float dt) {
             hover(g, mx, my, a);
             boolean on = on();
             if (anim < 0) anim = on ? 1 : 0;
@@ -687,7 +693,7 @@ public class CorpseConfigScreen extends Screen {
             g.fill(kx + 6, sy + 4, kx + 7, sy + 6, alpha(0xFF3A3238, a * (1 - anim)));
             if (a > 0.1F) {
                 String s = on ? "ON" : "OFF";
-                g.drawString(font, s, sx - 4 - font.width(s), sy + 2, alpha(on ? ACCENT : 0xFF6A6460, a), false);
+                g.text(font, s, sx - 4 - font.width(s), sy + 2, alpha(on ? ACCENT : 0xFF6A6460, a), false);
             }
         }
 
@@ -729,11 +735,11 @@ public class CorpseConfigScreen extends Screen {
         }
 
         @Override
-        void render(GuiGraphics g, int mx, int my, float a, float dt) {
+        void render(GuiGraphicsExtractor g, int mx, int my, float a, float dt) {
             hover(g, mx, my, a);
             label(g, label, changed(value), a);
             String v = fmt.apply(get());
-            if (a > 0.1F) g.drawString(font, v, x + w - 8 - font.width(v), y + 7, alpha(ACCENT, a), false);
+            if (a > 0.1F) g.text(font, v, x + w - 8 - font.width(v), y + 7, alpha(ACCENT, a), false);
             int yy = desc(g, desc, w - 16, y + 20, a);
             tx0 = x + 10;
             tx1 = x + w - 10;
@@ -787,7 +793,7 @@ public class CorpseConfigScreen extends Screen {
         }
 
         @Override
-        void render(GuiGraphics g, int mx, int my, float a, float dt) {
+        void render(GuiGraphicsExtractor g, int mx, int my, float a, float dt) {
             int px = x + 6, py = y + 6, pw = w - 12, ph = h - 10;
             frame(g, px - 1, py - 1, px + pw + 1, py + ph + 1, 0xFF0A080E, EDGE, a);
             DecayPreview.render(g, font, px, py, pw, ph,
@@ -810,11 +816,11 @@ public class CorpseConfigScreen extends Screen {
         }
 
         @Override
-        void render(GuiGraphics g, int mx, int my, float a, float dt) {
+        void render(GuiGraphicsExtractor g, int mx, int my, float a, float dt) {
             g.fill(x + 6, y + 5, x + 8, y + h - 4, alpha(AMBER, a * 0.7F));
             int yy = y + 7;
             for (FormattedCharSequence l : lines(text, w - 30)) {
-                if (a > 0.1F) g.drawString(font, l, x + 14, yy, alpha(0xFFCFC0A0, a), false);
+                if (a > 0.1F) g.text(font, l, x + 14, yy, alpha(0xFFCFC0A0, a), false);
                 yy += 10;
             }
         }

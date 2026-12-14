@@ -18,11 +18,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.animal.Sheep;
-import net.minecraft.world.entity.animal.horse.Horse;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraft.world.entity.npc.VillagerType;
+import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.entity.animal.equine.Horse;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.entity.npc.villager.VillagerType;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.DyeColor;
@@ -57,8 +57,7 @@ public final class ClientSelfTest {
     }
 
     @SubscribeEvent
-    public static void onTick(TickEvent.ClientTickEvent e) {
-        if (e.phase != TickEvent.Phase.END) return;
+    public static void onTick(net.neoforged.neoforge.client.event.ClientTickEvent.Post e) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || mc.getSingleplayerServer() == null) return;
         ticks++;
@@ -101,26 +100,26 @@ public final class ClientSelfTest {
             l.setBlockAndUpdate(new BlockPos(ex + 15, g, ez), net.minecraft.world.level.block.Blocks.OAK_FENCE.defaultBlockState());
             l.setBlockAndUpdate(new BlockPos(ex + 15, g + 1, ez), net.minecraft.world.level.block.Blocks.OAK_FENCE.defaultBlockState());
             // pinned: shot from the front, the wall right behind
-            net.minecraft.world.entity.monster.Zombie pz = net.minecraft.world.entity.net.minecraft.world.entity.EntityTypes.ZOMBIE.create(l);
-            pz.moveTo(ex + 0.5, g, ez + 3.65, 180F, 0F);
+            net.minecraft.world.entity.monster.zombie.Zombie pz = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(l, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+            pz.snapTo(ex + 0.5, g, ez + 3.65, 180F, 0F);
             pz.setNoAi(true);
             pz.setBaby(false);
             pz.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HELMET));
             l.addFreshEntity(pz);
-            net.minecraft.world.entity.projectile.arrow.Arrow arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(l, ex + 0.5, g + 1.3, ez + 3.2);
+            net.minecraft.world.entity.projectile.arrow.Arrow arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(l, ex + 0.5, g + 1.3, ez + 3.2, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
             arrow.setDeltaMovement(0, 0, 3);
             pz.hurt(l.damageSources().arrow(arrow, player()), 1000F);
-            for (Object[] m : new Object[][] { { net.minecraft.world.entity.net.minecraft.world.entity.EntityTypes.ZOMBIE, ex + 8, ez - 2 }, { net.minecraft.world.entity.net.minecraft.world.entity.EntityTypes.COW, ex + 10, ez - 2 },
-                    { net.minecraft.world.entity.net.minecraft.world.entity.EntityTypes.VILLAGER, ex + 15, ez - 2 } }) {
-                net.minecraft.world.entity.Mob mob = ((net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>) m[0]).create(l);
-                mob.moveTo((int) m[1] + 0.5, g, (int) m[2] + 0.5, 0F, 0F);
+            for (Object[] m : new Object[][] { { net.minecraft.world.entity.EntityTypes.ZOMBIE, ex + 8, ez - 2 }, { net.minecraft.world.entity.EntityTypes.COW, ex + 10, ez - 2 },
+                    { net.minecraft.world.entity.EntityTypes.VILLAGER, ex + 15, ez - 2 } }) {
+                net.minecraft.world.entity.Mob mob = ((net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.Mob>) m[0]).create(l, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+                mob.snapTo((int) m[1] + 0.5, g, (int) m[2] + 0.5, 0F, 0F);
                 mob.setNoAi(true);
                 l.addFreshEntity(mob);
                 mob.hurt(l.damageSources().generic(), 1000F);
             }
             // a body with something to loot
-            net.minecraft.world.entity.monster.Zombie lz = net.minecraft.world.entity.net.minecraft.world.entity.EntityTypes.ZOMBIE.create(l);
-            lz.moveTo(ex + 3.5, g, ez - 5.5, 0F, 0F);
+            net.minecraft.world.entity.monster.zombie.Zombie lz = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(l, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+            lz.snapTo(ex + 3.5, g, ez - 5.5, 0F, 0F);
             lz.setNoAi(true);
             lz.setBaby(false);
             lz.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_CHESTPLATE));
@@ -134,7 +133,7 @@ public final class ClientSelfTest {
             ServerLevel l = level();
             int g = hg;
             ServerPlayer p = player();
-            p.teleportTo(l, ex + 9.5, g + 1, ez - 8, 0F, 0F);
+            p.teleportTo(l, ex + 9.5, g + 1, ez - 8, java.util.Set.of(), 0F, 0F, true);
             Object[][] ties = { { "minecraft:zombie", ex + 8, new BlockPos(ex + 8, g + 4, ez) }, { "minecraft:cow", ex + 10, new BlockPos(ex + 10, g + 4, ez) },
                     { "minecraft:villager", ex + 15, new BlockPos(ex + 15, g + 1, ez) } };
             for (Object[] tie : ties) {
@@ -164,7 +163,7 @@ public final class ClientSelfTest {
         at(t + 280, () -> server(() -> {
             ServerPlayer p = player();
             p.setGameMode(GameType.SURVIVAL);
-            p.teleportTo(level(), ex + 3.5, hg, ez - 7.5, 0F, 40F);
+            p.teleportTo(level(), ex + 3.5, hg, ez - 7.5, java.util.Set.of(), 0F, 40F, true);
             for (com.harold.corpsedecay.corpse.CorpseEntity c : level().getEntitiesOfClass(com.harold.corpsedecay.corpse.CorpseEntity.class,
                     new net.minecraft.world.phys.AABB(ex + 1, hg - 3, ez - 9, ex + 6, hg + 4, ez - 2))) {
                 if (c.mobType().equals("minecraft:zombie")) {
@@ -174,8 +173,8 @@ public final class ClientSelfTest {
             }
         }));
         at(t + 330, () -> {
-            Minecraft.getInstance().options.hideGui = false;
-            Screenshot.grab(Minecraft.getInstance().gameDirectory, "E3_belongings.png", Minecraft.getInstance().getMainRenderTarget(),
+            ClientSelfTest.hud(false);
+            Screenshot.grab(Minecraft.getInstance().gameDirectory, "E3_belongings.png", Minecraft.getInstance().gameRenderer.mainRenderTarget(), 1,
                     c -> LOG.info("CLIENTTEST screenshot E3_belongings"));
         });
         at(t + 335, () -> server(() -> player().closeContainer()));
@@ -202,14 +201,14 @@ public final class ClientSelfTest {
         server(() -> {
             ServerPlayer p = player();
             p.setGameMode(GameType.SPECTATOR);
-            p.teleportTo(level(), x, y, z, yaw, pitch);
+            p.teleportTo(level(), x, y, z, java.util.Set.of(), yaw, pitch, true);
         });
     }
 
     private static void shot(String name) {
         Minecraft mc = Minecraft.getInstance();
-        mc.options.hideGui = true;
-        Screenshot.grab(mc.gameDirectory, name + ".png", mc.getMainRenderTarget(), c -> LOG.info("CLIENTTEST screenshot {}", name));
+        ClientSelfTest.hud(true);
+        Screenshot.grab(mc.gameDirectory, name + ".png", mc.gameRenderer.mainRenderTarget(), 1, c -> LOG.info("CLIENTTEST screenshot {}", name));
     }
 
     /** Looks from (x, y, z) at (tx, ty, tz). */
@@ -239,10 +238,10 @@ public final class ClientSelfTest {
         at(t, () -> server(() -> {
             ServerLevel level = level();
             GameRules rules = level.getGameRules();
-            rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());
-            rules.getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
-            level.setDayTime(6000);
-            level.setWeatherParameters(6000, 0, false, false);
+            rules.set(GameRules.SPAWN_MOBS, false, level.getServer());
+            rules.set(GameRules.ADVANCE_TIME, false, level.getServer());
+            level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(), "time set noon");
+            level.getServer().setWeatherParameters(6000, 0, false, false);
             player().addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.NIGHT_VISION, 100000, 0, false, false));
         }));
         t += 20;
@@ -413,22 +412,22 @@ public final class ClientSelfTest {
         at(t + 275, () -> server(() -> player().removeEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION)));
         t += 280;
         // the settings screen
-        at(t + 5, () -> Minecraft.getInstance().setScreen(new com.harold.corpsedecay.client.config.CorpseConfigScreen(null)));
+        at(t + 5, () -> Minecraft.getInstance().gui.setScreen(new com.harold.corpsedecay.client.config.CorpseConfigScreen(null)));
         at(t + 45, () -> shot("D0_config_corpses"));
         String[] names = { "D1_config_decay", "D2_config_world", "D3_config_exclusions" };
         for (int i = 1; i <= 3; i++) {
             final int tab = i;
             at(t + 45 + i * 30, () -> {
-                if (Minecraft.getInstance().screen instanceof com.harold.corpsedecay.client.config.CorpseConfigScreen s) s.selectTab(tab);
+                if (Minecraft.getInstance().gui.screen() instanceof com.harold.corpsedecay.client.config.CorpseConfigScreen s) s.selectTab(tab);
             });
             at(t + 70 + i * 30, () -> shot(names[tab - 1]));
         }
         at(t + 170, () -> {
-            if (Minecraft.getInstance().screen instanceof com.harold.corpsedecay.client.config.CorpseConfigScreen s) s.selectTab(1);
+            if (Minecraft.getInstance().gui.screen() instanceof com.harold.corpsedecay.client.config.CorpseConfigScreen s) s.selectTab(1);
         });
         at(t + 210, () -> shot("D4_config_decay_later"));
         at(t + 260, () -> shot("D5_config_decay_later"));
-        at(t + 265, () -> Minecraft.getInstance().setScreen(null));
+        at(t + 265, () -> Minecraft.getInstance().gui.setScreen(null));
         t += 270;
         t = handling(t);
         at(t + 5, () -> {
@@ -440,11 +439,11 @@ public final class ClientSelfTest {
     private static void setup() {
         ServerLevel level = level();
         GameRules rules = level.getGameRules();
-        rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());
-        rules.getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
-        rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, level.getServer());
-        level.setDayTime(18000 - 12000); // noon
-        level.setWeatherParameters(6000, 0, false, false);
+        rules.set(GameRules.SPAWN_MOBS, false, level.getServer());
+        rules.set(GameRules.ADVANCE_TIME, false, level.getServer());
+        rules.set(GameRules.ADVANCE_WEATHER, false, level.getServer());
+        level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput(), "time set noon");
+        level.getServer().setWeatherParameters(6000, 0, false, false);
         ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
         AABB area = new AABB(-200, -100, -200, 200, 400, 200);
         for (Entity e : level.getEntitiesOfClass(Entity.class, area, e -> !(e instanceof ServerPlayer))) e.discard();
@@ -459,14 +458,11 @@ public final class ClientSelfTest {
         zombie.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
         zombie.setDropChance(EquipmentSlot.CHEST, 2F);
         Villager villager = (Villager) spawn("villager", net.minecraft.world.entity.EntityTypes.VILLAGER, 1.2, 0);
-        villager.setVillagerData(villager.getVillagerData().setProfession(VillagerProfession.LIBRARIAN).setType(VillagerType.PLAINS).setLevel(2));
+        villager.setVillagerData(villager.getVillagerData().withProfession(level.registryAccess(), VillagerProfession.LIBRARIAN).withType(level.registryAccess(), VillagerType.PLAINS).withLevel(2));
         Horse horse = (Horse) spawn("horse", net.minecraft.world.entity.EntityTypes.HORSE, 3.8, 0);
-        CompoundTag h = new CompoundTag();
-        horse.addAdditionalSaveData(h);
-        h.put("SaddleItem", new ItemStack(Items.SADDLE).save(new CompoundTag()));
-        h.put("ArmorItem", new ItemStack(Items.IRON_HORSE_ARMOR).save(new CompoundTag()));
-        h.putBoolean("Tame", true);
-        horse.readAdditionalSaveData(h);
+        horse.setTamed(true);
+        horse.setItemSlot(EquipmentSlot.SADDLE, new ItemStack(Items.SADDLE));
+        horse.setItemSlot(EquipmentSlot.BODY, new ItemStack(Items.IRON_HORSE_ARMOR));
         Mob skeleton = spawn("skeleton", net.minecraft.world.entity.EntityTypes.SKELETON, 6.4, 0);
         skeleton.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
         // back row
@@ -501,22 +497,22 @@ public final class ClientSelfTest {
             r.giveGear(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
             r.giveGear(EquipmentSlot.CHEST, new ItemStack(Items.CHAINMAIL_CHESTPLATE));
             r.giveGear(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
-            r.addOldArrow(level.random);
-            r.addOldArrow(level.random);
-            r.addGrowth(net.minecraft.world.level.block.Blocks.SHORT_GRASS, 0.55F, level.random);
+            r.addOldArrow(level.getRandom());
+            r.addOldArrow(level.getRandom());
+            r.addGrowth(net.minecraft.world.level.block.Blocks.SHORT_GRASS, 0.55F, level.getRandom());
             level.setBlockAndUpdate(new net.minecraft.core.BlockPos(-8, ground, 13), net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState());
         }
         r = remains("remains_mossy", net.minecraft.world.entity.EntityTypes.COW, -4, net.minecraft.world.level.block.Blocks.MOSS_BLOCK, CorpseEntity.MOSSY, 0.05);
         if (r != null) {
-            r.addGrowth(net.minecraft.world.level.block.Blocks.MOSS_CARPET, 0.45F, level.random);
-            r.addGrowth(net.minecraft.world.level.block.Blocks.BROWN_MUSHROOM, 0.6F, level.random);
-            r.addGrowth(net.minecraft.world.level.block.Blocks.RED_MUSHROOM, 0.6F, level.random);
+            r.addGrowth(net.minecraft.world.level.block.Blocks.MOSS_CARPET, 0.45F, level.getRandom());
+            r.addGrowth(net.minecraft.world.level.block.Blocks.BROWN_MUSHROOM, 0.6F, level.getRandom());
+            r.addGrowth(net.minecraft.world.level.block.Blocks.RED_MUSHROOM, 0.6F, level.getRandom());
         }
         r = remains("remains_piglin", net.minecraft.world.entity.EntityTypes.PIGLIN, -1, net.minecraft.world.level.block.Blocks.CRIMSON_NYLIUM, CorpseEntity.CHARRED, 0.05);
         if (r != null) {
             r.giveGear(EquipmentSlot.HEAD, new ItemStack(Items.GOLDEN_HELMET));
             r.giveGear(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
-            r.addGrowth(net.minecraft.world.level.block.Blocks.CRIMSON_FUNGUS, 0.6F, level.random);
+            r.addGrowth(net.minecraft.world.level.block.Blocks.CRIMSON_FUNGUS, 0.6F, level.getRandom());
         }
         remains("remains_ender", net.minecraft.world.entity.EntityTypes.ENDERMAN, 2, net.minecraft.world.level.block.Blocks.END_STONE, CorpseEntity.ENDER, 0.05);
         r = remains("remains_bleached", net.minecraft.world.entity.EntityTypes.ZOMBIE, 5, net.minecraft.world.level.block.Blocks.SAND, CorpseEntity.BLEACHED, 0.3);
@@ -525,7 +521,7 @@ public final class ClientSelfTest {
         if (r != null) {
             r.giveGear(EquipmentSlot.MAINHAND, new ItemStack(Items.BOW));
             r.giveGear(EquipmentSlot.FEET, new ItemStack(Items.LEATHER_BOOTS));
-            r.addGrowth(net.minecraft.world.level.block.Blocks.COBWEB, 0.9F, level.random);
+            r.addGrowth(net.minecraft.world.level.block.Blocks.COBWEB, 0.9F, level.getRandom());
         }
         fossilGallery(level);
         mummiesAndWhales(level);
@@ -658,7 +654,7 @@ public final class ClientSelfTest {
 
     private static Mob mob(String name, EntityType<? extends Mob> type, double x, int y, double z) {
         Mob m = spawn(name, type, x, z);
-        m.moveTo(x + 0.5, y, z + 0.5, 180F, 0F);
+        m.snapTo(x + 0.5, y, z + 0.5, 180F, 0F);
         return m;
     }
 
@@ -681,7 +677,7 @@ public final class ClientSelfTest {
             for (int x = cx - GALLERY_STEP / 2; x < cx + GALLERY_STEP / 2; x++) {
                 for (int y = 0; y < 10; y++) level.setBlock(new net.minecraft.core.BlockPos(x, base + y, GALLERY_Z), rock, 2);
             }
-            com.harold.corpsedecay.world.FossilBedFeature.placeSkeleton(level, new net.minecraft.core.BlockPos(cx, base + 5, GALLERY_Z), level.random,
+            com.harold.corpsedecay.world.FossilBedFeature.placeSkeleton(level, new net.minecraft.core.BlockPos(cx, base + 5, GALLERY_Z), level.getRandom(),
                     com.harold.corpsedecay.world.FossilBedFeature.named(all[i][0]), 0F, 0.5F,
                     i % 2 == 0 ? net.minecraft.core.Direction.EAST : net.minecraft.core.Direction.WEST);
             LOG.info("CLIENTTEST gallery {} {} at x={} row {}", i, all[i][0], cx, row);
@@ -710,10 +706,10 @@ public final class ClientSelfTest {
         for (int x = 20; x <= 36; x++) {
             for (int z = 24; z <= 34; z++) level.setBlock(new net.minecraft.core.BlockPos(x, ground - 1, z), rocks[4].defaultBlockState(), 2);
         }
-        com.harold.corpsedecay.world.FootprintTrailFeature.trail(level, new net.minecraft.core.BlockPos(21, ground - 1, 29), level.random,
+        com.harold.corpsedecay.world.FootprintTrailFeature.trail(level, new net.minecraft.core.BlockPos(21, ground - 1, 29), level.getRandom(),
                 net.minecraft.core.Direction.EAST, 8);
         // a dig site
-        com.harold.corpsedecay.world.DigSiteFeature.dig(level, new net.minecraft.core.BlockPos(0, ground, 42), level.random,
+        com.harold.corpsedecay.world.DigSiteFeature.dig(level, new net.minecraft.core.BlockPos(0, ground, 42), level.getRandom(),
                 net.minecraft.core.Direction.EAST, false);
         // Cambrian creatures in deepslate and stone over a wall of cave paintings
         java.util.List<String> cambrian = com.harold.corpsedecay.block.FossilBlocks.pieces(com.harold.corpsedecay.block.FossilBlocks.CAMBRIAN);
@@ -764,7 +760,7 @@ public final class ClientSelfTest {
             for (int dz = -1; dz <= 1; dz++) level.setBlockAndUpdate(new net.minecraft.core.BlockPos(x + dx, ground - 1, 13 + dz), rock.defaultBlockState());
         }
         net.minecraft.world.phys.Vec3 top = new net.minecraft.world.phys.Vec3(x + 0.5, ground, 13.5);
-        CorpseEntity f = CorpseEntity.remains(level, type, top, level.random, material, sink);
+        CorpseEntity f = CorpseEntity.remains(level, type, top, level.getRandom(), material, sink);
         if (f == null) return null;
         if (!level.addFreshEntity(f)) return null;
         corpseOf.put(name, f.getUUID());
@@ -772,13 +768,13 @@ public final class ClientSelfTest {
     }
 
     private static Mob spawn(String name, EntityType<? extends Mob> type, double x, double z) {
-        Mob m = type.create(level());
-        m.moveTo(x + 0.5, ground, z + 0.5, 180F, 0F);
+        Mob m = type.create(level(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+        m.snapTo(x + 0.5, ground, z + 0.5, 180F, 0F);
         m.setYBodyRot(180F);
         m.setYHeadRot(180F);
         m.setNoAi(true);
         m.setPersistenceRequired();
-        m.setInvulnerable(false);
+        m.setPermanentlyInvulnerable(false);
         level().addFreshEntity(m);
         mobs.add(m);
         names.add(name);
@@ -793,7 +789,7 @@ public final class ClientSelfTest {
             String id = names.get(k);
             int count = id.startsWith("zombie") ? 3 : (id.equals("villager") || id.equals("cow") || id.equals("pillager") ? 1 : 0);
             for (int i = 0; i < count; i++) {
-                Arrow a = new Arrow(level(), m.getX() + (i - 1) * 0.15, m.getY() + m.getBbHeight() * (0.5 + 0.12 * i), m.getZ() - 3);
+                Arrow a = new Arrow(level(), m.getX() + (i - 1) * 0.15, m.getY() + m.getBbHeight() * (0.5 + 0.12 * i), m.getZ() - 3, new ItemStack(Items.ARROW), null);
                 a.shoot(0, 0.04, 1, 2.2F, 0F);
                 a.setBaseDamage(0.4);
                 a.pickup = AbstractArrow.Pickup.ALLOWED;
@@ -808,11 +804,11 @@ public final class ClientSelfTest {
         for (int k = 0; k < mobs.size(); k++) {
             Mob m = mobs.get(k);
             if (!m.isAlive()) continue;
-            m.invulnerableTime = 0;
+            m.setInvulnerableTime(0);
             String n = names.get(k);
             var ds = level().damageSources();
             if (n.endsWith("_burnt")) {
-                m.setSecondsOnFire(5);
+                m.igniteForSeconds(5);
                 m.hurt(ds.onFire(), 1000F);
             } else if (n.endsWith("_drowned") || n.endsWith("_frozen") || n.endsWith("_exploded") || n.endsWith("_withered")
                     || n.endsWith("_fell") || n.endsWith("_crushed")) {
@@ -902,7 +898,13 @@ public final class ClientSelfTest {
             float yaw = (float) Math.toDegrees(Math.atan2(dx, -dz));
             float pitch = (float) Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
             // the camera is at eye height above where the player stands
-            p.teleportTo(level, c.getX() + dx, c.getY() + dy - p.getEyeHeight(), c.getZ() + dz, yaw, pitch);
+            p.teleportTo(level, c.getX() + dx, c.getY() + dy - p.getEyeHeight(), c.getZ() + dz, java.util.Set.of(), yaw, pitch, true);
         });
+    }
+
+    /** Hides or shows the HUD (F1). */
+    static void hud(boolean hidden) {
+        var hud = Minecraft.getInstance().gui.hud;
+        if (hud.isHidden() != hidden) hud.toggle();
     }
 }

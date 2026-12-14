@@ -13,27 +13,49 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.BlockModelResolver;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 
 /** Draws a whale's skeleton lying on the sea floor, and what's growing on it. */
-public class WhaleRenderer extends EntityRenderer<WhaleRemainsEntity> {
+public class WhaleRenderer extends EntityRenderer<WhaleRemainsEntity, WhaleRenderer.State> {
     static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "textures/entity/whale_bone.png");
     private static final Map<String, WhaleSkeleton> CACHE = new HashMap<>();
+    private static final BlockDisplayContext BLOCK_CONTEXT = BlockDisplayContext.create();
+
+    public static class State extends EntityRenderState {
+        WhaleSkeleton skeleton;
+        float facing;
+        float time;
+    }
+
+    private final BlockModelResolver blocks;
 
     public WhaleRenderer(EntityRendererProvider.Context ctx) {
         super(ctx);
         this.shadowRadius = 0F;
+        this.blocks = ctx.getBlockModelResolver();
     }
 
     @Override
-    public Identifier getTextureLocation(WhaleRemainsEntity e) {
-        return TEXTURE;
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(WhaleRemainsEntity e, State st, float partial) {
+        super.extractRenderState(e, st, partial);
+        st.skeleton = skeleton(e);
+        st.facing = e.facing();
+        st.time = (e.tickCount + partial) / 20F;
     }
 
     static WhaleSkeleton skeleton(WhaleRemainsEntity e) {
@@ -43,35 +65,36 @@ public class WhaleRenderer extends EntityRenderer<WhaleRemainsEntity> {
     }
 
     @Override
-    public void render(WhaleRemainsEntity e, float yaw, float partial, PoseStack ps, MultiBufferSource buffers, int light) {
-        WhaleSkeleton s = skeleton(e);
+    public void submit(State st, PoseStack ps, SubmitNodeCollector out, CameraRenderState camera) {
+        WhaleSkeleton s = st.skeleton;
+        if (s == null) return;
+        int light = st.lightCoords;
+        float time = st.time;
         ps.pushPose();
-        ps.mulPose(Axis.YP.rotation(-e.facing()));
-        VertexConsumer vc = buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
-        Matrix4f pose = ps.last().pose();
-        Matrix3f normal = ps.last().normal();
-        for (WhaleSkeleton.Bone b : s.bones) cube(vc, pose, normal, b, light);
-        float time = (e.tickCount + partial) / 20F;
-        for (WhaleSkeleton.Creature c : s.creatures) {
-            for (WhaleSkeleton.Bone b : WhaleSkeleton.pose(c, time)) cube(vc, pose, normal, b, light);
-        }
-        var blocks = Minecraft.getInstance().getBlockRenderer();
+        ps.rotate(Axis.YP, -st.facing);
+        out.submitCustomGeometry(ps, RenderTypes.entityCutout(TEXTURE), (pose, vc) -> {
+            for (WhaleSkeleton.Bone b : s.bones) cube(vc, pose, b, light);
+            for (WhaleSkeleton.Creature c : s.creatures) {
+                for (WhaleSkeleton.Bone b : WhaleSkeleton.pose(c, time)) cube(vc, pose, b, light);
+            }
+        });
         for (WhaleSkeleton.Growth g : s.growths) {
             ps.pushPose();
             ps.translate(g.pos().x, g.pos().y, g.pos().z);
-            ps.mulPose(Axis.YP.rotationDegrees(g.yaw()));
+            ps.rotateDegrees(Axis.YP, g.yaw());
             ps.scale(g.scale(), g.scale(), g.scale());
             ps.translate(-0.5, 0, -0.5);
             try {
-                blocks.renderSingleBlock(g.state(), ps, buffers, light, OverlayTexture.NO_OVERLAY,
-                        net.minecraftforge.client.model.data.ModelData.EMPTY, null);
+                BlockModelRenderState bs = new BlockModelRenderState();
+                blocks.update(bs, g.state(), BLOCK_CONTEXT);
+                bs.submit(ps, out, light, OverlayTexture.NO_OVERLAY, 0);
             } catch (Throwable ignored) {
                 // leave it off
             }
             ps.popPose();
         }
         ps.popPose();
-        super.render(e, yaw, partial, ps, buffers, light);
+        super.submit(st, ps, out, camera);
     }
 
     private static final int[][] FACES = {
@@ -85,9 +108,9 @@ public class WhaleRenderer extends EntityRenderer<WhaleRemainsEntity> {
     };
     private static final float[][] UV = {{0, 1}, {0, 0}, {1, 0}, {1, 1}};
 
-    static void cube(VertexConsumer vc, Matrix4f pose, Matrix3f normal, WhaleSkeleton.Bone b, int light) {
-        Matrix4f m = new Matrix4f(pose).mul(b.at());
-        Matrix3f n = new Matrix3f(normal).mul(new Matrix3f(b.at()));
+    static void cube(VertexConsumer vc, PoseStack.Pose pose, WhaleSkeleton.Bone b, int light) {
+        Matrix4f m = new Matrix4f(pose.pose()).mul(b.at());
+        Matrix3f n = new Matrix3f(pose.normal()).mul(new Matrix3f(b.at()));
         Vector3f h = new Vector3f(b.size()).mul(0.5F);
         int rgb = b.rgb();
         for (int[] f : FACES) {
@@ -97,8 +120,8 @@ public class WhaleRenderer extends EntityRenderer<WhaleRemainsEntity> {
             for (int k = 0; k < 4; k++) {
                 float x = f[3 + k * 3] * h.x, y = f[4 + k * 3] * h.y, z = f[5 + k * 3] * h.z;
                 Vector3f p = m.transformPosition(new Vector3f(x, y, z));
-                vc.vertex(p.x, p.y, p.z).color(cr, cg, cb, 255).uv(UV[k][0], UV[k][1])
-                        .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light).normal(nn.x, nn.y, nn.z).endVertex();
+                vc.addVertex(p.x, p.y, p.z).setColor(cr, cg, cb, 255).setUv(UV[k][0], UV[k][1])
+                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(nn.x, nn.y, nn.z);
             }
         }
     }

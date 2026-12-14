@@ -84,7 +84,7 @@ public final class SelfTest {
             case 45 -> shootZombie();
             case 60 -> {
                 check(zombie.isAlive(), "zombie survives one arrow");
-                check(zombie.getPersistentData().getListOrEmpty("corpsedecay_arrows", 10).size() == 1, "arrow hit is remembered");
+                check(zombie.getPersistentData().getListOrEmpty("corpsedecay_arrows").size() == 1, "arrow hit is remembered");
                 killOthers();
                 zombie.hurt(level.damageSources().generic(), 1000F);
             }
@@ -105,10 +105,10 @@ public final class SelfTest {
     private static void setup(MinecraftServer server) {
         level = server.overworld();
         GameRules rules = level.getGameRules();
-        rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
-        rules.getRule(GameRules.RULE_DAYLIGHT).set(false, server);
-        rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, server);
-        level.setDayTime(6000);
+        rules.set(GameRules.SPAWN_MOBS, false, server);
+        rules.set(GameRules.ADVANCE_TIME, false, server);
+        rules.set(GameRules.ADVANCE_WEATHER, false, server);
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set noon");
         groundY = level.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
         LOG.info("SELFTEST ground at y={}", groundY);
         for (int x = -12; x <= 12; x++) {
@@ -128,16 +128,16 @@ public final class SelfTest {
         others.add(skeleton);
         others.add(spawn(net.minecraft.world.entity.EntityTypes.VILLAGER, 4, 4));
         others.add(spawn(net.minecraft.world.entity.EntityTypes.IRON_GOLEM, -4, 4));
-        Entity stand = net.minecraft.world.entity.EntityTypes.ARMOR_STAND.create(level);
-        stand.moveTo(8, groundY, 8, 0, 0);
+        Entity stand = net.minecraft.world.entity.EntityTypes.ARMOR_STAND.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+        stand.snapTo(8, groundY, 8, 0, 0);
         level.addFreshEntity(stand);
         others.add(null);
         stand.hurt(level.damageSources().generic(), 1000F);
     }
 
     private static <T extends Mob> T spawn(EntityType<T> type, double x, double z) {
-        T mob = type.create(level);
-        mob.moveTo(x + 0.5, groundY, z + 0.5, 0, 0);
+        T mob = type.create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+        mob.snapTo(x + 0.5, groundY, z + 0.5, 0, 0);
         mob.setNoAi(true);
         mob.setPersistenceRequired();
         level.addFreshEntity(mob);
@@ -145,7 +145,7 @@ public final class SelfTest {
     }
 
     private static void shootZombie() {
-        Arrow arrow = new Arrow(level, zombie.getX(), zombie.getY() + 1.3, zombie.getZ() - 4);
+        Arrow arrow = new Arrow(level, zombie.getX(), zombie.getY() + 1.3, zombie.getZ() - 4, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
         arrow.shoot(0, 0, 1, 2.0F, 0F);
         arrow.pickup = AbstractArrow.Pickup.ALLOWED;
         arrow.setBaseDamage(1.0);
@@ -200,15 +200,15 @@ public final class SelfTest {
         }
 
         // save and load
-        CompoundTag saved = zombieCorpse.saveWithoutId(new CompoundTag());
+        CompoundTag saved = com.harold.corpsedecay.Nbt.saveEntity(zombieCorpse);
         CorpseEntity copy = com.harold.corpsedecay.ModRegistry.CORPSE.get().create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
-        copy.load(saved);
+        com.harold.corpsedecay.Nbt.loadEntity(copy, saved);
         check(copy.settled() && copy.equipment(EquipmentSlot.CHEST).is(Items.DIAMOND_CHESTPLATE) && copy.arrows().size() == 1
                 && copy.lootable(EquipmentSlot.CHEST) && copy.deathTime() == zombieCorpse.deathTime(), "corpse saves and loads");
 
         // looting: the body's belongings
         FakePlayer player = FakePlayerFactory.getMinecraft(level);
-        player.moveTo(zombieCorpse.getX(), zombieCorpse.getY(), zombieCorpse.getZ() - 1.5);
+        player.snapTo(zombieCorpse.getX(), zombieCorpse.getY(), zombieCorpse.getZ() - 1.5);
         com.harold.corpsedecay.corpse.CorpseLoot loot = new com.harold.corpsedecay.corpse.CorpseLoot(zombieCorpse);
         ItemStack tookChest = ItemStack.EMPTY, tookArrow = ItemStack.EMPTY;
         for (int i = 0; i < loot.getContainerSize(); i++) {
@@ -231,7 +231,7 @@ public final class SelfTest {
         if (golem != null) {
             net.minecraft.world.phys.Vec3 target = golem.getBoundingBox().getCenter();
             net.minecraft.world.phys.Vec3 from = target.add(0, 1.2, -3);
-            Arrow arrow = new Arrow(level, from.x, from.y, from.z);
+            Arrow arrow = new Arrow(level, from.x, from.y, from.z, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
             net.minecraft.world.phys.Vec3 dir = target.subtract(from).normalize();
             arrow.shoot(dir.x, dir.y, dir.z, 2.5F, 0F);
             level.addFreshEntity(arrow);
@@ -263,7 +263,7 @@ public final class SelfTest {
             for (int x = 18; x <= 22; x++) level.setBlockAndUpdate(new BlockPos(x, groundY + y, 21), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
         }
         Mob victim = spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, 20, 20);
-        victim.moveTo(20.5, groundY, 20.65, 0, 0);
+        victim.snapTo(20.5, groundY, 20.65, 0, 0);
         Mob attacker = spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, 20, 18);
         victim.hurt(level.damageSources().mobAttack(attacker), 1000F);
         attacker.discard();
@@ -281,7 +281,7 @@ public final class SelfTest {
     /** Burning to death leaves a charred body; setting a body alight chars it too. */
     private static void fireTest(MinecraftServer server) {
         Mob cow = spawn(net.minecraft.world.entity.EntityTypes.COW, 26, 26);
-        cow.setSecondsOnFire(5);
+        cow.igniteForSeconds(5);
         cow.hurt(level.damageSources().onFire(), 1000F);
         CorpseEntity plain = zombieCorpse;
         boolean wasBurnt = plain != null && plain.burnt();
@@ -343,7 +343,7 @@ public final class SelfTest {
                 "ammonite_fossil", "trilobite_fossil", "fish_fossil", "fern_fossil"}) {
             check(placed.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", f)), f + " placement is loaded");
         }
-        var mods = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
+        var mods = server.registryAccess().lookupOrThrow(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.BIOME_MODIFIERS);
         for (String m : new String[] {"cave_remains", "surface_remains", "nether_remains", "end_remains", "fossil_beds", "small_fossils"}) {
             check(mods.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", m)), m + " is added to biomes");
         }
@@ -386,7 +386,7 @@ public final class SelfTest {
             check(adventurer != null && adventurer.growths().size() == 1 && adventurer.arrows().size() == 1, "remains carry growths and old arrows");
             if (adventurer != null) {
                 FakePlayer looter = FakePlayerFactory.getMinecraft(level);
-                looter.moveTo(adventurer.getX(), adventurer.getY(), adventurer.getZ() - 1.5);
+                looter.snapTo(adventurer.getX(), adventurer.getY(), adventurer.getZ() - 1.5);
                 com.harold.corpsedecay.corpse.CorpseLoot oldLoot = new com.harold.corpsedecay.corpse.CorpseLoot(adventurer);
                 ItemStack sword = ItemStack.EMPTY;
                 for (int i = 0; i < oldLoot.getContainerSize(); i++) if (oldLoot.getItem(i).is(Items.IRON_SWORD)) sword = oldLoot.removeItemNoUpdate(i);
@@ -395,7 +395,7 @@ public final class SelfTest {
             CorpseEntity f = byType(remains, "minecraft:cow");
             if (f != null) {
                 FakePlayer p = FakePlayerFactory.getMinecraft(level);
-                p.moveTo(f.getX(), f.getY(), f.getZ() - 1.5);
+                p.snapTo(f.getX(), f.getY(), f.getZ() - 1.5);
                 p.setShiftKeyDown(true);
                 f.hurt(level.damageSources().playerAttack(p), 1F);
                 p.setShiftKeyDown(false);
@@ -415,7 +415,7 @@ public final class SelfTest {
      */
     private static void mummyAndWhaleTest(MinecraftServer server, Runnable then) {
         var placed = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
-        var mods = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
+        var mods = server.registryAccess().lookupOrThrow(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.BIOME_MODIFIERS);
         for (String f : new String[] {"bog_body", "ice_mummy", "whale_fall", "desert_whales"}) {
             check(placed.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", f)), f + " placement is loaded");
         }
@@ -430,7 +430,7 @@ public final class SelfTest {
         for (int cx = -1; cx <= 2; cx++) level.setChunkForced(cx, -3, true); // keep the strip ticking
         spawn(net.minecraft.world.entity.EntityTypes.COW, 11, -44).hurt(level.damageSources().generic(), 1000F);
         Mob burnt = spawn(net.minecraft.world.entity.EntityTypes.COW, 16, -44);
-        burnt.setSecondsOnFire(5);
+        burnt.igniteForSeconds(5);
         burnt.hurt(level.damageSources().onFire(), 1000F);
         spawn(net.minecraft.world.entity.EntityTypes.VILLAGER, 27, -44).hurt(level.damageSources().generic(), 1000F);
         spawn(net.minecraft.world.entity.EntityTypes.SKELETON, 32, -44).hurt(level.damageSources().generic(), 1000F);
@@ -453,7 +453,7 @@ public final class SelfTest {
         if (ice != null) extraRemains++;
         if (bog != null) {
             FakePlayer p = FakePlayerFactory.getMinecraft(level);
-            p.moveTo(bog.getX(), bog.getY(), bog.getZ() - 1.5);
+            p.snapTo(bog.getX(), bog.getY(), bog.getZ() - 1.5);
             p.setShiftKeyDown(true);
             bog.hurt(level.damageSources().playerAttack(p), 1F);
             p.setShiftKeyDown(false);
@@ -469,7 +469,7 @@ public final class SelfTest {
                 && sperm.kind() == com.harold.corpsedecay.corpse.WhaleRemainsEntity.SPERM, "whale skeletons lie on the sea floor, full size");
         if (sperm != null) {
             FakePlayer p = FakePlayerFactory.getMinecraft(level);
-            p.moveTo(sperm.getX(), sperm.getY(), sperm.getZ() - 3);
+            p.snapTo(sperm.getX(), sperm.getY(), sperm.getZ() - 3);
             sperm.hurt(level.damageSources().playerAttack(p), 1F);
             boolean stays = !sperm.isRemoved();
             p.setShiftKeyDown(true);
@@ -480,9 +480,9 @@ public final class SelfTest {
         }
         if (blue != null) {
             CompoundTag saved = new CompoundTag();
-            blue.saveWithoutId(saved);
+            saved = com.harold.corpsedecay.Nbt.saveEntity(blue);
             var copy = com.harold.corpsedecay.ModRegistry.WHALE.get().create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
-            copy.load(saved);
+            com.harold.corpsedecay.Nbt.loadEntity(copy, saved);
             check(copy.length() == blue.length() && copy.seed() == blue.seed() && copy.facing() == blue.facing() && copy.flesh() == blue.flesh(),
                     "a whale skeleton saves and loads");
         }
@@ -546,17 +546,17 @@ public final class SelfTest {
     /** The crews of shipwrecks: dressed as pirates, lying on plank decks, in the right structures. */
     private static void pirateTest(MinecraftServer server) {
         var placed = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
-        var mods = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
+        var mods = server.registryAccess().lookupOrThrow(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.BIOME_MODIFIERS);
         check(placed.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", "pirate_crew")), "pirate_crew placement is loaded");
         check(mods.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", "pirate_crews")), "pirate_crews is added to biomes");
         var structures = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE);
         boolean ships = true, others = false;
         for (String id : new String[] {"shipwreck", "shipwreck_beached"}) {
-            var s = structures.get(net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", id));
+            var s = structures.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", id));
             ships &= s != null && com.harold.corpsedecay.world.PirateFeature.isShipwreck(structures, s);
         }
         for (String id : new String[] {"village_plains", "ocean_ruin_cold", "mineshaft"}) {
-            var s = structures.get(net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", id));
+            var s = structures.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("minecraft", id));
             others |= s != null && com.harold.corpsedecay.world.PirateFeature.isShipwreck(structures, s);
         }
         check(ships, "both kinds of shipwreck count as ships");
@@ -601,7 +601,7 @@ public final class SelfTest {
     /** A frozen ghost ship: whole, her crew standing where they froze, the captain's log on the chart table. */
     private static void ghostShipTest(MinecraftServer server) {
         var placed = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
-        var mods = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
+        var mods = server.registryAccess().lookupOrThrow(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.BIOME_MODIFIERS);
         check(placed.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", "ghost_ship"))
                 && mods.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", "ghost_ships")), "ghost ships sail the frozen oceans");
         int sea = groundY + 30, cx = 150;
@@ -629,8 +629,9 @@ public final class SelfTest {
                 if (c.orientation().transform(new Vector3f(0, 1, 0)).y > 0.8F && !c.figurePose().isEmpty()) standing++;
             }
             var book = s.journal().getItem();
-            boolean log = s.journal().isInvisible() && book.is(Items.WRITTEN_BOOK) && book.getTag().getListOrEmpty("pages", 8).size() >= 9
-                    && book.getTag().getStringOr("title", "").contains(s.name()) && book.getTag().getListOrEmpty("pages", 8).getStringOr(0, "").contains(kind.name().toLowerCase())
+            var content = book.get(net.minecraft.core.component.DataComponents.WRITTEN_BOOK_CONTENT);
+            boolean log = s.journal().isInvisible() && book.is(Items.WRITTEN_BOOK) && content != null && content.pages().size() >= 9
+                    && content.title().raw().contains(s.name()) && content.pages().get(0).raw().getString().contains(kind.name().toLowerCase())
                     && s.journal().survives();
             String what = kind.name().toLowerCase();
             LOG.info("SELFTEST {}: {} hull, {} sail, {} ice, {} crew ({} standing)", what, s.hull(), sail, ice, s.crew().size(), standing);
@@ -655,9 +656,9 @@ public final class SelfTest {
                 com.harold.corpsedecay.world.GhostShipFeature.Kind.SLOOP), "but not on dry land");
         CorpseEntity first = ship.crew().get(0);
         CompoundTag saved = new CompoundTag();
-        first.saveWithoutId(saved);
+        saved = com.harold.corpsedecay.Nbt.saveEntity(first);
         CorpseEntity copy = com.harold.corpsedecay.ModRegistry.CORPSE.get().create(level, net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
-        copy.load(saved);
+        com.harold.corpsedecay.Nbt.loadEntity(copy, saved);
         check(copy.figurePose().equals(first.figurePose()) && copy.orientation().equals(first.orientation(), 1e-4F), "a frozen figure keeps its pose when saved");
         check(first.equipment(EquipmentSlot.HEAD).is(Items.LEATHER_HELMET), "the captain still has his hat on");
     }
@@ -674,7 +675,7 @@ public final class SelfTest {
                 "dig_site", "amber", "amber_mosquito", "scallop_fossil", "shark_tooth_fossil", "crinoid_fossil"}) {
             check(placed.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", f)), f + " placement is loaded");
         }
-        var mods = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
+        var mods = server.registryAccess().lookupOrThrow(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.BIOME_MODIFIERS);
         for (String m : new String[] {"footprint_trails", "petrified_trees", "fossil_nests", "dig_sites", "amber"}) {
             check(mods.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", m)), m + " is added to biomes");
         }
@@ -778,7 +779,7 @@ public final class SelfTest {
     /** Every rock formation, laid into a block of stone up in the air, and a tar pit. */
     private static void formationTest(MinecraftServer server) {
         var placed = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
-        var mods = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
+        var mods = server.registryAccess().lookupOrThrow(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.BIOME_MODIFIERS);
         var all = com.harold.corpsedecay.world.FormationFeature.Formation.values();
         int good = 0;
         for (int i = 0; i < all.length; i++) {
@@ -809,7 +810,8 @@ public final class SelfTest {
         var coal = net.minecraft.world.level.block.Block.getDrops(com.harold.corpsedecay.block.FossilBlocks.COAL_SEAM.get().defaultBlockState(),
                 level, new BlockPos(0, groundY + 100, 0), null, null, new net.minecraft.world.item.ItemStack(Items.IRON_PICKAXE));
         check(!coal.isEmpty() && coal.get(0).is(Items.COAL), "coal seams give coal (" + coal + ")");
-        check(net.minecraftforge.common.ForgeHooks.getBurnTime(new net.minecraft.world.item.ItemStack(com.harold.corpsedecay.block.FossilBlocks.LIGNITE.get()), null) > 0,
+        check(new net.minecraft.world.item.ItemStack(com.harold.corpsedecay.block.FossilBlocks.LIGNITE.get())
+                        .has(net.minecraft.core.component.DataComponents.COOKING_FUEL),
                 "lignite burns");
         int animals = com.harold.corpsedecay.world.TarPitFeature.pit(level, new BlockPos(-20, groundY, 0), net.minecraft.util.RandomSource.create(30));
         check(animals > 0 && level.getBlockState(new BlockPos(-20, groundY - 1, 0)).is(com.harold.corpsedecay.block.FossilBlocks.TAR.get()),
@@ -823,7 +825,7 @@ public final class SelfTest {
         for (String f : new String[] {"cambrian_bed", "opabinia_fossil", "hallucigenia_fossil", "painted_cave", "stone_circle", "dolmen", "barrow", "bone_hut"}) {
             check(placed.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", f)), f + " placement is loaded");
         }
-        var mods = server.registryAccess().lookupOrThrow(net.minecraft.core.registries.BuiltInRegistries.Keys.BIOME_MODIFIERS);
+        var mods = server.registryAccess().lookupOrThrow(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.BIOME_MODIFIERS);
         for (String m : new String[] {"cambrian_fossils", "painted_caves", "neolithic_sites", "bone_huts"}) {
             check(mods.containsKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", m)), m + " is added to biomes");
         }
@@ -876,10 +878,12 @@ public final class SelfTest {
             if (c.kind() == CorpseKind.REMAINS) extraRemains++;
         }
         // things of the time
-        check(com.harold.corpsedecay.block.FossilBlocks.FLINT_HAND_AXE.get() instanceof net.minecraft.world.item.AxeItem, "a flint hand axe is an axe");
+        check(new net.minecraft.world.item.ItemStack(com.harold.corpsedecay.block.FossilBlocks.FLINT_HAND_AXE.get())
+                .has(net.minecraft.core.component.DataComponents.TOOL), "a flint hand axe is an axe");
         var recipes = server.getRecipeManager();
         for (String r : new String[] {"flint_hand_axe", "bone_flute", "red_dye_from_ochre"}) {
-            check(recipes.byKey(net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", r)).isPresent(), r + " can be crafted");
+            check(recipes.byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE,
+                    net.minecraft.resources.Identifier.fromNamespaceAndPath("corpsedecay", r))).isPresent(), r + " can be crafted");
         }
         formationTest(server);
         check(com.harold.corpsedecay.block.FossilBlocks.pieces(com.harold.corpsedecay.block.FossilBlocks.CAMBRIAN).size() == 10
@@ -893,15 +897,15 @@ public final class SelfTest {
         FakePlayer p = FakePlayerFactory.getMinecraft(level);
         // drops stay in the body
         Mob chicken = spawn(net.minecraft.world.entity.EntityTypes.CHICKEN, bx, bz);
-        p.moveTo(bx, groundY, bz - 2);
+        p.snapTo(bx, groundY, bz - 2);
         chicken.hurt(level.damageSources().playerAttack(p), 1000F);
         // pinned to a wall: a stone wall at z = bz + 13, a zombie just in front, shot from the front
         for (int y = 0; y < 4; y++) for (int dx = -2; dx <= 2; dx++) level.setBlockAndUpdate(new BlockPos(bx + dx, groundY + y, bz + 13), Blocks.STONE.defaultBlockState());
-        net.minecraft.world.entity.monster.Zombie pinned = spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, bx, bz + 12.15);
+        net.minecraft.world.entity.monster.zombie.Zombie pinned = spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, bx, bz + 12.15);
         pinned.setBaby(false); // a baby is too short for the arrow
         pinned.setNoAi(true);
         pinned.setHealth(1F);
-        Arrow arrow = new Arrow(level, bx + 0.5, groundY + 1.3, bz + 8);
+        Arrow arrow = new Arrow(level, bx + 0.5, groundY + 1.3, bz + 8, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.ARROW), null);
         arrow.shoot(0, 0, 1, 3F, 0F);
         arrow.setBaseDamage(20);
         level.addFreshEntity(arrow);
@@ -931,12 +935,12 @@ public final class SelfTest {
                     then.run();
                     return;
                 }
-                p.moveTo(bx + 6, groundY, bz - 1);
+                p.snapTo(bx + 6, groundY, bz - 1);
                 body.startDrag(p, false);
                 check(body.holder() == p.getId() && !body.settled(), "sneak + right click grabs the body");
                 Vec3 start = body.position();
                 for (int i = 0; i < 40; i++) {
-                    p.moveTo(bx + 6, groundY, bz - 1 - i * 0.15);
+                    p.snapTo(bx + 6, groundY, bz - 1 - i * 0.15);
                     body.tick();
                 }
                 double moved = start.distanceTo(body.position());
@@ -949,7 +953,7 @@ public final class SelfTest {
                 level.setBlockAndUpdate(post, Blocks.OAK_FENCE.defaultBlockState());
                 body.startDrag(p, true);
                 check(body.roped(), "a lead ties onto the body");
-                p.moveTo(bx + 9, groundY, bz - 4);
+                p.snapTo(bx + 9, groundY, bz - 4);
                 for (int i = 0; i < 20; i++) body.tick();
                 check(body.tieTo(post, p) && body.state() == CorpseEntity.HANGING, "tied to a high fence, the body hangs from it");
                 check(body.getY() < post.getY() && Math.abs(body.getX() - (post.getX() + 0.5)) < 0.1 && body.figurePose().contains("right_arm"),
@@ -962,7 +966,7 @@ public final class SelfTest {
                 later(server, 60, () -> {
                     CorpseEntity b3 = nearest(corpses(new AABB(bx + 11, groundY - 3, bz - 4, bx + 17, groundY + 4, bz + 4)), bx + 14, bz);
                     if (b3 != null) {
-                        p.moveTo(bx + 14, groundY, bz);
+                        p.snapTo(bx + 14, groundY, bz);
                         b3.startDrag(p, true);
                         check(b3.tieTo(low, p) && b3.state() == CorpseEntity.TIED, "tied to a fence post on the ground");
                         org.joml.Vector3f up = b3.orientation().transform(new org.joml.Vector3f(0, 1, 0));

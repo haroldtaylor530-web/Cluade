@@ -78,10 +78,10 @@ public class CorpseEntity extends Entity {
     /** a lead is tied to it (drawn to the holder or the fence) */
     private static final EntityDataAccessor<Boolean> ROPED = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.BOOLEAN);
     @SuppressWarnings("unchecked")
-    private static final EntityDataAccessor<ItemStack>[] EQUIP = new EntityDataAccessor[6];
+    private static final EntityDataAccessor<ItemStack>[] EQUIP = new EntityDataAccessor[DeathSnapshot.SLOTS];
 
     static {
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < DeathSnapshot.SLOTS; i++) {
             EQUIP[i] = SynchedEntityData.defineId(CorpseEntity.class, EntityDataSerializers.ITEM_STACK);
         }
     }
@@ -179,7 +179,7 @@ public class CorpseEntity extends Entity {
         entityData.set(MUMMY, (byte) s.mummy);
         if (s.mummy != 0) skeletonTicks *= 4; // a mummy keeps much longer than bare bones
         int mask = 0;
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < DeathSnapshot.SLOTS; i++) {
             entityData.set(EQUIP[i], s.equipment[i]);
             if (s.lootable[i] && !s.equipment[i].isEmpty()) mask |= 1 << i;
         }
@@ -1072,7 +1072,7 @@ public class CorpseEntity extends Entity {
     private void dropAllLoot() {
         dropStored();
         int mask = entityData.get(LOOT_MASK);
-        for (int i = 0; i < 6; i++) {
+        for (int i = 0; i < DeathSnapshot.SLOTS; i++) {
             if ((mask & (1 << i)) == 0) continue;
             ItemStack s = entityData.get(EQUIP[i]);
             if (!s.isEmpty()) spawnAtLocation((net.minecraft.server.level.ServerLevel) level(), s.copy(), 0.3F);
@@ -1267,7 +1267,7 @@ public class CorpseEntity extends Entity {
         entityData.set(KIND, tag.getByteOr("Kind", (byte) 0));
         entityData.set(LOOT_MASK, tag.getIntOr("LootMask", 0));
         ListTag eq = tag.getListOrEmpty("Equipment");
-        for (int i = 0; i < 6 && i < eq.size(); i++) entityData.set(EQUIP[i], com.harold.corpsedecay.Nbt.stack(eq.getCompoundOrEmpty(i)));
+        for (int i = 0; i < DeathSnapshot.SLOTS && i < eq.size(); i++) entityData.set(EQUIP[i], com.harold.corpsedecay.Nbt.stack(eq.getCompoundOrEmpty(i)));
         CompoundTag arrows = new CompoundTag();
         arrows.put("List", tag.getListOrEmpty("Arrows"));
         entityData.set(ARROWS, arrows);
@@ -1315,7 +1315,7 @@ public class CorpseEntity extends Entity {
         tag.putByte("Kind", entityData.get(KIND));
         tag.putInt("LootMask", entityData.get(LOOT_MASK));
         ListTag eq = new ListTag();
-        for (int i = 0; i < 6; i++) eq.add(com.harold.corpsedecay.Nbt.save(entityData.get(EQUIP[i])));
+        for (int i = 0; i < DeathSnapshot.SLOTS; i++) eq.add(com.harold.corpsedecay.Nbt.save(entityData.get(EQUIP[i])));
         tag.put("Equipment", eq);
         tag.put("Arrows", arrows());
         tag.put("Growths", growths());

@@ -15,7 +15,6 @@ import com.mojang.blaze3d.platform.NativeImage;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.util.Mth;
@@ -99,7 +98,7 @@ public final class DecayTextures {
                     s.argb = new int[s.w * s.h];
                     for (int y = 0; y < s.h; y++) {
                         for (int x = 0; x < s.w; x++) {
-                            int abgr = img.getPixelRGBA(x, y);
+                            int abgr = argbToAbgr(img.getPixel(x, y));
                             s.argb[y * s.w + x] = abgrToArgb(abgr);
                         }
                     }
@@ -155,21 +154,21 @@ public final class DecayTextures {
 
         private void paintFace(BonePainter painter, BonePainter.Box box, ModelPart.Polygon poly, ModelInfo.Part part,
                                ModelInfo info, byte[] partOf, boolean[] onHead) {
-            ModelPart.Vertex[] v = poly.vertices;
+            ModelPart.Vertex[] v = poly.vertices();
             if (v.length < 4) return;
             float umin = Float.MAX_VALUE, umax = -Float.MAX_VALUE, vmin = Float.MAX_VALUE, vmax = -Float.MAX_VALUE;
             for (ModelPart.Vertex vx : v) {
-                umin = Math.min(umin, vx.u);
-                umax = Math.max(umax, vx.u);
-                vmin = Math.min(vmin, vx.v);
-                vmax = Math.max(vmax, vx.v);
+                umin = Math.min(umin, vx.u());
+                umax = Math.max(umax, vx.u());
+                vmin = Math.min(vmin, vx.v());
+                vmax = Math.max(vmax, vx.v());
             }
             if (umax - umin < 1e-6F || vmax - vmin < 1e-6F) return;
             ModelPart.Vertex a = corner(v, umin, vmin), b = corner(v, umax, vmin), c = corner(v, umin, vmax);
             if (a == null || b == null || c == null) return;
-            Vector3f ab = new Vector3f(b.pos).sub(a.pos);
-            Vector3f ac = new Vector3f(c.pos).sub(a.pos);
-            Vector3f normal = new Vector3f(poly.normal);
+            Vector3f ab = new Vector3f(b.x(), b.y(), b.z()).sub(a.x(), a.y(), a.z());
+            Vector3f ac = new Vector3f(c.x(), c.y(), c.z()).sub(a.x(), a.y(), a.z());
+            Vector3f normal = new Vector3f(poly.normal());
             int x0 = Math.max(0, (int) Math.floor(umin * w + 1e-4F)), x1 = Math.min(w, (int) Math.ceil(umax * w - 1e-4F));
             int y0 = Math.max(0, (int) Math.floor(vmin * h + 1e-4F)), y1 = Math.min(h, (int) Math.ceil(vmax * h - 1e-4F));
             Vector3f p = new Vector3f();
@@ -177,9 +176,9 @@ public final class DecayTextures {
                 for (int x = x0; x < x1; x++) {
                     int i = y * w + x;
                     if (painted[i]) continue;
-                    float s = (((x + 0.5F) / w) - a.u) / (b.u - a.u);
-                    float t = (((y + 0.5F) / h) - a.v) / (c.v - a.v);
-                    p.set(a.pos).add(ab.x * s, ab.y * s, ab.z * s).add(ac.x * t, ac.y * t, ac.z * t);
+                    float s = (((x + 0.5F) / w) - a.u()) / (b.u() - a.u());
+                    float t = (((y + 0.5F) / h) - a.v()) / (c.v() - a.v());
+                    p.set(a.x(), a.y(), a.z()).add(ab.x * s, ab.y * s, ab.z * s).add(ac.x * t, ac.y * t, ac.z * t);
                     float ss = (x + 0.5F - umin * w) / ((umax - umin) * w);
                     float tt = (y + 0.5F - vmin * h) / ((vmax - vmin) * h);
                     byte kindOfPixel = painter.paint(box, p, normal, ss, tt);
@@ -201,7 +200,7 @@ public final class DecayTextures {
 
         private static ModelPart.Vertex corner(ModelPart.Vertex[] v, float u, float vv) {
             for (ModelPart.Vertex x : v) {
-                if (Math.abs(x.u - u) < 1e-5F && Math.abs(x.v - vv) < 1e-5F) return x;
+                if (Math.abs(x.u() - u) < 1e-5F && Math.abs(x.v() - vv) < 1e-5F) return x;
             }
             return null;
         }
@@ -269,12 +268,11 @@ public final class DecayTextures {
                 for (int y = 0; y < h; y++) {
                     for (int x = 0; x < w; x++) {
                         int i = y * w + x;
-                        img.setPixelRGBA(x, y, argbToAbgr(pixel(i, p, last)));
+                        img.setPixel(x, y, pixel(i, p, last));
                     }
                 }
-                DynamicTexture tex = new DynamicTexture(img);
                 Identifier rl = Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "decay/" + id + "_" + stage);
-                Minecraft.getInstance().getTextureManager().register(rl, tex);
+                ImageTexture.register(rl, img);
                 return rl;
             } catch (Throwable t) {
                 CorpseDecayClientLog.warn("Couldn't make decay stage " + stage + ": " + t);

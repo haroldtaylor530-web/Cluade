@@ -164,12 +164,20 @@ public final class FossilBlocks {
                 .requiresCorrectToolForDrops();
     }
 
-    // (lignite burns in furnaces through data/neoforge/data_maps/item/furnace_fuels.json)
     @SuppressWarnings("unchecked")
     private static DeferredHolder<Block, Block> rock(String name, java.util.function.Function<BlockBehaviour.Properties, ? extends Block> make,
             java.util.function.Supplier<BlockBehaviour.Properties> props) {
         DeferredHolder<Block, Block> b = (DeferredHolder<Block, Block>) (DeferredHolder<Block, ?>) BLOCKS.registerBlock(name, make, props);
-        ITEMS.registerSimpleBlockItem(b);
+        if (name.equals("lignite")) {
+            // brown coal: burns a while, less than a block of coal
+            ITEMS.registerSimpleBlockItem(b, p -> p.component(net.minecraft.core.component.DataComponents.COOKING_FUEL,
+                    new net.minecraft.world.item.component.CookingFuel(
+                            new net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt.Constant(4000),
+                            new net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat.Reference(
+                                    net.minecraft.world.level.storage.loot.providers.number.floats.ContextFloatProviders.COOKING_DEFAULT_SPEED_MULTIPLIER))));
+        } else {
+            ITEMS.registerSimpleBlockItem(b);
+        }
         ROCKS.add(b);
         return b;
     }

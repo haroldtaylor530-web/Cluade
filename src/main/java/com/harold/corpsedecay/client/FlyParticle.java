@@ -3,17 +3,18 @@ package com.harold.corpsedecay.client;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
-import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
-import net.minecraft.client.particle.TextureSheetParticle;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.util.RandomSource;
 import net.minecraft.core.particles.SimpleParticleType;
 
 /** A fly zig-zagging over a rotting body. */
-public class FlyParticle extends TextureSheetParticle {
+public class FlyParticle extends SingleQuadParticle {
     private final double homeX, homeY, homeZ;
 
-    protected FlyParticle(ClientLevel level, double x, double y, double z, SpriteSet sprites) {
-        super(level, x, y, z);
+    protected FlyParticle(ClientLevel level, double x, double y, double z, TextureAtlasSprite sprite) {
+        super(level, x, y, z, sprite);
         this.homeX = x;
         this.homeY = y;
         this.homeZ = z;
@@ -24,7 +25,6 @@ public class FlyParticle extends TextureSheetParticle {
         this.xd = (random.nextDouble() - 0.5) * 0.1;
         this.yd = (random.nextDouble() - 0.5) * 0.04;
         this.zd = (random.nextDouble() - 0.5) * 0.1;
-        pickSprite(sprites);
     }
 
     @Override
@@ -44,8 +44,8 @@ public class FlyParticle extends TextureSheetParticle {
     }
 
     @Override
-    public ParticleRenderType getRenderType() {
-        return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+    public SingleQuadParticle.Layer getLayer() {
+        return SingleQuadParticle.Layer.OPAQUE;
     }
 
     public static class Provider implements ParticleProvider<SimpleParticleType> {
@@ -56,8 +56,9 @@ public class FlyParticle extends TextureSheetParticle {
         }
 
         @Override
-        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double dx, double dy, double dz) {
-            return new FlyParticle(level, x, y, z, sprites);
+        public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z, double dx, double dy, double dz,
+                                       RandomSource random) {
+            return new FlyParticle(level, x, y, z, sprites.get(random));
         }
     }
 }

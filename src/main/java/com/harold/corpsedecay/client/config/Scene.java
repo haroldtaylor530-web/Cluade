@@ -3,7 +3,7 @@ package com.harold.corpsedecay.client.config;
 import static com.harold.corpsedecay.client.config.DecayPreview.alpha;
 import static com.harold.corpsedecay.client.config.DecayPreview.hash;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
@@ -45,7 +45,7 @@ final class Scene {
         return time;
     }
 
-    void render(GuiGraphics g, int w, int h, float dt) {
+    void render(GuiGraphicsExtractor g, int w, int h, float dt) {
         time += dt;
         float scroll = time * 7F;
         int horizon = (int) (h * 0.60F);
@@ -87,7 +87,7 @@ final class Scene {
         g.fillGradient(0, h - h / 6, w, h, 0x00000000, 0x90000000);
     }
 
-    private void stars(GuiGraphics g, int w, int horizon) {
+    private void stars(GuiGraphicsExtractor g, int w, int horizon) {
         for (int i = 0; i < 110; i++) {
             int x = (int) (hash(i * 3 + 1) * w);
             int y = (int) (hash(i * 3 + 2) * horizon * 0.9F);
@@ -102,7 +102,7 @@ final class Scene {
         }
     }
 
-    private static void disc(GuiGraphics g, int cx, int cy, float r, int col) {
+    private static void disc(GuiGraphicsExtractor g, int cx, int cy, float r, int col) {
         int ri = (int) Math.ceil(r);
         for (int dy = -ri; dy <= ri; dy++) {
             float s = r * r - dy * dy;
@@ -112,7 +112,7 @@ final class Scene {
         }
     }
 
-    private void moon(GuiGraphics g, int cx, int cy, int r) {
+    private void moon(GuiGraphicsExtractor g, int cx, int cy, int r) {
         float pulse = 1F + 0.05F * (float) Math.sin(time * 0.7F);
         disc(g, cx, cy, r * 3.2F * pulse, 0x08D8DCF0);
         disc(g, cx, cy, r * 2.2F * pulse, 0x0CD8DCF0);
@@ -123,7 +123,7 @@ final class Scene {
         disc(g, cx + r / 4, cy - r / 2, r * 0.12F, 0xFFD2CDB7);
     }
 
-    private void clouds(GuiGraphics g, int w, int h, int moonY) {
+    private void clouds(GuiGraphicsExtractor g, int w, int h, int moonY) {
         for (int i = 0; i < 5; i++) {
             float speed = 4F + hash(i * 5) * 5F;
             float len = w * (0.25F + hash(i * 5 + 1) * 0.3F);
@@ -138,7 +138,7 @@ final class Scene {
         }
     }
 
-    private static void hills(GuiGraphics g, int w, int h, float off, int base, float amp, int col, float seed) {
+    private static void hills(GuiGraphicsExtractor g, int w, int h, float off, int base, float amp, int col, float seed) {
         for (int x = 0; x < w; x += 2) {
             float wx = x + off;
             float n = (float) (0.6 * Math.sin(wx * 0.008 + seed) + 0.3 * Math.sin(wx * 0.021 + seed * 2)
@@ -147,7 +147,7 @@ final class Scene {
         }
     }
 
-    private static void line(GuiGraphics g, float x0, float y0, float x1, float y1, int t, int col) {
+    private static void line(GuiGraphicsExtractor g, float x0, float y0, float x1, float y1, int t, int col) {
         int steps = (int) Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
         for (int s = 0; s <= steps; s++) {
             float k = steps == 0 ? 0 : (float) s / steps;
@@ -156,7 +156,7 @@ final class Scene {
         }
     }
 
-    private void branch(GuiGraphics g, float x, float y, float ang, float len, int depth, int seed, int col, float sway) {
+    private void branch(GuiGraphicsExtractor g, float x, float y, float ang, float len, int depth, int seed, int col, float sway) {
         float a = ang + sway * (4 - depth) * (float) Math.sin(time * 0.9F + seed);
         float x1 = x + (float) Math.sin(a) * len, y1 = y - (float) Math.cos(a) * len;
         line(g, x, y, x1, y1, depth > 2 ? 2 : 1, col);
@@ -169,7 +169,7 @@ final class Scene {
         }
     }
 
-    private void trees(GuiGraphics g, int w, float off, int base, int col, float scale, int layer) {
+    private void trees(GuiGraphicsExtractor g, int w, float off, int base, int col, float scale, int layer) {
         float spacing = 230F * scale;
         int first = (int) Math.floor(off / spacing) - 1;
         for (int k = first; k < first + w / spacing + 3; k++) {
@@ -181,7 +181,7 @@ final class Scene {
         }
     }
 
-    private void graveyard(GuiGraphics g, int w, int h, float off, int ground) {
+    private void graveyard(GuiGraphicsExtractor g, int w, int h, float off, int ground) {
         int depth = h - ground;
         for (int x = 0; x < w; x += 2) {
             float wx = x + off;
@@ -250,7 +250,7 @@ final class Scene {
         }
     }
 
-    private void fireflies(GuiGraphics g, int w, int ground) {
+    private void fireflies(GuiGraphicsExtractor g, int w, int ground) {
         for (int i = 0; i < FLIES; i++) {
             float[] f = flies[i];
             float t = time * f[2] + f[3];
@@ -264,7 +264,7 @@ final class Scene {
         }
     }
 
-    private void motes(GuiGraphics g, int w, int h, float dt) {
+    private void motes(GuiGraphicsExtractor g, int w, int h, float dt) {
         for (float[] m : motes) {
             m[1] -= m[2] * dt;
             if (m[1] < -0.02F) {
@@ -278,7 +278,7 @@ final class Scene {
         }
     }
 
-    private void leaves(GuiGraphics g, int w, int h, float dt) {
+    private void leaves(GuiGraphicsExtractor g, int w, int h, float dt) {
         for (float[] l : leaves) {
             l[1] += l[2] * dt;
             l[0] += 0.015F * dt;

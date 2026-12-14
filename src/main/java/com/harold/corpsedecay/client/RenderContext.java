@@ -9,12 +9,17 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Active only while a corpse is being drawn. Mixins read it to pose the limbs (in every model
+ * Active only while a corpse's models are being drawn (vanilla queues them; see
+ * ModelFeatureRendererMixin). Mixins read it to pose the limbs (in every model
  * drawn on the body: armour, clothes, fur...) and to swap in the decay texture. Whatever it
  * changes on shared model parts is put back when the corpse is done drawing, so live mobs that
  * use the same model are never affected.
  */
 public final class RenderContext {
+    /** Carries a corpse's context on its stand-in mob's render state, through vanilla's queued drawing. */
+    public static final net.minecraft.util.context.ContextKey<RenderContext> KEY = new net.minecraft.util.context.ContextKey<>(
+            net.minecraft.resources.Identifier.fromNamespaceAndPath(com.harold.corpsedecay.CorpseDecay.MODID, "corpse"));
+
     public static RenderContext current;
 
     public final LivingEntity puppet;

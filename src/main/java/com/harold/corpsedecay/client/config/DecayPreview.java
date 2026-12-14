@@ -1,7 +1,7 @@
 package com.harold.corpsedecay.client.config;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** A little body lying on the grass that rots to bones and crumbles, in a loop, following the decay settings. */
 final class DecayPreview {
@@ -66,7 +66,7 @@ final class DecayPreview {
     }
 
     /** Draws the body: decay 0 = fresh, 1 = bare bones; crumble 0..1 = bones falling away. */
-    static void body(GuiGraphics g, int x, int y, int px, float decay, float crumble, float a, int boneCol) {
+    static void body(GuiGraphicsExtractor g, int x, int y, int px, float decay, float crumble, float a, int boneCol) {
         for (int r = 0; r < H; r++) {
             for (int c = 0; c < W; c++) {
                 int i = r * 31 + c * 7;
@@ -94,7 +94,7 @@ final class DecayPreview {
     }
 
     /** The whole preview box. */
-    static void render(GuiGraphics g, Font font, int x, int y, int w, int h, double toSkel, double skelMin,
+    static void render(GuiGraphicsExtractor g, Font font, int x, int y, int w, int h, double toSkel, double skelMin,
             boolean flies, float a, float time) {
         // the box: night grass and soil
         g.fillGradient(x, y, x + w, y + h - 30, alpha(0xFF0E1018, a), alpha(0xFF18161E, a));
@@ -168,14 +168,14 @@ final class DecayPreview {
 
         int dim = alpha(0xFF9C948A, a);
         if (a > 0.1F) {
-            g.drawString(font, "fresh", tx0, ty + 8, dim, false);
+            g.text(font, "fresh", tx0, ty + 8, dim, false);
             String sk = "skeleton";
-            g.drawString(font, sk, Math.max(tx0 + font.width("fresh") + 6, sx - font.width(sk) / 2), ty + 8, dim, false);
+            g.text(font, sk, Math.max(tx0 + font.width("fresh") + 6, sx - font.width(sk) / 2), ty + 8, dim, false);
             String end = forever ? "stays forever" : "gone";
-            g.drawString(font, end, tx1 - font.width(end), ty + 8, dim, false);
+            g.text(font, end, tx1 - font.width(end), ty + 8, dim, false);
             String when = forever && decay >= 1 ? "bones stay" : days(minutes);
-            g.drawString(font, when, x + w - 6 - font.width(when), y + 5, alpha(0xFFB8D47A, a), false);
-            g.drawString(font, decay < 0.3F ? "fresh" : decay < 1 ? "rotting" : crumble > 0 ? "crumbling" : "bones",
+            g.text(font, when, x + w - 6 - font.width(when), y + 5, alpha(0xFFB8D47A, a), false);
+            g.text(font, decay < 0.3F ? "fresh" : decay < 1 ? "rotting" : crumble > 0 ? "crumbling" : "bones",
                     x + 6, y + 5, alpha(0xFFEDE6D3, a), false);
         }
     }

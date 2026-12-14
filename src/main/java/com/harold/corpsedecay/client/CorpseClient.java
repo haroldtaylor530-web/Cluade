@@ -40,7 +40,7 @@ public final class CorpseClient {
     private int epoch = -1;
     public LivingEntity puppet;
     public boolean loggedError;
-    public LivingEntityRenderer<?, ?> renderer;
+    public LivingEntityRenderer<?, ?, ?> renderer;
     public ModelInfo info;
 
     private final Quaternionf prevBody = new Quaternionf();
@@ -105,18 +105,18 @@ public final class CorpseClient {
         puppet = null;
         renderer = null;
         info = null;
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(corpse.mobType()));
+        EntityType<?> type = com.harold.corpsedecay.Compat.entityType(corpse.mobType()).orElse(null);
         if (type == null) return false;
         Entity e;
         try {
-            e = type.create(corpse.level());
+            e = type.create(corpse.level(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
         } catch (Throwable t) {
             return false;
         }
         if (!(e instanceof LivingEntity le)) return false;
         try {
             CompoundTag tag = corpse.renderTag().copy();
-            le.load(tag);
+            com.harold.corpsedecay.Nbt.loadEntity(le, tag);
         } catch (Throwable ignored) {
             // the mob just looks like its default variety
         }
@@ -138,8 +138,8 @@ public final class CorpseClient {
         if (le instanceof Mob m) m.setNoAi(true);
         puppet = le;
         syncEquipment(corpse);
-        EntityRenderer<?> r = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(le);
-        if (r instanceof LivingEntityRenderer<?, ?> lr) {
+        EntityRenderer<?, ?> r = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(le);
+        if (r instanceof LivingEntityRenderer<?, ?, ?> lr) {
             renderer = lr;
             info = ModelInfo.of(lr.getModel());
             int n = info.limbs.size();
@@ -385,7 +385,7 @@ public final class CorpseClient {
         if (!corpse.burnt()) return;
         long since = corpse.level().getGameTime() - corpse.burnTime();
         if (since < 0 || since > 900) return;
-        RandomSource rand = corpse.level().random;
+        RandomSource rand = corpse.level().getRandom();
         float chance = since < 200 ? 0.45F : 0.45F * (1F - (since - 200) / 700F);
         if (rand.nextFloat() > chance) return;
         AABB box = corpse.getBoundingBox();
@@ -403,16 +403,16 @@ public final class CorpseClient {
         if (kind != CorpseKind.FLESH && kind != CorpseKind.NO_BONES) return;
         float d = corpse.decay(0);
         com.harold.corpsedecay.DeathCause cause = corpse.cause();
-        if (cause == com.harold.corpsedecay.DeathCause.FROZEN && d < 0.4F && corpse.level().random.nextFloat() < 0.04F) {
+        if (cause == com.harold.corpsedecay.DeathCause.FROZEN && d < 0.4F && corpse.level().getRandom().nextFloat() < 0.04F) {
             AABB b = corpse.getBoundingBox();
             corpse.level().addParticle(net.minecraft.core.particles.ParticleTypes.SNOWFLAKE,
-                    b.minX + corpse.level().random.nextDouble() * b.getXsize(), b.maxY, b.minZ + corpse.level().random.nextDouble() * b.getZsize(), 0, 0, 0);
+                    b.minX + corpse.level().getRandom().nextDouble() * b.getXsize(), b.maxY, b.minZ + corpse.level().getRandom().nextDouble() * b.getZsize(), 0, 0, 0);
         }
         int mummy = corpse.mummy();
         if (mummy == CorpseEntity.ICE || (mummy == CorpseEntity.BOG && d > 0.3F)) return; // nothing for flies on a mummy
         if (d < 0.06F || d > 0.8F || corpse.burnt() || cause == com.harold.corpsedecay.DeathCause.WITHERED
                 || (cause == com.harold.corpsedecay.DeathCause.FROZEN && d < 0.5F)) return;
-        RandomSource rand = corpse.level().random;
+        RandomSource rand = corpse.level().getRandom();
         float size = corpse.bodyWidth() * corpse.bodyHeight();
         float chance = 0.04F + 0.05F * Math.min(2F, size);
         if (d > 0.55F) chance *= 0.5F;

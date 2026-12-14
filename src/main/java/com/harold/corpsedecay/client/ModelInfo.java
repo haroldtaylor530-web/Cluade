@@ -15,7 +15,6 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 import net.minecraft.client.model.EntityModel;
-import net.minecraft.client.model.HierarchicalModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 
@@ -77,7 +76,7 @@ public final class ModelInfo {
         }
 
         public Quaternionf restRotation() {
-            return new Quaternionf().rotationZYX(rest.zRot, rest.yRot, rest.xRot);
+            return new Quaternionf().rotationZYX(rest.zRot(), rest.yRot(), rest.xRot());
         }
     }
 
@@ -91,7 +90,7 @@ public final class ModelInfo {
 
     private ModelInfo(EntityModel<?> model) {
         Set<ModelPart> roots = new LinkedHashSet<>();
-        if (model instanceof HierarchicalModel<?> h) roots.add(h.root());
+        roots.add(model.root());
         collectFields(model, roots);
 
         Map<ModelPart, Part> known = new IdentityHashMap<>();
@@ -252,7 +251,7 @@ public final class ModelInfo {
         for (Part a = p; a != null; a = a.parent) chain.add(0, a);
         for (int i = 0; i < chain.size(); i++) {
             Part a = chain.get(i);
-            m.translate(a.rest.x, a.rest.y, a.rest.z);
+            m.translate(a.rest.x(), a.rest.y(), a.rest.z());
             if (i == chain.size() - 1) p.pivotModel.set(m.m30(), m.m31(), m.m32());
             Quaternionf r = a.restRotation();
             m.rotate(r);
