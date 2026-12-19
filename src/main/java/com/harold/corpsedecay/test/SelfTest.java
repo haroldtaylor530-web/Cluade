@@ -79,6 +79,11 @@ public final class SelfTest {
     }
 
     private static void run(MinecraftServer server) {
+        if (zombie != null && tick <= 62) {
+            LOG.info("SELFTEST trace t={} zombie alive={} removed={} reason={} hp={} pos={} inLevel={}", tick, zombie.isAlive(), zombie.isRemoved(),
+                    zombie.getRemovalReason(), zombie.getHealth(), zombie.position(), level.getEntity(zombie.getId()) != null);
+            for (Mob m : others) if (m != null && tick % 10 == 1) LOG.info("SELFTEST trace   {} alive={} removed={} reason={}", m.getType(), m.isAlive(), m.isRemoved(), m.getRemovalReason());
+        }
         switch (tick) {
             case 40 -> setup(server);
             case 45 -> shootZombie();
@@ -146,7 +151,8 @@ public final class SelfTest {
         mob.snapTo(x + 0.5, groundY, z + 0.5, 0, 0);
         mob.setNoAi(true);
         mob.setPersistenceRequired();
-        level.addFreshEntity(mob);
+        boolean added = level.addFreshEntity(mob);
+        LOG.info("SELFTEST trace spawned {} added={}", type, added);
         return mob;
     }
 

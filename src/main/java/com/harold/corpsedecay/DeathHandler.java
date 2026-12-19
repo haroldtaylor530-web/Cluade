@@ -48,8 +48,9 @@ public final class DeathHandler {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDeath(LivingDeathEvent e) {
-        if (e.isCanceled()) return;
         LivingEntity mob = e.getEntity();
+        if (VERBOSE) LOG.info("corpsedecay: death event {} canceled={} client={} eligible={}", mob.getType(), e.isCanceled(), mob.level().isClientSide(), eligible(mob));
+        if (e.isCanceled()) return;
         if (mob.level().isClientSide() || !eligible(mob)) return;
         if (Config.ONLY_PLAYER_KILLS.get() && !(e.getSource().getEntity() instanceof Player)) return;
         PENDING.put(mob, DeathSnapshot.of(mob, e.getSource()));
@@ -104,6 +105,7 @@ public final class DeathHandler {
         PENDING.clear();
         for (Map.Entry<LivingEntity, DeathSnapshot> entry : todo) {
             LivingEntity mob = entry.getKey();
+            if (VERBOSE) LOG.info("corpsedecay: pending {} dying={} removed={} level={}", mob.getType(), mob.isDeadOrDying(), mob.isRemoved(), mob.level().getClass().getSimpleName());
             if (!(mob.level() instanceof ServerLevel level)) continue;
             // a totem or another mod may have saved it after all
             if (!mob.isDeadOrDying() && !mob.isRemoved()) continue;
