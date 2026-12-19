@@ -309,7 +309,7 @@ public class RemainsFeature extends ModFeature {
         for (int i = 0; i < 24; i++) {
             BlockState here = level.getBlockState(p);
             if (here.isFaceSturdy(level, p, Direction.UP) && level.getBlockState(p.above()).isAir() && level.getBlockState(p.above(2)).isAir()
-                    && level.getFluidState(p.above()).isEmpty() && !(noSky && level.canSeeSkyFromBelowWater(p.above()))) {
+                    && level.getFluidState(p.above()).isEmpty() && !(noSky && com.harold.corpsedecay.Compat.openSky(level, p.above()))) {
                 return p.immutable();
             }
             p.move(0, -1, 0);

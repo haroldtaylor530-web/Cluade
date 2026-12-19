@@ -67,7 +67,7 @@ public class FootprintTrailFeature extends ModFeature {
         BlockPos.MutableBlockPos p = origin.mutable();
         for (int i = 0; i < 24; i++) {
             if (level.getBlockState(p).isSolidRender() && level.getBlockState(p.above()).isAir()
-                    && !level.canSeeSkyFromBelowWater(p.above())) {
+                    && !com.harold.corpsedecay.Compat.openSky(level, p.above())) {
                 return p.immutable();
             }
             p.move(0, -1, 0);

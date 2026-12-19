@@ -173,7 +173,7 @@ public class PirateFeature extends ModFeature {
         if (p.getY() < surface - 4) return true;
         for (int dy = 1; dy <= 16; dy++) {
             net.minecraft.world.level.block.state.BlockState s = level.getBlockState(p.above(dy));
-            if (s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(Blocks.GRAVEL)
+            if (s.is(BlockTags.BASE_STONE_OVERWORLD) || com.harold.corpsedecay.Compat.isDirt(s) || s.is(BlockTags.SAND) || s.is(Blocks.GRAVEL)
                     || s.is(BlockTags.TERRACOTTA) || s.is(Blocks.COBBLESTONE) || s.is(Blocks.MOSSY_COBBLESTONE) || s.is(BlockTags.LEAVES)) {
                 return true;
             }

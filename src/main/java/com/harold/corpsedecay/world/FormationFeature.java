@@ -248,7 +248,7 @@ public class FormationFeature extends ModFeature {
     static boolean replaceable(WorldGenLevel level, BlockPos p, BlockState s) {
         if (s.isAir() || !s.getFluidState().isEmpty() || s.hasBlockEntity() || s.is(Blocks.BEDROCK)) return false;
         if (s.is(net.minecraft.tags.BlockTags.ORES)) return false;
-        boolean soil = s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(Blocks.GRAVEL) || s.is(Blocks.CLAY) || s.is(Blocks.SNOW_BLOCK);
+        boolean soil = com.harold.corpsedecay.Compat.isDirt(s) || s.is(BlockTags.SAND) || s.is(Blocks.GRAVEL) || s.is(Blocks.CLAY) || s.is(Blocks.SNOW_BLOCK);
         boolean rock = s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.TERRACOTTA) || s.is(Blocks.SANDSTONE) || s.is(Blocks.RED_SANDSTONE)
                 || s.is(Blocks.CALCITE) || s.is(Blocks.PACKED_ICE) || s.is(Blocks.ICE);
         if (!soil && !rock) return false;

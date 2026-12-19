@@ -56,7 +56,7 @@ public class MummyFeature extends ModFeature {
                 if (dx * dx + dz * dz > 6 + rand.nextInt(4)) continue;
                 BlockPos p = floor.offset(dx, 0, dz);
                 BlockState s = level.getBlockState(p);
-                if (s.is(BlockTags.DIRT) || s.is(Blocks.CLAY) || s.is(Blocks.GRAVEL) || s.is(BlockTags.SAND)) {
+                if (com.harold.corpsedecay.Compat.isDirt(s) || s.is(Blocks.CLAY) || s.is(Blocks.GRAVEL) || s.is(BlockTags.SAND)) {
                     level.setBlock(p, Blocks.MUD.defaultBlockState(), 2);
                     if (level.getBlockState(p.above()).is(Blocks.SHORT_GRASS) || level.getBlockState(p.above()).is(Blocks.FERN)) {
                         level.setBlock(p.above(), Blocks.AIR.defaultBlockState(), 2);
@@ -163,7 +163,7 @@ public class MummyFeature extends ModFeature {
                 for (int y = floor.getY() - 1; y <= floor.getY(); y++) {
                     BlockPos p = new BlockPos(x, y, z);
                     BlockState s = level.getBlockState(p);
-                    if (s.isAir() || s.canBeReplaced() || s.is(BlockTags.DIRT) || s.is(Blocks.SNOW_BLOCK) || s.is(Blocks.GRAVEL)
+                    if (s.isAir() || s.canBeReplaced() || com.harold.corpsedecay.Compat.isDirt(s) || s.is(Blocks.SNOW_BLOCK) || s.is(Blocks.GRAVEL)
                             || s.is(BlockTags.SAND) || s.is(Blocks.STONE) || s.is(Blocks.POWDER_SNOW)) {
                         level.setBlock(p, (rim && rand.nextFloat() < 0.5F ? Blocks.PACKED_ICE : Blocks.ICE).defaultBlockState(), 2);
                     }

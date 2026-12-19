@@ -126,7 +126,7 @@ public class WhaleFeature extends ModFeature {
         boolean fits(BlockState s) {
             return s.isAir() || s.is(Blocks.WATER) || s.canBeReplaced() || s.is(Blocks.KELP) || s.is(Blocks.KELP_PLANT)
                     || s.is(Blocks.SEAGRASS) || s.is(Blocks.TALL_SEAGRASS) || s.is(BlockTags.SAND) || s.is(Blocks.GRAVEL) || s.is(Blocks.CLAY)
-                    || s.is(BlockTags.DIRT) || s.is(Blocks.SANDSTONE) || s.is(Blocks.CACTUS) || s.is(Blocks.DEAD_BUSH);
+                    || com.harold.corpsedecay.Compat.isDirt(s) || s.is(Blocks.SANDSTONE) || s.is(Blocks.CACTUS) || s.is(Blocks.DEAD_BUSH);
         }
 
         /** A rib from beside the spine down to the floor, arching out {@code w} blocks, at height {@code h}. */
@@ -191,7 +191,7 @@ public class WhaleFeature extends ModFeature {
             BlockPos top = new BlockPos(x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG, x, z) - 1, z);
             if (Math.abs(top.getY() - floor.getY()) > 3) continue;
             BlockState g = level.getBlockState(top);
-            if (g.is(BlockTags.SAND) || g.is(Blocks.GRAVEL) || g.is(Blocks.CLAY) || g.is(BlockTags.DIRT)) {
+            if (g.is(BlockTags.SAND) || g.is(Blocks.GRAVEL) || g.is(Blocks.CLAY) || com.harold.corpsedecay.Compat.isDirt(g)) {
                 float m = rand.nextFloat();
                 level.setBlock(top, (m < 0.5F ? Blocks.CALCITE : m < 0.75F ? Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.YELLOW) : Blocks.DYED_TERRACOTTA.pick(net.minecraft.world.item.DyeColor.ORANGE)).defaultBlockState(), 2);
             }

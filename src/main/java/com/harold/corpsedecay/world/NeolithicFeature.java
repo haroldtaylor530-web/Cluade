@@ -117,7 +117,7 @@ public class NeolithicFeature extends ModFeature {
         BlockPos.MutableBlockPos p = origin.mutable();
         for (int i = 0; i < 24; i++) {
             if (level.getBlockState(p).isFaceSturdy(level, p, Direction.UP) && level.getBlockState(p.above()).isAir()
-                    && level.getBlockState(p.above(2)).isAir() && !level.canSeeSkyFromBelowWater(p.above())) {
+                    && level.getBlockState(p.above(2)).isAir() && !com.harold.corpsedecay.Compat.openSky(level, p.above())) {
                 return p.immutable();
             }
             p.move(0, -1, 0);
