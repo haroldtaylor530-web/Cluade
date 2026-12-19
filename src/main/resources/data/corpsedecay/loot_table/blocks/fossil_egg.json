@@ -12,9 +12,9 @@
               "type": "minecraft:set_count",
               "count": 2,
               "condition": {
-                "type": "minecraft:block_state_property",
-                "block": "corpsedecay:fossil_egg",
-                "properties": {
+                "type": "minecraft:match_block",
+                "blocks": "corpsedecay:fossil_egg",
+                "state": {
                   "eggs": "2"
                 }
               }
@@ -23,9 +23,9 @@
               "type": "minecraft:set_count",
               "count": 3,
               "condition": {
-                "type": "minecraft:block_state_property",
-                "block": "corpsedecay:fossil_egg",
-                "properties": {
+                "type": "minecraft:match_block",
+                "blocks": "corpsedecay:fossil_egg",
+                "state": {
                   "eggs": "3"
                 }
               }
