@@ -114,8 +114,12 @@ public final class SelfTest {
         rules.set(GameRules.ADVANCE_TIME, false, server);
         rules.set(GameRules.ADVANCE_WEATHER, false, server);
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set noon");
-        for (int cx = -3; cx <= 3; cx++) {
-            for (int cz = -3; cz <= 3; cz++) level.getChunk(cx, cz);
+        for (int cx = -8; cx <= 8; cx++) {
+            for (int cz = -8; cz <= 8; cz++) {
+                // 26.x keeps nothing loaded on an empty server: hold the test area open
+                level.setChunkForced(cx, cz, true);
+                level.getChunk(cx, cz);
+            }
         }
         groundY = level.getChunk(0, 0).getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0) + 1;
         if (groundY <= level.getMinY() + 1) {
