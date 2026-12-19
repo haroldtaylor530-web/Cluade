@@ -36,7 +36,11 @@ public class FootprintTrailFeature extends ModFeature {
         int placed = 0;
         int stride = 1 + rand.nextInt(2);
         BlockPos at = start;
+        int cx = start.getX() >> 4, cz = start.getZ() >> 4;
         for (int i = 0; i < steps; i++) {
+            // stay inside the chunks world generation lets this feature touch
+            if (Math.abs(((at.getX() - 1) >> 4) - cx) > 1 || Math.abs(((at.getX() + 1) >> 4) - cx) > 1
+                    || Math.abs(((at.getZ() - 1) >> 4) - cz) > 1 || Math.abs(((at.getZ() + 1) >> 4) - cz) > 1) break;
             Direction side = i % 2 == 0 ? dir.getClockWise() : dir.getCounterClockWise();
             BlockPos foot = onFloor(level, i % 2 == 0 ? at : at.relative(side));
             if (foot != null) {

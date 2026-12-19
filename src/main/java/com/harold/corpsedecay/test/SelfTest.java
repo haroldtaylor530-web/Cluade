@@ -109,11 +109,17 @@ public final class SelfTest {
         rules.set(GameRules.ADVANCE_TIME, false, server);
         rules.set(GameRules.ADVANCE_WEATHER, false, server);
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), "time set noon");
-        groundY = level.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
-        LOG.info("SELFTEST ground at y={}", groundY);
-        for (int x = -12; x <= 12; x++) {
-            for (int z = -12; z <= 12; z++) level.getChunk(new BlockPos(x * 4, groundY, z * 4));
+        for (int cx = -3; cx <= 3; cx++) {
+            for (int cz = -3; cz <= 3; cz++) level.getChunk(cx, cz);
         }
+        groundY = level.getChunk(0, 0).getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0) + 1;
+        if (groundY <= level.getMinY() + 1) {
+            // no flat floor came through: lay one so the mobs have somewhere to die
+            groundY = 64;
+            for (int x = -24; x <= 24; x++) for (int z = -24; z <= 24; z++)
+                level.setBlock(new BlockPos(x, groundY - 1, z), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 2);
+        }
+        LOG.info("SELFTEST ground at y={}", groundY);
         zombie = spawn(net.minecraft.world.entity.EntityTypes.ZOMBIE, 0, 0);
         zombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
         zombie.setDropChance(EquipmentSlot.HEAD, 0F);

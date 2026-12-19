@@ -46,7 +46,10 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p run-gentest && echo "eula=true" > run-gentest/eula.txt
-          printf 'online-mode=false\nspawn-protection=0\n' > run-gentest/server.properties
+          printf 'online-mode=false\nspawn-protection=0\nspawn-monsters=false\nlevel-seed=2468\ngenerate-structures=true\n' > run-gentest/server.properties
+          mkdir -p run-gentest/world/datapacks/latetest/data/corpsedecay/tags/worldgen/structure
+          echo '{"pack":{"min_format":129,"max_format":129,"description":"late crews test"}}' > run-gentest/world/datapacks/latetest/pack.mcmeta
+          echo '{"replace":false,"values":["minecraft:shipwreck","minecraft:shipwreck_beached"]}' > run-gentest/world/datapacks/latetest/data/corpsedecay/tags/worldgen/structure/late_crews.json
           timeout 900 ./gradlew runServer -Pgentest -Prundir=run-gentest 2>&1 | tee gentest.log || true
           grep -q "GENTEST PASS" gentest.log
       - name: Client screenshots
