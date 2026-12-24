@@ -1,0 +1,935 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts UP-TO-DATE
+> Task :compileJava UP-TO-DATE
+> Task :generateModMetadata UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+
+> Task :downloadAssets
+Loaded 136 artifacts from /home/runner/work/Cluade/Cluade/build/tmp/downloadAssets/nfrt_artifact_manifest.properties
+Downloading asset index 36
+Using Minecraft asset root: /home/runner/.gradle/caches/neoformruntime/assets
+  ↓ https://piston-meta.mojang.com/v1/packages/0ce67b61b37acccf33b9851b92095c2b8343f9a9/36.json
+100/5404 downloads
+200/5404 downloads
+300/5404 downloads
+400/5404 downloads
+500/5404 downloads
+600/5404 downloads
+700/5404 downloads
+800/5404 downloads
+900/5404 downloads
+1000/5404 downloads
+1100/5404 downloads
+1200/5404 downloads
+1300/5404 downloads
+1400/5404 downloads
+1500/5404 downloads
+1600/5404 downloads
+1700/5404 downloads
+1800/5404 downloads
+1900/5404 downloads
+2000/5404 downloads
+2100/5404 downloads
+2200/5404 downloads
+2300/5404 downloads
+2400/5404 downloads
+2500/5404 downloads
+2600/5404 downloads
+2700/5404 downloads
+2800/5404 downloads
+2900/5404 downloads
+3000/5404 downloads
+3100/5404 downloads
+3200/5404 downloads
+3300/5404 downloads
+3400/5404 downloads
+3500/5404 downloads
+3600/5404 downloads
+3700/5404 downloads
+3800/5404 downloads
+3900/5404 downloads
+4000/5404 downloads
+4100/5404 downloads
+4200/5404 downloads
+4300/5404 downloads
+4400/5404 downloads
+4500/5404 downloads
+4600/5404 downloads
+4700/5404 downloads
+4800/5404 downloads
+4900/5404 downloads
+5000/5404 downloads
+5100/5404 downloads
+5200/5404 downloads
+5300/5404 downloads
+5400/5404 downloads
+Downloaded 5404 files with a total size of 462 MiB
+
+> Task :prepareServerRun
+
+> Task :runServer
+2026-12-24T03:39:28.211313935Z main WARN Advanced terminal features are not available in this environment
+[03:39:28] [main/INFO] [ne.ne.fm.st.Entrypoint/]: JVM Uptime at startup: 94ms
+[03:39:28] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Starting FancyModLoader version 13.0.0 (DEDICATED_SERVER in DEV)
+[03:39:28] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Game directory: /home/runner/work/Cluade/Cluade/run-selftest
+[03:39:28] [main/INFO] [ne.ne.fm.lo.EarlyServiceDiscovery/]: Found 2 early service jars (out of 99) in 13ms
+[03:39:28] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Loading FML Early Services:
+[03:39:28] [main/INFO] [ne.ne.fm.lo.FMLLoader/]:  - /home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/13.0.0/ffb56e6a27fdaef76c8e70b3f1a679bd0eece2a4/earlydisplay-13.0.0.jar
+[03:39:28] [main/INFO] [ne.ne.fm.lo.FMLLoader/]:  - /home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/13.0.0/172f9e53ad657b575a09c6b67fb97f86ee01347b/loader-13.0.0.jar
+[03:39:28] [main/INFO] [ne.ne.fm.lo.ImmediateWindowHandler/]: Not loading early display in headless mode.
+[03:39:28] [main/INFO] [ne.ne.fm.lo.mo.lo.GameLocator/]: Detected a joined NeoForge and Minecraft configuration. Applying filtering...
+[03:39:28] [main/INFO] [ne.ne.fm.lo.mo.lo.InDevFolderLocator/CORE]: Got mod coordinates corpsedecay%%/home/runner/work/Cluade/Cluade/build/classes/java/main:corpsedecay%%/home/runner/work/Cluade/Cluade/build/resources/main from env
+[03:39:28] [main/INFO] [ne.ne.fm.lo.mo.lo.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[03:39:28] [main/INFO] [ne.ne.fm.lo.mo.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Corpse Decay 0.9.1 (corpsedecay)
+		Minecraft 26.4 (minecraft)
+		NeoForge 26.4.0.25-beta (neoforge)
+[03:39:28] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=FML Env=SERVER
+[03:39:28] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Loading FML Plugins:
+[03:39:28] [main/INFO] [ne.ne.fm.lo.FMLLoader/]:  - /home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.4.0.25-beta/a46d90e6d80748e5602c7b051d68e82b580aa13b/neoforge-26.4.0.25-beta-universal.jar > net.neoforged.neoforge-coremods-26.4.0.25-beta.jar
+[03:39:28] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Building game content classloader:
+ - corpsedecay (composite(folder(/home/runner/work/Cluade/Cluade/build/classes/java/main), folder(/home/runner/work/Cluade/Cluade/build/resources/main)))
+ - minecraft (composite(filtered(jar(/home/runner/work/Cluade/Cluade/build/moddev/artifacts/minecraft-patched-26.4.0.25-beta.jar)), filtered(jar(/home/runner/work/Cluade/Cluade/build/moddev/artifacts/minecraft-patched-26.4.0.25-beta.jar))))
+ - mixinextras.neoforge (jar(/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.4.0.25-beta/a46d90e6d80748e5602c7b051d68e82b580aa13b/neoforge-26.4.0.25-beta-universal.jar > mixinextras-neoforge-0.5.5.jar))
+ - neoforge (composite(filtered(jar(/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.4.0.25-beta/a46d90e6d80748e5602c7b051d68e82b580aa13b/neoforge-26.4.0.25-beta-universal.jar))))
+ - net.neoforged.fml.generated (empty(VirtualJar/net.neoforged.fml.generated))
+[03:39:28] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Built game content classloader in 29ms
+[03:39:30] [main/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[03:39:34] [main/WARN] [minecraft/ParseBox]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[03:39:34] [main/WARN] [minecraft/ParseBox]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[03:39:34] [main/WARN] [minecraft/ParseBox]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498, @e[type=creeper]]
+[03:39:34] [main/WARN] [minecraft/ParseBox]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[03:39:34] [main/WARN] [minecraft/ParseBox]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[03:39:34] [main/WARN] [minecraft/ParseBox]: Ambiguity between arguments [time, set, time] and [time, set, timemarker] with inputs: [0, 0s, 0d, 0t]
+[03:39:34] [main/WARN] [minecraft/ParseBox]: Ambiguity between arguments [time, set, timemarker] and [time, set, time] with inputs: [012]
+[03:39:34] [main/WARN] [minecraft/ParseBox]: Ambiguity between arguments [time, of, clock, set, time] and [time, of, clock, set, timemarker] with inputs: [0, 0s, 0d, 0t]
+[03:39:34] [main/WARN] [minecraft/ParseBox]: Ambiguity between arguments [time, of, clock, set, timemarker] and [time, of, clock, set, time] with inputs: [012]
+[03:39:34] [modloading-worker-1/INFO] [ne.ne.ne.co.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 26.4.0.25-beta, for MC 26.4
+[03:39:34] [modloading-worker-1/INFO] [ne.ne.ne.co.VersionChecker/]: No mods enabled for version check
+[03:39:34] [main/WARN] [ne.ne.ne.se.lo.ServerModLoader/LOADING]: Mods loaded with 1 issues
+[03:39:34] [main/WARN] [ne.ne.ne.se.lo.ServerModLoader/LOADING]: Mod %s uses the deprecated `logoFile` property; change to `bannerFile` and/or (for square icons) `iconFile` [[corpsedecay]]
+[03:39:34] [main/INFO] [mojang/MinecraftServicesDiscoveryService]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[03:39:35] [Worker-Main-1/INFO] [minecraft/Main]: No existing world data, creating new world
+[03:39:36] [Worker-Main-3/INFO] [minecraft/AdvancementTree]: Loaded 1919 advancements
+[03:39:36] [main/INFO] [ne.ne.ne.co.cr.RecipePriorityManager/]: Loaded 0 recipe priority overrides
+[03:39:36] [Server thread/INFO] [minecraft/DedicatedServer]: Starting minecraft server version 26.4
+[03:39:36] [Server thread/INFO] [minecraft/DedicatedServer]: Loading properties
+[03:39:36] [Server thread/INFO] [minecraft/DedicatedServer]: Default game type: SURVIVAL
+[03:39:36] [Server thread/INFO] [minecraft/DedicatedServer]: Starting Minecraft server on *:25565
+[03:39:36] [Server thread/WARN] [minecraft/DedicatedServer]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[03:39:36] [Server thread/WARN] [minecraft/DedicatedServer]: The server will make no attempt to authenticate usernames. Beware.
+[03:39:36] [Server thread/WARN] [minecraft/DedicatedServer]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[03:39:36] [Server thread/WARN] [minecraft/DedicatedServer]: To change this, set "online-mode" to "true" in the server.properties file.
+[03:39:36] [Server thread/INFO] [minecraft/DedicatedServer]: Preparing level "world"
+[03:39:36] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Selecting global world spawn...
+[03:39:37] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Loading 0 persistent chunks...
+[03:39:37] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Preparing spawn area: 100%
+[03:39:37] [Server thread/INFO] [minecraft/LoggingLevelLoadListener]: Time elapsed: 319 ms
+[03:39:37] [Server thread/INFO] [minecraft/DedicatedServer]: Done (0.458s)! For help, type "help"
+[03:39:37] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[03:39:37] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[03:39:37] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[03:39:37] [Server thread/INFO] [ne.ne.ne.se.pe.PermissionAPI/]: Successfully initialized permission handler neoforge:default_handler
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ground at y=-57
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.zombie added=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.cow added=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.spider added=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.skeleton added=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.villager added=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.iron_golem added=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=41 zombie alive=true removed=false reason=null hp=20.0 pos=(0.5, -57.0, 0.5) inLevel=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace   entity.minecraft.cow alive=true removed=false reason=null
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace   entity.minecraft.spider alive=true removed=false reason=null
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace   entity.minecraft.skeleton alive=true removed=false reason=null
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace   entity.minecraft.villager alive=true removed=false reason=null
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace   entity.minecraft.iron_golem alive=true removed=false reason=null
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=42 zombie alive=true removed=false reason=null hp=20.0 pos=(0.5, -57.0, 0.5) inLevel=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=43 zombie alive=true removed=false reason=null hp=20.0 pos=(0.5, -57.0, 0.5) inLevel=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=44 zombie alive=true removed=false reason=null hp=20.0 pos=(0.5, -57.0, 0.5) inLevel=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=45 zombie alive=true removed=false reason=null hp=20.0 pos=(0.5, -57.0, 0.5) inLevel=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=46 zombie alive=true removed=false reason=null hp=20.0 pos=(0.5, -57.0, 0.5) inLevel=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=47 zombie alive=true removed=false reason=null hp=18.896 pos=(0.5, -57.0, 0.5) inLevel=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=48 zombie alive=true removed=false reason=null hp=18.896 pos=(0.5, -57.0, 0.5) inLevel=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=49 zombie alive=true removed=false reason=null hp=18.896 pos=(0.5, -57.0, 0.5) inLevel=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=50 zombie alive=true removed=false reason=null hp=18.896 pos=(0.5, -57.0, 0.5) inLevel=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=51 zombie alive=true removed=false reason=null hp=18.896 pos=(0.5, -57.0, 0.5) inLevel=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace   entity.minecraft.cow alive=true removed=false reason=null
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace   entity.minecraft.spider alive=true removed=false reason=null
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace   entity.minecraft.skeleton alive=true removed=false reason=null
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace   entity.minecraft.villager alive=true removed=false reason=null
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace   entity.minecraft.iron_golem alive=true removed=false reason=null
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=52 zombie alive=true removed=false reason=null hp=18.896 pos=(0.5, -57.0, 0.5) inLevel=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=53 zombie alive=true removed=false reason=null hp=18.896 pos=(0.5, -57.0, 0.5) inLevel=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=54 zombie alive=true removed=false reason=null hp=18.896 pos=(0.5, -57.0, 0.5) inLevel=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=55 zombie alive=true removed=false reason=null hp=18.896 pos=(0.5, -57.0, 0.5) inLevel=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=56 zombie alive=true removed=false reason=null hp=18.896 pos=(0.5, -57.0, 0.5) inLevel=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=57 zombie alive=true removed=false reason=null hp=18.896 pos=(0.5, -57.0, 0.5) inLevel=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=58 zombie alive=true removed=false reason=null hp=18.896 pos=(0.5, -57.0, 0.5) inLevel=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=59 zombie alive=true removed=false reason=null hp=18.896 pos=(0.5, -57.0, 0.5) inLevel=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=60 zombie alive=true removed=false reason=null hp=18.896 pos=(0.5, -57.0, 0.5) inLevel=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   zombie survives one arrow
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   arrow hit is remembered
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.cow canceled=false client=false eligible=true
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.cow died at (4.5, -57.0, 0.5)
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.spider canceled=false client=false eligible=true
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.spider died at (-3.5, -57.0, 0.5)
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.skeleton canceled=false client=false eligible=true
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.skeleton died at (0.5, -57.0, 4.5)
+[03:39:40] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Villager'/5, l='ServerLevel[world]', x=4.50, y=-57.00, z=4.50] died, message: 'Villager died'
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.villager canceled=false client=false eligible=true
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.villager died at (4.5, -57.0, 4.5)
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.iron_golem canceled=false client=false eligible=true
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.iron_golem died at (-3.5, -57.0, 4.5)
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.zombie canceled=false client=false eligible=true
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.zombie died at (0.5, -57.0, 0.5)
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.skeleton dying=true removed=false level=ServerLevel
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:skeleton at (0.5, -56.00499999523163, 4.5) added=true
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.iron_golem dying=true removed=false level=ServerLevel
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:iron_golem at (-3.5, -55.64999997615814, 4.5) added=true
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.villager dying=true removed=false level=ServerLevel
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:villager at (4.5, -56.02499997615814, 4.5) added=true
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.cow dying=true removed=false level=ServerLevel
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:cow at (4.5, -56.30000001192093, 0.5) added=true
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.zombie dying=true removed=false level=ServerLevel
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:zombie at (0.5, -56.02499997615814, 0.5) added=true
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.spider dying=true removed=false level=ServerLevel
+[03:39:40] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:spider at (-3.5, -56.55000001192093, 0.5) added=true
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=61 zombie alive=false removed=true reason=KILLED hp=0.0 pos=(0.5, -57.0, 0.5) inLevel=false
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace   entity.minecraft.cow alive=false removed=true reason=KILLED
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace   entity.minecraft.spider alive=false removed=true reason=KILLED
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace   entity.minecraft.skeleton alive=false removed=true reason=KILLED
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace   entity.minecraft.villager alive=false removed=true reason=KILLED
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace   entity.minecraft.iron_golem alive=false removed=true reason=KILLED
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   dead zombie is removed straight away (no vanilla poof)
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST corpses found: 6
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST   minecraft:iron_golem at (-3.5, -55.64999997615814, 4.5)
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST   minecraft:spider at (-3.5, -56.55000001192093, 0.5)
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST   minecraft:skeleton at (0.5, -56.00499999523163, 4.5)
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST   minecraft:villager at (4.5, -56.02499997615814, 4.5)
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST   minecraft:cow at (4.5, -56.30000001192093, 0.5)
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST   minecraft:zombie at (0.5, -56.02499997615814, 0.5)
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST   (anywhere) minecraft:skeleton at (0.5, -56.00499999523163, 4.5) removed=false
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST   (anywhere) minecraft:iron_golem at (-3.5, -55.64999997615814, 4.5) removed=false
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST   (anywhere) minecraft:villager at (4.5, -56.02499997615814, 4.5) removed=false
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST   (anywhere) minecraft:cow at (4.5, -56.30000001192093, 0.5) removed=false
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST   (anywhere) minecraft:zombie at (0.5, -56.02499997615814, 0.5) removed=false
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST   (anywhere) minecraft:spider at (-3.5, -56.55000001192093, 0.5) removed=false
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   six mobs leave six corpses (armour stand leaves none), got 6
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   zombie corpse where the zombie died
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   corpse still wears the chestplate
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   chestplate it would have dropped can be taken off it
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   corpse still wears the helmet
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   helmet it wouldn't have dropped stays on
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   corpse still holds its sword
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   chestplate didn't also drop on the ground
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   the arrow is still in the body
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   body is still falling right after death
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   cow rots to a skeleton
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   spider has no skeleton
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   skeleton is already bones
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   iron golem doesn't rot
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   skeleton's body keeps its bow
+[03:39:40] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace t=62 zombie alive=false removed=true reason=KILLED hp=0.0 pos=(0.5, -57.0, 0.5) inLevel=false
+[03:39:41] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST settled after 28 ticks
+[03:39:41] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   body comes to rest
+[03:39:41] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   zombie ends up lying down (up axis y=-1.4746934E-4)
+[03:39:41] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   body rests on the ground (y=-56.700580170188964)
+[03:39:41] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   minecraft:iron_golem didn't sink into the ground (y=-55.964257112075046)
+[03:39:41] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   minecraft:spider didn't sink into the ground (y=-56.55056374150601)
+[03:39:41] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   minecraft:zombie didn't sink into the ground (y=-56.700580170188964)
+[03:39:41] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   minecraft:skeleton didn't sink into the ground (y=-56.700583578734296)
+[03:39:41] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   minecraft:villager didn't sink into the ground (y=-56.70058014318343)
+[03:39:41] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   minecraft:cow didn't sink into the ground (y=-56.55068123813099)
+[03:39:41] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   corpse saves and loads
+[03:39:41] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   the chestplate can be taken out of the body's belongings
+[03:39:41] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   the arrow can be pulled out from the belongings
+[03:39:41] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   nothing can be put into a body
+[03:39:41] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   chestplate is gone from the body
+[03:39:41] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   helmet stays on
+[03:39:41] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   arrow is gone from the body
+[03:39:41] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   hitting the body makes it ragdoll again
+[03:39:43] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a spider's husk fades away completely
+[03:39:43] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a cow skeleton stays once the flesh has gone
+[03:39:43] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   an old skeleton crumbles away
+[03:39:43] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   an arrow shot into a corpse sticks in it
+[03:39:43] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.zombie added=true
+[03:39:43] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.zombie added=true
+[03:39:43] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.zombie canceled=false client=false eligible=true
+[03:39:43] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.zombie died at (20.5, -57.0, 20.65)
+[03:39:44] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.zombie dying=true removed=false level=ServerLevel
+[03:39:44] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:zombie at (20.5, -56.02499997615814, 20.65) added=true
+[03:39:49] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   zombie by the wall leaves a corpse
+[03:39:49] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   body killed against a wall still ends up lying down (up y=-1.4740229E-4)
+[03:39:49] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.cow added=true
+[03:39:49] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.cow canceled=false client=false eligible=true
+[03:39:49] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.cow died at (26.5, -57.0, 26.5)
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.cow dying=true removed=false level=ServerLevel
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:cow at (26.5, -56.30000001192093, 26.5) added=true
+[03:39:50] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a cow that burns to death leaves a charred body
+[03:39:50] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a charred body starts just short of a skeleton (0.7500833)
+[03:39:50] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a charred body keeps burning for a moment
+[03:39:50] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   setting an old body alight chars it
+[03:39:50] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.cow added=true
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.cow canceled=false client=false eligible=true
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.cow died at (40.5, -57.0, 40.5)
+[03:39:50] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.cow added=true
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.cow canceled=false client=false eligible=true
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.cow died at (44.5, -57.0, 40.5)
+[03:39:50] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.cow added=true
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.cow canceled=false client=false eligible=true
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.cow died at (48.5, -57.0, 40.5)
+[03:39:50] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.cow added=true
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.cow canceled=false client=false eligible=true
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.cow died at (52.5, -57.0, 40.5)
+[03:39:50] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.cow added=true
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.cow canceled=false client=false eligible=true
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.cow died at (56.5, -57.0, 40.5)
+[03:39:50] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.cow added=true
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.cow canceled=false client=false eligible=true
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.cow died at (60.5, -57.0, 40.5)
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.cow dying=true removed=false level=ServerLevel
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:cow at (44.5, -56.30000001192093, 40.5) added=true
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.cow dying=true removed=false level=ServerLevel
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:cow at (60.5, -56.78999999165535, 40.5) added=true
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.cow dying=true removed=false level=ServerLevel
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:cow at (48.5, -56.30000001192093, 40.5) added=true
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.cow dying=true removed=false level=ServerLevel
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:cow at (56.5, -56.30000001192093, 40.5) added=true
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.cow dying=true removed=false level=ServerLevel
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:cow at (52.5, -56.30000001192093, 40.5) added=true
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.cow dying=true removed=false level=ServerLevel
+[03:39:50] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:cow at (40.5, -56.30000001192093, 40.5) added=true
+[03:39:50] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a cow killed by DROWNED leaves DROWNED remains (DROWNED)
+[03:39:50] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a cow killed by FROZEN leaves FROZEN remains (FROZEN)
+[03:39:50] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   frozen bodies rot four times slower
+[03:39:50] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a cow killed by EXPLODED leaves EXPLODED remains (EXPLODED)
+[03:39:50] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a cow killed by WITHERED leaves WITHERED remains (WITHERED)
+[03:39:50] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   withered bodies start as a dried husk
+[03:39:50] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a cow killed by FELL leaves FELL remains (FELL)
+[03:39:50] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a cow killed by CRUSHED leaves CRUSHED remains (CRUSHED)
+[03:39:50] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   crushed bodies are flattened
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a crushed body stays squashed flat where it stood (y=-56.7909547403599)
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   cave_remains placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   surface_remains placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   nether_remains placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   end_remains placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   fossil_bed placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   ammonite_fossil placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   trilobite_fossil placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   fish_fossil placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   fern_fossil placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   cave_remains is added to biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   surface_remains is added to biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   nether_remains is added to biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   end_remains is added to biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   fossil_beds is added to biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   small_fossils is added to biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   there's a list of mobs whose remains turn up
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   remains 0 made
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   remains 1 made
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   remains 2 made
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   remains 3 made
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   whole finds laid out (3)
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   footprint_trail placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   cave_footprint_trail placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   petrified_tree placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   fossil_nest placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   dig_site placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   amber placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   amber_mosquito placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   scallop_fossil placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   shark_tooth_fossil placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   crinoid_fossil placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   footprint_trails is added to biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   petrified_trees is added to biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   fossil_nests is added to biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   dig_sites is added to biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   amber is added to biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   every kind of skeleton goes into the rock whole (18/18)
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   fossils take on the rock they're in (222 stone, 1 deepslate)
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   one skull to each skeleton, pointing the way the head does (18)
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   skeletons come in different lengths and keep their heads
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   no fossil skeleton is left hanging in the air
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a bone bed is a jumble of loose bones (60)
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a petrified trunk lies in the rock (8)
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a buried nest holds stone eggs (11 eggs)
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a trail of footprints crosses the rock (7)
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a dig site: pit, ladder, chest and a skeleton in the wall (1 chest, 4 ladder, 12 bones, 9 suspicious)
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   mining a fossil block gives the fossil ([1 corpsedecay:terracotta_shark_tooth_fossil])
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   fossil blocks are mined with a pickaxe
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a clutch of three eggs gives three eggs ([3 corpsedecay:fossil_egg])
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   lots of kinds of fossil (52)
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   cambrian_bed placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   opabinia_fossil placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   hallucigenia_fossil placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   painted_cave placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   stone_circle placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   dolmen placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   barrow placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   bone_hut placement is loaded
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   cambrian_fossils is added to biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   painted_caves is added to biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   neolithic_sites is added to biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   bone_huts is added to biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a Cambrian bed is crowded with sea creatures (66)
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   an anomalocaris lies whole, its tail behind its head
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a cave wall gets painted (3)
+[03:39:55] [Server thread/ERROR] [minecraft/ChunkAccess]: Unprimed heightmap: WORLD_SURFACE_WG -2 2
+[03:39:55] [Server thread/ERROR] [minecraft/ChunkAccess]: Unprimed heightmap: WORLD_SURFACE_WG -3 2
+[03:39:55] [Server thread/ERROR] [minecraft/ChunkAccess]: Unprimed heightmap: WORLD_SURFACE_WG -3 1
+[03:39:55] [Server thread/ERROR] [minecraft/ChunkAccess]: Unprimed heightmap: WORLD_SURFACE_WG -2 1
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a ring of standing stones (34 stone blocks)
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a barrow: a grassy mound over a chamber with grave goods (1 chest, 2 pots, 80 grass)
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a mammoth-bone hut round a hearth (50 bones)
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a dolmen's capstone stands on its stones
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a flint hand axe is an axe
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   flint_hand_axe can be crafted
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   bone_flute can be crafted
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   red_dye_from_ochre can be crafted
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   burgess_shale generates in its biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST formation burgess_shale: 2101 rock, 174 fossils, 9 stone left in the middle
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   reef_limestone generates in its biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST formation reef_limestone: 2118 rock, 249 fossils, 0 stone left in the middle
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   coal_measures generates in its biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST formation coal_measures: 2106 rock, 132 fossils, 0 stone left in the middle
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   red_beds generates in its biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST formation red_beds: 2110 rock, 62 fossils, 0 stone left in the middle
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   blue_lias generates in its biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST formation blue_lias: 2114 rock, 267 fossils, 0 stone left in the middle
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   solnhofen generates in its biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST formation solnhofen: 2111 rock, 117 fossils, 0 stone left in the middle
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   chalk generates in its biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST formation chalk: 2102 rock, 188 fossils, 0 stone left in the middle
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   hell_creek generates in its biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST formation hell_creek: 2113 rock, 100 fossils, 0 stone left in the middle
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   flaming_cliffs generates in its biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST formation flaming_cliffs: 2108 rock, 61 fossils, 0 stone left in the middle
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   ash_beds generates in its biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST formation ash_beds: 2109 rock, 56 fossils, 0 stone left in the middle
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   permafrost generates in its biomes
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST formation permafrost: 2110 rock, 74 fossils, 0 stone left in the middle
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   every formation lays down its layers and fossils (11/11)
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   each rock holds the fossils of its time
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   chalk gives up its flint ([1 minecraft:flint])
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   coal seams give coal ([2 minecraft:coal])
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   lignite burns
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a tar pit with animals caught in it (2)
+[03:39:55] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   ten Cambrian fossils and seven cave paintings
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   remains stay put (4)
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   remains lie still
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   remains can lie half buried
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   remains carry growths and old arrows
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   an adventurer's sword can be taken off its remains
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   breaking remains gives bones
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   bog_body placement is loaded
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   ice_mummy placement is loaded
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   whale_fall placement is loaded
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   desert_whales placement is loaded
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   bog_bodies is added to biomes
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   ice_mummies is added to biomes
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   whale_falls is added to biomes
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   desert_whales is added to biomes
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   the test strip is swamp now
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.cow added=true
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.cow canceled=false client=false eligible=true
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.cow died at (11.5, -57.0, -43.5)
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.cow added=true
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.cow canceled=false client=false eligible=true
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.cow died at (16.5, -57.0, -43.5)
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.villager added=true
+[03:39:58] [Server thread/INFO] [minecraft/Villager]: Villager Villager['Villager'/72, l='ServerLevel[world]', x=27.50, y=-57.00, z=-43.50] died, message: 'Villager died'
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.villager canceled=false client=false eligible=true
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.villager died at (27.5, -57.0, -43.5)
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.skeleton added=true
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.skeleton canceled=false client=false eligible=true
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.skeleton died at (32.5, -57.0, -43.5)
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.cow added=true
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.cow canceled=false client=false eligible=true
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.cow died at (0.5, -57.0, -43.5)
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.squid added=true
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.squid canceled=false client=false eligible=true
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.squid died at (-29.5, -57.0, -29.5)
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.spider added=true
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.spider canceled=false client=false eligible=true
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.spider died at (-33.5, -57.0, -29.5)
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a bog body lies in the mud
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a frozen mummy is melting out of the ice (31 ice)
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   breaking up a mummy gives its dried skin as leather
+[03:39:58] [Server thread/ERROR] [minecraft/ChunkAccess]: Unprimed heightmap: OCEAN_FLOOR_WG 2 -2
+[03:39:58] [Server thread/ERROR] [minecraft/ChunkAccess]: Unprimed heightmap: OCEAN_FLOOR_WG 1 -2
+[03:39:58] [Server thread/ERROR] [minecraft/ChunkAccess]: Unprimed heightmap: OCEAN_FLOOR_WG 0 -2
+[03:39:58] [Server thread/ERROR] [minecraft/ChunkAccess]: Unprimed heightmap: OCEAN_FLOOR_WG 0 -1
+[03:39:58] [Server thread/ERROR] [minecraft/ChunkAccess]: Unprimed heightmap: OCEAN_FLOOR_WG 1 -1
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   whale skeletons lie on the sea floor, full size
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a whale skeleton stays put until broken up for bones
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a whale skeleton saves and loads
+[03:39:58] [Server thread/ERROR] [minecraft/ChunkAccess]: Unprimed heightmap: OCEAN_FLOOR_WG 2 -1
+[03:39:58] [Server thread/ERROR] [minecraft/ChunkAccess]: Unprimed heightmap: OCEAN_FLOOR_WG 1 0
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a beaked whale, still with flesh on it
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a stone whale lies half buried in the sand (47 bones showing)
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   whale gatherings are rare (2740 of 90000 stretches of sea)
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.squid dying=true removed=false level=ServerLevel
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:squid at (-29.5, -56.599999994039536, -29.5) added=true
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.cow dying=true removed=false level=ServerLevel
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:cow at (16.5, -56.30000001192093, -43.5) added=true
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.villager dying=true removed=false level=ServerLevel
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:villager at (27.5, -56.02499997615814, -43.5) added=true
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.spider dying=true removed=false level=ServerLevel
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:spider at (-33.5, -56.55000001192093, -29.5) added=true
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.cow dying=true removed=false level=ServerLevel
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:cow at (11.5, -56.30000001192093, -43.5) added=true
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.cow dying=true removed=false level=ServerLevel
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:cow at (0.5, -56.30000001192093, -43.5) added=true
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.skeleton dying=true removed=false level=ServerLevel
+[03:39:58] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:skeleton at (32.5, -56.00499999523163, -43.5) added=true
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a cow that dies in a swamp turns into a bog body
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   but not if it burnt
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a villager that dies in the snow freeze-dries
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a skeleton has no skin to mummify
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a cow that dies on the plains rots as usual
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a squid rots with no bones but leaves a beak and a pen
+[03:39:58] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a spider leaves nothing
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a mummy keeps long after a skeleton would have crumbled
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   while an ordinary skeleton of the same age has crumbled
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a squid's beak and pen stay when the rest has rotted away
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   while a spider fades to nothing
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   pirate_crew placement is loaded
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   pirate_crews is added to biomes
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   both kinds of shipwreck count as ships
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   villages, ocean ruins and mineshafts don't
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a crew lies on the deck (5 of 5 bodies)
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   they lie on the planks as old remains
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   some of them still have their clothes or a weapon
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   asked a chunk at a time the same crew turns up, no more, no fewer (5 vs 5)
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   the captain has a hat, a coat and a cutlass
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   ghost ships sail the frozen oceans
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST sloop: 294 hull, 54 sail, 308 ice, 8 crew (6 standing)
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a sloop, whole, under sail, locked in the ice
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   her crew frozen at their posts (8, 6 standing)
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   the sloop's log lies on the chart table
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST brigantine: 407 hull, 87 sail, 374 ice, 9 crew (6 standing)
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a brigantine, whole, under sail, locked in the ice
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   her crew frozen at their posts (9, 6 standing)
+[03:40:00] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   the brigantine's log lies on the chart table
+[03:40:01] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST merchantman: 567 hull, 127 sail, 404 ice, 13 crew (9 standing)
+[03:40:01] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a merchantman, whole, under sail, locked in the ice
+[03:40:01] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   her crew frozen at their posts (13, 9 standing)
+[03:40:01] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   the merchantman's log lies on the chart table
+[03:40:01] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST frigate: 651 hull, 184 sail, 464 ice, 14 crew (10 standing)
+[03:40:01] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a frigate, whole, under sail, locked in the ice
+[03:40:01] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   her crew frozen at their posts (14, 10 standing)
+[03:40:01] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   the frigate's log lies on the chart table
+[03:40:01] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a frigate has guns on deck and her gunports (8 guns, 28 ports)
+[03:40:01] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST galleon: 703 hull, 152 sail, 433 ice, 13 crew (9 standing)
+[03:40:01] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a galleon, whole, under sail, locked in the ice
+[03:40:01] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   her crew frozen at their posts (13, 9 standing)
+[03:40:01] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   the galleon's log lies on the chart table
+[03:40:01] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a galleon has a two-storey stern castle
+[03:40:01] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   but not on dry land
+[03:40:01] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a frozen figure keeps its pose when saved
+[03:40:01] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   the captain still has his hat on
+[03:40:01] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:01] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:01] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (70.5, -57.0, 70.5)
+[03:40:01] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.zombie added=true
+[03:40:01] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:01] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (70.5, -56.650000005960464, 70.5) added=true
+[03:40:01] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.zombie canceled=false client=false eligible=true
+[03:40:01] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.zombie died at (70.5, -57.0, 82.65)
+[03:40:01] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.zombie dying=true removed=false level=ServerLevel
+[03:40:01] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:zombie at (70.5, -55.87499997615814, 82.66999998807907) added=true
+[03:40:02] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a chicken's raw chicken stays inside its body
+[03:40:02] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   nothing spills on the ground
+[03:40:02] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a zombie shot against a wall is pinned to it (state 1)
+[03:40:02] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   the pinned body hangs upright against the wall
+[03:40:02] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   hitting it pulls it off the wall and it falls
+[03:40:02] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.zombie added=true
+[03:40:02] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.zombie canceled=false client=false eligible=true
+[03:40:02] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.zombie died at (76.5, -57.0, 70.5)
+[03:40:02] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.zombie dying=true removed=false level=ServerLevel
+[03:40:02] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:zombie at (76.5, -56.02499997615814, 70.5) added=true
+[03:40:05] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a body to drag
+[03:40:05] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   sneak + right click grabs the body
+[03:40:05] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   the body is dragged along (6.9 blocks)
+[03:40:05] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   letting go
+[03:40:05] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a lead ties onto the body
+[03:40:05] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   tied to a high fence, the body hangs from it
+[03:40:05] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   it hangs under the knot by its wrists
+[03:40:05] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.zombie added=true
+[03:40:05] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.zombie canceled=false client=false eligible=true
+[03:40:05] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.zombie died at (84.5, -57.0, 70.5)
+[03:40:05] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.zombie dying=true removed=false level=ServerLevel
+[03:40:05] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:zombie at (84.5, -56.02499997615814, 70.5) added=true
+[03:40:08] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   tied to a fence post on the ground
+[03:40:08] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   it stands tied against the post
+[03:40:09] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   when the fence goes, the body comes down
+[03:40:09] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   and its lead drops
+[03:40:09] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   a body goes into the body bag
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   it can be laid down again
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   it didn't rot while in the bag
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (30.5, -57.0, 30.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (32.5, -57.0, 30.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (34.5, -57.0, 30.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (36.5, -57.0, 30.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (38.5, -57.0, 30.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (40.5, -57.0, 30.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (42.5, -57.0, 30.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (44.5, -57.0, 30.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (46.5, -57.0, 30.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (48.5, -57.0, 30.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (30.5, -57.0, 32.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (32.5, -57.0, 32.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (34.5, -57.0, 32.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (36.5, -57.0, 32.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (38.5, -57.0, 32.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (40.5, -57.0, 32.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (42.5, -57.0, 32.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (44.5, -57.0, 32.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (46.5, -57.0, 32.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (48.5, -57.0, 32.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (30.5, -57.0, 34.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (32.5, -57.0, 34.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (34.5, -57.0, 34.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (36.5, -57.0, 34.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (38.5, -57.0, 34.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (40.5, -57.0, 34.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (42.5, -57.0, 34.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (44.5, -57.0, 34.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (46.5, -57.0, 34.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (48.5, -57.0, 34.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (30.5, -57.0, 36.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (32.5, -57.0, 36.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (34.5, -57.0, 36.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (36.5, -57.0, 36.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (38.5, -57.0, 36.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (40.5, -57.0, 36.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (42.5, -57.0, 36.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (44.5, -57.0, 36.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (46.5, -57.0, 36.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (48.5, -57.0, 36.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (30.5, -57.0, 38.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (32.5, -57.0, 38.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (34.5, -57.0, 38.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (36.5, -57.0, 38.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (38.5, -57.0, 38.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (40.5, -57.0, 38.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (42.5, -57.0, 38.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (44.5, -57.0, 38.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (46.5, -57.0, 38.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (48.5, -57.0, 38.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (30.5, -57.0, 40.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (32.5, -57.0, 40.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (34.5, -57.0, 40.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (36.5, -57.0, 40.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (38.5, -57.0, 40.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (40.5, -57.0, 40.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (42.5, -57.0, 40.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (44.5, -57.0, 40.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (46.5, -57.0, 40.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (48.5, -57.0, 40.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (30.5, -57.0, 42.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (32.5, -57.0, 42.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (34.5, -57.0, 42.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (36.5, -57.0, 42.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (38.5, -57.0, 42.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (40.5, -57.0, 42.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (42.5, -57.0, 42.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST trace spawned entity.minecraft.chicken added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: death event entity.minecraft.chicken canceled=false client=false eligible=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: entity.minecraft.chicken died at (44.5, -57.0, 42.5)
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (36.5, -56.650000005960464, 30.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (38.5, -56.650000005960464, 32.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (38.5, -56.650000005960464, 40.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (30.5, -56.650000005960464, 34.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (38.5, -56.650000005960464, 42.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (30.5, -56.650000005960464, 40.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (34.5, -56.650000005960464, 40.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (30.5, -56.650000005960464, 42.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (42.5, -56.650000005960464, 38.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (32.5, -56.650000005960464, 40.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (44.5, -56.650000005960464, 34.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (36.5, -56.650000005960464, 32.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (42.5, -56.650000005960464, 42.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (36.5, -56.650000005960464, 40.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (48.5, -56.650000005960464, 36.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (36.5, -56.650000005960464, 42.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (40.5, -56.650000005960464, 40.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (32.5, -56.650000005960464, 38.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (42.5, -56.650000005960464, 30.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (40.5, -56.650000005960464, 42.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (42.5, -56.650000005960464, 40.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (48.5, -56.650000005960464, 30.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (34.5, -56.650000005960464, 32.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (34.5, -56.650000005960464, 38.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (32.5, -56.650000005960464, 42.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (44.5, -56.650000005960464, 38.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (46.5, -56.650000005960464, 38.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (34.5, -56.650000005960464, 34.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (44.5, -56.650000005960464, 40.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (30.5, -56.650000005960464, 36.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (30.5, -56.650000005960464, 32.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (48.5, -56.650000005960464, 32.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (30.5, -56.650000005960464, 38.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (44.5, -56.650000005960464, 30.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (48.5, -56.650000005960464, 40.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (34.5, -56.650000005960464, 42.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (46.5, -56.650000005960464, 36.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (48.5, -56.650000005960464, 34.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (34.5, -56.650000005960464, 30.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (44.5, -56.650000005960464, 42.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (32.5, -56.650000005960464, 32.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (30.5, -56.650000005960464, 30.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (46.5, -56.650000005960464, 32.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (32.5, -56.650000005960464, 34.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (36.5, -56.650000005960464, 34.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (38.5, -56.650000005960464, 36.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (42.5, -56.650000005960464, 36.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (46.5, -56.650000005960464, 40.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (40.5, -56.650000005960464, 38.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (34.5, -56.650000005960464, 36.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (40.5, -56.650000005960464, 30.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (46.5, -56.650000005960464, 30.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (40.5, -56.650000005960464, 32.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (32.5, -56.650000005960464, 30.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (42.5, -56.650000005960464, 32.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (44.5, -56.650000005960464, 36.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (38.5, -56.650000005960464, 30.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (44.5, -56.650000005960464, 32.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (36.5, -56.650000005960464, 36.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (32.5, -56.650000005960464, 36.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (40.5, -56.650000005960464, 36.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (36.5, -56.650000005960464, 38.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (38.5, -56.650000005960464, 38.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (42.5, -56.650000005960464, 34.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (48.5, -56.650000005960464, 38.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (46.5, -56.650000005960464, 34.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (40.5, -56.650000005960464, 34.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: pending entity.minecraft.chicken dying=true removed=false level=ServerLevel
+[03:40:11] [Server thread/INFO] [co.ha.co.DeathHandler/]: corpsedecay: corpse of minecraft:chicken at (38.5, -56.650000005960464, 34.5) added=true
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   no more than 60 corpses at once (60)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST ok   remains don't count towards the limit and never crumble (12 left of 12)
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST 232 passed, 0 failed
+[03:40:11] [Server thread/INFO] [co.ha.co.te.SelfTest/]: SELFTEST PASS
+[03:40:11] [Server thread/INFO] [minecraft/MinecraftServer]: Stopping server
+[03:40:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving players
+[03:40:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving worlds
+[03:40:11] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[03:40:12] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[03:40:12] [Server thread/INFO] [minecraft/MinecraftServer]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[03:40:12] [main/INFO] [ne.ne.fm.lo.FMLLoader/]: Closing FML Loader 55817beb
+[03:40:12] [main/INFO] [ne.ne.fm.ModLoader/]: Clearing ModLoader
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/selftest-1798083552498.json
+
+BUILD SUCCESSFUL in 1m 3s
+7 actionable tasks: 3 executed, 4 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.2.1/userguide/configuration_cache_enabling.html

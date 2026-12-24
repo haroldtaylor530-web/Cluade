@@ -1,0 +1,68 @@
+[24Dec2026 03:41:49.563] [main/INFO] [net.neoforged.fml.startup.Entrypoint/]: JVM Uptime at startup: 80ms
+[24Dec2026 03:41:49.574] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Starting FancyModLoader version 13.0.0 (CLIENT in DEV)
+[24Dec2026 03:41:49.574] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Game directory: /home/runner/work/Cluade/Cluade/run-client
+[24Dec2026 03:41:49.608] [main/INFO] [net.neoforged.fml.loading.EarlyServiceDiscovery/]: Found 2 early service jars (out of 99) in 13ms
+[24Dec2026 03:41:49.608] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Loading FML Early Services:
+[24Dec2026 03:41:49.609] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - /home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/earlydisplay/13.0.0/ffb56e6a27fdaef76c8e70b3f1a679bd0eece2a4/earlydisplay-13.0.0.jar
+[24Dec2026 03:41:49.609] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - /home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged.fancymodloader/loader/13.0.0/172f9e53ad657b575a09c6b67fb97f86ee01347b/loader-13.0.0.jar
+[24Dec2026 03:41:49.613] [main/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: Loading ImmediateWindowProvider fmlearlywindow
+[24Dec2026 03:41:49.617] [main/INFO] [EARLYDISPLAY/]: Detected CI environment, disabling ELS
+[24Dec2026 03:41:49.617] [main/INFO] [net.neoforged.fml.loading.ImmediateWindowHandler/]: ImmediateWindowProvider fmlearlywindow cannot run in the current environment, disabling
+[24Dec2026 03:41:49.651] [ForkJoinPool.commonPool-worker-1/INFO] [net.neoforged.fml.loading.moddiscovery.locators.GameLocator/]: Detected a joined NeoForge and Minecraft configuration. Applying filtering...
+[24Dec2026 03:41:49.732] [ForkJoinPool.commonPool-worker-1/INFO] [net.neoforged.fml.loading.moddiscovery.locators.InDevFolderLocator/CORE]: Got mod coordinates corpsedecay%%/home/runner/work/Cluade/Cluade/build/classes/java/main:corpsedecay%%/home/runner/work/Cluade/Cluade/build/resources/main from env
+[24Dec2026 03:41:49.833] [ForkJoinPool.commonPool-worker-1/INFO] [net.neoforged.fml.loading.moddiscovery.locators.JarInJarDependencyLocator/]: Found 2 dependencies adding them to mods collection
+[24Dec2026 03:41:49.836] [ForkJoinPool.commonPool-worker-1/INFO] [net.neoforged.fml.loading.moddiscovery.ModDiscoverer/]: 
+     Mod List:
+		Name Version (Mod Id)
+
+		Corpse Decay 0.9.1 (corpsedecay)
+		Minecraft 26.4 (minecraft)
+		NeoForge 26.4.0.25-beta (neoforge)
+[24Dec2026 03:41:50.092] [main/INFO] [mixin/]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=FML Env=CLIENT
+[24Dec2026 03:41:50.121] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Loading FML Plugins:
+[24Dec2026 03:41:50.122] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]:  - /home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.4.0.25-beta/a46d90e6d80748e5602c7b051d68e82b580aa13b/neoforge-26.4.0.25-beta-universal.jar > net.neoforged.neoforge-coremods-26.4.0.25-beta.jar
+[24Dec2026 03:41:50.209] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Building game content classloader:
+ - corpsedecay (composite(folder(/home/runner/work/Cluade/Cluade/build/classes/java/main), folder(/home/runner/work/Cluade/Cluade/build/resources/main)))
+ - minecraft (composite(filtered(jar(/home/runner/work/Cluade/Cluade/build/moddev/artifacts/minecraft-patched-26.4.0.25-beta.jar)), filtered(jar(/home/runner/work/Cluade/Cluade/build/moddev/artifacts/minecraft-patched-26.4.0.25-beta.jar))))
+ - mixinextras.neoforge (jar(/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.4.0.25-beta/a46d90e6d80748e5602c7b051d68e82b580aa13b/neoforge-26.4.0.25-beta-universal.jar > mixinextras-neoforge-0.5.5.jar))
+ - neoforge (composite(filtered(jar(/home/runner/.gradle/caches/modules-2/files-2.1/net.neoforged/neoforge/26.4.0.25-beta/a46d90e6d80748e5602c7b051d68e82b580aa13b/neoforge-26.4.0.25-beta-universal.jar))))
+ - net.neoforged.fml.generated (empty(VirtualJar/net.neoforged.fml.generated))
+[24Dec2026 03:41:50.226] [main/INFO] [net.neoforged.fml.loading.FMLLoader/]: Built game content classloader in 30ms
+[24Dec2026 03:41:51.881] [Datafixer Bootstrap #0/INFO] [com.mojang.datafixers.DataFixerBuilder/]: 315 Datafixer optimizations took 357 milliseconds
+[24Dec2026 03:41:52.068] [pool-6-thread-1/INFO] [MixinExtras|Service/]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[24Dec2026 03:41:55.756] [main/WARN] [net.minecraft.commands.ParseBox/]: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[24Dec2026 03:41:55.759] [main/WARN] [net.minecraft.commands.ParseBox/]: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
+[24Dec2026 03:41:55.762] [main/WARN] [net.minecraft.commands.ParseBox/]: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498, @e[type=creeper]]
+[24Dec2026 03:41:55.764] [main/WARN] [net.minecraft.commands.ParseBox/]: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
+[24Dec2026 03:41:55.765] [main/WARN] [net.minecraft.commands.ParseBox/]: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
+[24Dec2026 03:41:55.767] [main/WARN] [net.minecraft.commands.ParseBox/]: Ambiguity between arguments [time, set, time] and [time, set, timemarker] with inputs: [0, 0s, 0d, 0t]
+[24Dec2026 03:41:55.769] [main/WARN] [net.minecraft.commands.ParseBox/]: Ambiguity between arguments [time, set, timemarker] and [time, set, time] with inputs: [012]
+[24Dec2026 03:41:55.771] [main/WARN] [net.minecraft.commands.ParseBox/]: Ambiguity between arguments [time, of, clock, set, time] and [time, of, clock, set, timemarker] with inputs: [0, 0s, 0d, 0t]
+[24Dec2026 03:41:55.772] [main/WARN] [net.minecraft.commands.ParseBox/]: Ambiguity between arguments [time, of, clock, set, timemarker] and [time, of, clock, set, time] with inputs: [012]
+[24Dec2026 03:41:55.819] [modloading-worker-0/INFO] [net.neoforged.neoforge.common.NeoForgeMod/NEOFORGE-MOD]: NeoForge mod loading, version 26.4.0.25-beta, for MC 26.4
+[24Dec2026 03:41:56.216] [Render thread/INFO] [com.mojang.authlib.services.MinecraftServicesDiscoveryService/]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[24Dec2026 03:41:56.226] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Setting user: Dev
+[24Dec2026 03:41:56.287] [Render thread/INFO] [net.minecraft.client.Minecraft/]: Backend library: LWJGL version 3.4.3+4
+[24Dec2026 03:41:56.327] [Render thread/INFO] [com.mojang.blaze3d.platform.SdlDebug/]: SDL [SYSTEM]: App name: Minecraft
+[24Dec2026 03:41:56.327] [Render thread/INFO] [com.mojang.blaze3d.platform.SdlDebug/]: SDL [SYSTEM]: App version: 26.4
+[24Dec2026 03:41:56.327] [Render thread/INFO] [com.mojang.blaze3d.platform.SdlDebug/]: SDL [SYSTEM]: App ID: com.mojang.minecraft
+[24Dec2026 03:41:56.327] [Render thread/INFO] [com.mojang.blaze3d.platform.SdlDebug/]: SDL [SYSTEM]: SDL revision: SDL-3.4.14--128-NOTFOUND
+[24Dec2026 03:41:56.545] [Render thread/ERROR] [net.minecraft.client.Minecraft/]: Failed to create backend Vulkan
+com.mojang.renderpearl.api.device.BackendCreationException: Vulkan is not supported: Installed Vulkan doesn't implement the VK_KHR_surface extension
+	at TRANSFORMER/minecraft@26.4/com.mojang.renderpearl.backend.vulkan.VulkanBackend.loadLibrary(VulkanBackend.java:83) ~[minecraft-patched-26.4.0.25-beta.jar:?]
+	at TRANSFORMER/minecraft@26.4/net.minecraft.client.Minecraft.<init>(Minecraft.java:488) [minecraft-patched-26.4.0.25-beta.jar:?]
+	at TRANSFORMER/minecraft@26.4/net.minecraft.client.main.Main.main(Main.java:285) [minecraft-patched-26.4.0.25-beta.jar:?]
+	at net.neoforged.fml.startup.Client.main(Client.java:19) [loader-13.0.0.jar:13.0]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[?:?]
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?]
+[24Dec2026 03:41:57.517] [Render thread/ERROR] [net.minecraft.client.Minecraft/]: Failed to create backend OpenGL
+com.mojang.renderpearl.api.device.BackendCreationException: Failed to create window for OpenGL context: Couldn't find matching GLX visual
+	at TRANSFORMER/minecraft@26.4/com.mojang.renderpearl.backend.opengl.GlDevice.<init>(GlDevice.java:79) ~[minecraft-patched-26.4.0.25-beta.jar:?]
+	at TRANSFORMER/minecraft@26.4/com.mojang.renderpearl.backend.opengl.GlBackend.createDevice(GlBackend.java:77) ~[minecraft-patched-26.4.0.25-beta.jar:?]
+	at TRANSFORMER/minecraft@26.4/net.minecraft.client.Minecraft.<init>(Minecraft.java:490) [minecraft-patched-26.4.0.25-beta.jar:?]
+	at TRANSFORMER/minecraft@26.4/net.minecraft.client.main.Main.main(Main.java:285) [minecraft-patched-26.4.0.25-beta.jar:?]
+	at net.neoforged.fml.startup.Client.main(Client.java:19) [loader-13.0.0.jar:13.0]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[?:?]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[?:?]
+	at net.neoforged.devlaunch.Main.main(Main.java:57) [DevLaunch-1.0.2.jar:?]
