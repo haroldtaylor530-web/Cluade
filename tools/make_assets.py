@@ -111,7 +111,15 @@ for _ in range(7):
     x, y = rnd.randrange(16), rnd.randrange(16)
     tr.putpixel((x, y), (150, 190, 140, 255))
 save(tr, f'{T}/trinitite.png')
-save(noise_tex(14, (112, 110, 108), 0.18, speck=(60, 58, 56), specks=0.12), f'{T}/ash.png')
+ash = Image.new('RGBA', (16, 16))
+rnd = random.Random(14)
+for y in range(16):
+    for x in range(16):
+        v = 78 + int(10 * math.sin(x * 0.9 + y * 0.4) * math.cos(y * 0.7)) + rnd.randint(-6, 6)
+        if rnd.random() < 0.05:
+            v += 40  # flecks of white ash
+        ash.putpixel((x, y), (v, v - 2, v - 4, 255))
+save(ash, f'{T}/ash.png')
 save(cobble(15, (118, 112, 104)), f'{T}/rubble.png')
 
 simple = ['scorched_earth', 'charred_planks', 'scorched_stone', 'scorched_cobblestone', 'scorched_stone_bricks', 'scorched_bricks',

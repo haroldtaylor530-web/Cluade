@@ -160,22 +160,22 @@ public final class ClientShots {
             double x = mx;
             for (Weapon w : Weapon.LIST) {
                 BombEntity b = BombEntity.create(level(), w, Fuze.factory(w));
-                b.snapTo(x + Math.max(w.diameter(), 0.4) / 2, gy + 1, mz + 1, 90, 0);
+                b.snapTo(x + Math.max(w.diameter(), 0.4) / 2, gy + 1, mz + 1 + (w.kind() == Weapon.Kind.DEVICE ? 0 : w.length() / 2), 0, 0);
                 level().addFreshEntity(b);
                 x += (w.kind() == Weapon.Kind.DEVICE ? w.diameter() : w.diameter()) + 1.4;
             }
         }));
         t += 60;
-        at(t, () -> lookAt(mx + 14, g("museum") + 6, mz - 9, mx + 14, g("museum") + 1, mz + 1));
+        at(t, () -> lookAt(mx + 14, g("museum") + 9, mz - 11, mx + 14, g("museum") + 1, mz + 3));
         t += 60;
         at(t, () -> shot("01_arsenal"));
-        at(t + 2, () -> lookAt(mx + 3, g("museum") + 2.6, mz - 3.5, mx + 5, g("museum") + 1, mz + 1));
+        at(t + 2, () -> lookAt(mx - 2, g("museum") + 3, mz - 3, mx + 4, g("museum") + 0.8, mz + 2.5));
         t += 50;
         at(t, () -> shot("02_little_boy_fat_man"));
-        at(t + 2, () -> lookAt(mx + 18, g("museum") + 3.5, mz - 6, mx + 18, g("museum") + 1.2, mz + 1));
+        at(t + 2, () -> lookAt(mx + 4, g("museum") + 4.5, mz - 5, mx + 11, g("museum") + 1, mz + 4));
         t += 50;
         at(t, () -> shot("03_mk17_tsar_bomba"));
-        at(t + 2, () -> lookAt(mx + 34, g("museum") + 2.2, mz - 3, mx + 36, g("museum") + 0.6, mz + 1));
+        at(t + 2, () -> lookAt(mx + 19, g("museum") + 2.5, mz - 3, mx + 23, g("museum") + 0.5, mz + 1.5));
         t += 50;
         at(t, () -> shot("04_modern_and_tactical"));
         // a B83 coming down on its parachute
@@ -186,7 +186,7 @@ public final class ClientShots {
             level().addFreshEntity(b);
         }));
         at(t + 120, () -> server(() -> {
-            for (var e : level().getEntitiesOfClass(BombEntity.class, new net.minecraft.world.phys.AABB(mx, 0, mz + 20, mx + 60, 400, mz + 40))) {
+            for (var e : level().getEntitiesOfClass(BombEntity.class, new net.minecraft.world.phys.AABB(mx - 20, -64, mz, mx + 200, 400, mz + 80))) {
                 lookAt(e.getX() - 14, e.getY() + 4, e.getZ() - 14, e.getX(), e.getY() + 6, e.getZ());
             }
         }));
@@ -231,7 +231,7 @@ public final class ClientShots {
         at(t + 1250, () -> shot("16_cloud_wide"));
         t += 1270;
         // 4: back in to see the damage (the chunks are worked through as they load)
-        t = visit(t, "17_ground_zero_from_above", 0, 300, -200, 0, 0);
+        t = visit(t, "17_ground_zero_from_above", 0, 150, -170, 0, 0);
         t = visit(t, "20_steps_shadows", 262, 6, -6, 262, 0);
         t = visit(t, "21_steps_shadows_close", 261, 3, -2.5, 261, 0);
         t = visit(t, "22_wall_shadows", 1243, 3, -5, 1253, 0);
@@ -242,7 +242,7 @@ public final class ClientShots {
         t = visit(t, "27_trees_1500m_bent", 1488, 10, 24, 1500, 40);
         t = visit(t, "28_trees_2100m", 2088, 10, 24, 2100, 40);
         t = visit(t, "29_trees_2600m_stripped", 2588, 10, 24, 2600, 40);
-        t = visit(t, "30_scorched_ground_and_ash", 640, 14, 10, 660, 30);
+        t = visit(t, "30_scorched_ground_and_ash", 650, 4, 6, 660, 14);
         // 5: a ground burst for the crater: a 15 kt W9 shell on contact
         final int cx = 0, cz = 20000;
         at(t, () -> camera(cx, 250, cz - 40, 0, 70));
@@ -251,8 +251,9 @@ public final class ClientShots {
             ground.put("crater", groundAt(cx, cz));
             BlastManager.detonate(level(), new Vec3(cx + 0.5, g("crater") + 1, cz + 0.5), 15, Weapon.W9);
         }));
-        t += 400;
-        at(t, () -> lookAt(cx - 160, g("crater") + 110, cz - 160, cx, g("crater") - 10, cz));
+        // wait for the cloud to lift off the crater
+        t += 1600;
+        at(t, () -> lookAt(cx - 130, g("crater") + 90, cz - 130, cx, g("crater") - 10, cz));
         t += 200;
         at(t, () -> shot("40_crater"));
         at(t + 2, () -> lookAt(cx - 95, g("crater") + 12, cz, cx, g("crater") - 15, cz));

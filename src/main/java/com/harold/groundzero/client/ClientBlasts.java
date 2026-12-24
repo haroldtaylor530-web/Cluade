@@ -126,10 +126,12 @@ public final class ClientBlasts {
             if (age >= b.arrival && age < b.arrival + 1.5 && b.psiHere >= 0.8) {
                 Vec3 away = mc.player.position().subtract(b.m.x(), mc.player.getY(), b.m.z()).normalize();
                 double v = Math.min(Physics.windSpeed(b.psiHere) / 20, 2.5);
-                for (int i = 0; i < 40; i++) {
-                    double x = mc.player.getX() + (rand.nextDouble() - 0.5) * 30, z = mc.player.getZ() + (rand.nextDouble() - 0.5) * 30;
-                    mc.level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, true, true, x, mc.player.getY() + rand.nextDouble() * 4, z,
-                            away.x * v, 0.02, away.z * v);
+                int ground = mc.level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, mc.player.getBlockX(), mc.player.getBlockZ());
+                if (mc.player.getY() - ground < 12) {
+                    for (int i = 0; i < 6; i++) {
+                        double x = mc.player.getX() + (rand.nextDouble() - 0.5) * 24, z = mc.player.getZ() + (rand.nextDouble() - 0.5) * 24;
+                        mc.level.addParticle(ParticleTypes.POOF, x, ground + rand.nextDouble() * 2, z, away.x * v, 0.01, away.z * v);
+                    }
                 }
             }
         }

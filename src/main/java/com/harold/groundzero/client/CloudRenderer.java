@@ -133,10 +133,10 @@ public final class CloudRenderer {
         double h0 = Math.max(b.height, rf * 0.4);
         // the fireball swells, glows white, yellow, orange, then dull red as it rises and turns into the cap
         double glow = t < tg ? 1 : Math.exp(-(t - tg) / (6 * tg + 4));
-        double tau = rise / 3;
+        double tau = rise / 5;
         double hc = h0 + (top * 0.8 - h0) * (1 - Math.exp(-t / tau));
         double spread = t > rise ? 1 + 0.25 * (t - rise) / rise : 1;
-        double rm = rf * 0.6 + (capR * 0.75 - rf * 0.6) * (1 - Math.exp(-t / (rise / 2)));
+        double rm = rf * 0.6 + (capR * 0.8 - rf * 0.6) * (1 - Math.exp(-t / (rise / 4)));
         rm *= spread;
         double tube = Math.max(rf * 0.55, rm * 0.5);
         double fade = t < rise * 2.5 ? 1 : Math.max(0, 1 - (t - rise * 2.5) / (lifetime(b) - rise * 2.5));
@@ -217,8 +217,8 @@ public final class CloudRenderer {
     // ---- puff textures -------------------------------------------------------------------------------
     private static void makeTextures() {
         textures = true;
-        ImageTexture.register(PUFF, blob(64, 1, false));
-        ImageTexture.register(GLOW, blob(64, 2, true));
+        ImageTexture.registerSmooth(PUFF, blob(64, 1, false));
+        ImageTexture.registerSmooth(GLOW, blob(64, 2, true));
     }
 
     /** A soft lumpy ball of smoke (or of light), fading out to the edge. */

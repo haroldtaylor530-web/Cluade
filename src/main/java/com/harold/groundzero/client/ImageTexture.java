@@ -20,14 +20,21 @@ import net.minecraft.server.packs.resources.ResourceManager;
  */
 public final class ImageTexture implements TextureProvider<TextureContents, TextureResources> {
     private final NativeImage image;
+    private final boolean smooth;
 
-    private ImageTexture(NativeImage image) {
+    private ImageTexture(NativeImage image, boolean smooth) {
         this.image = image;
+        this.smooth = smooth;
+    }
+
+    /** As {@link #register(Identifier, NativeImage)}, filtered smoothly (for soft things like smoke). */
+    public static void registerSmooth(Identifier id, NativeImage image) {
+        Minecraft.getInstance().getTextureManager().registerProvider(id, new ImageTexture(image, true));
     }
 
     /** Registers {@code image} (which this takes ownership of) under {@code id}. */
     public static void register(Identifier id, NativeImage image) {
-        Minecraft.getInstance().getTextureManager().registerProvider(id, new ImageTexture(image));
+        Minecraft.getInstance().getTextureManager().registerProvider(id, new ImageTexture(image, false));
     }
 
     @Override
@@ -45,7 +52,7 @@ public final class ImageTexture implements TextureProvider<TextureContents, Text
     @Override
     public TextureResources createTexture(TextureContents state, Identifier identifier) {
         var sampler = RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE,
-                FilterMode.NEAREST, FilterMode.NEAREST, false);
+                smooth ? FilterMode.LINEAR : FilterMode.NEAREST, smooth ? FilterMode.LINEAR : FilterMode.NEAREST, false);
         return TextureResources.from2dImage(identifier::toString, state.image(), sampler);
     }
 
