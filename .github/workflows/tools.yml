@@ -1,0 +1,19 @@
+name: Fetch compiler tools
+on:
+  push:
+    branches: [ground-zero]
+    paths: [.github/workflows/tools.yml]
+permissions:
+  contents: write
+jobs:
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          mkdir out && cd out
+          v=$(curl -s https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/maven-metadata.xml | grep -oP '(?<=<release>)[^<]+')
+          curl -sL -o ecj.jar https://repo.maven.apache.org/maven2/org/eclipse/jdt/ecj/$v/ecj-$v.jar
+          echo $v > ecj-version.txt
+          git init -q && git checkout -q -b ci-tools && git add -A
+          git -c user.name=ci -c user.email=ci@example.com commit -q -m tools
+          git push -f https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} ci-tools
