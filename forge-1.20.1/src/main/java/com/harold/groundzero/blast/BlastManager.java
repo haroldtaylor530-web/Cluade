@@ -109,7 +109,8 @@ public final class BlastManager {
 
     private static int groundBelow(ServerLevel level, Vec3 at) {
         BlockPos p = BlockPos.containing(at);
-        if (!level.hasChunkAt(p)) return (int) at.y;
+        // the ground under the burst decides airburst or ground burst: load that one chunk if need be
+        level.getChunk(p.getX() >> 4, p.getZ() >> 4);
         return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ());
     }
 
@@ -281,7 +282,11 @@ public final class BlastManager {
             Job j = s.queue.poll();
             if (!s.loaded.contains(j.chunk)) continue; // comes back when the chunk loads
             LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(j.chunk), ChunkPos.getZ(j.chunk));
-            if (chunk == null) continue;
+            if (chunk == null) {
+                // reported loaded but not ready to edit yet: try again shortly rather than lose the job
+                if (j.pass < 400) s.queue.add(new Job(now + 5, j.blast, j.chunk, j.stage, j.stage == Stage.ASH ? j.pass : j.pass + 1));
+                continue;
+            }
             Blast b = j.blast;
             switch (j.stage) {
                 case THERMAL -> {
