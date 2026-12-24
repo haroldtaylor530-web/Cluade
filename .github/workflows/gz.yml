@@ -32,7 +32,7 @@ jobs:
           ./gradlew build --stacktrace 2>&1 | tee build.log
       - name: Make a world
         id: world
-        if: false
+        if: steps.build.outcome == 'success'
         continue-on-error: true
         run: |
           mkdir -p run-world && echo "eula=true" > run-world/eula.txt
@@ -42,8 +42,7 @@ jobs:
           grep -q "GENWORLD DONE" world.log
       - name: Screenshots
         id: shots
-        # GitHub's runners cannot open a game window for 26.4 (no GLX visual, CPU-only Vulkan is refused)
-        if: false
+        if: steps.world.outcome == 'success'
         continue-on-error: true
         run: |
           sudo apt-get update -qq > /dev/null
@@ -52,7 +51,15 @@ jobs:
           printf 'renderDistance:16\nsimulationDistance:8\nguiScale:2\nonboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\n' > run-client/options.txt
           export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.6 MESA_GLSL_VERSION_OVERRIDE=460 __GLX_VENDOR_LIBRARY_NAME=mesa
           glxinfo -B -display :0 2>&1 | head -5 || true
-          timeout 1500 xvfb-run -a -s "-screen 0 1600x900x24 -ac +extension GLX +extension RANDR +render -noreset" ./gradlew runClient -Pclienttest -Prundir=run-client 2>&1 | tee client.log || true
+          (timeout 1800 xvfb-run -a -s "-screen 0 1600x900x24 -ac +extension GLX +render -noreset" ./gradlew runClient -Pclienttest -Prundir=run-client > client.log 2>&1) &
+          pid=$!
+          # stop at once if the game cannot open a window, instead of hanging
+          while kill -0 $pid 2>/dev/null; do
+            if grep -qE "CLIENTTEST DONE|Failed to create backend OpenGL|Unable to create any|Exception in thread \"Render thread\"" client.log; then sleep 15; break; fi
+            sleep 5
+          done
+          pkill -f runClient || true; pkill -f java || true
+          tail -50 client.log
           grep -q "CLIENTTEST DONE" client.log
       - name: Publish the jar, logs and screenshots on the ci-gz branch
         if: always()

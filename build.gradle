@@ -30,6 +30,7 @@ neoForge {
             client()
             if (project.hasProperty('clienttest')) {
                 systemProperty 'groundzero.clienttest', 'true'
+                systemProperty 'renderpearl.vulkan.allowcpudevice', 'true'
                 if (project.hasProperty('shots')) systemProperty 'groundzero.shots', project.property('shots')
                 programArguments.addAll '--quickPlaySingleplayer', 'test'
             }
