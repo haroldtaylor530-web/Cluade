@@ -260,3 +260,29 @@ for k, v in names.items():
     lang[f'item.groundzero.{k}'] = v
 w(f'{A}/lang/en_us.json', lang)
 print('assets written')
+
+# ---- launcher icons ----------------------------------------------------------------------------------
+def launcher(name, barrel, body, length, thick):
+    img = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    ang = -math.radians(35)
+    ca, sa = math.cos(ang), math.sin(ang)
+    def tp(x, y):
+        return (32 + x * ca - y * sa, 34 + x * sa + y * ca)
+    def rect(x0, y0, x1, y1, col):
+        d.polygon([tp(x0, y0), tp(x1, y0), tp(x1, y1), tp(x0, y1)], fill=col + (255,), outline=shade(col, 0.5) + (255,))
+    rect(-length / 2, -thick, length / 2, thick, barrel)
+    rect(-length / 2 + 4, thick, -length / 2 + 16, thick + 6, body)
+    rect(-4, thick, 2, thick + 14, shade(body, 0.8))
+    rect(-length / 2, -thick - 1, -length / 2 + 3, thick + 1, shade(barrel, 0.7))
+    img = img.resize((32, 32), Image.LANCZOS)
+    save(img, f'{I}/{name}.png')
+    w(f'{A}/models/item/{name}.json', {'parent': 'minecraft:item/handheld', 'textures': {'layer0': f'groundzero:item/{name}'}})
+    w(f'{A}/items/{name}.json', {'model': {'type': 'minecraft:model', 'model': f'groundzero:item/{name}'}})
+
+launcher('davy_crockett', (88, 96, 62), (60, 66, 44), 44, 4)
+launcher('atomic_cannon', (80, 88, 60), (56, 62, 42), 58, 5)
+lang = json.load(open(f'{A}/lang/en_us.json'))
+lang['item.groundzero.davy_crockett'] = 'Davy Crockett M28 Launcher'
+lang['item.groundzero.atomic_cannon'] = 'M65 Atomic Cannon'
+w(f'{A}/lang/en_us.json', lang)

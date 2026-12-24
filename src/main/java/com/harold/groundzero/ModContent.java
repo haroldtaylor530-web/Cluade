@@ -100,6 +100,13 @@ public final class ModContent {
         }
     }
 
+    /** the Davy Crockett M28: about 150 m/s, 2 km range */
+    public static final DeferredItem<com.harold.groundzero.item.LauncherItem> DAVY_CROCKETT = ITEMS.registerItem("davy_crockett",
+            p -> new com.harold.groundzero.item.LauncherItem(p, 150, Weapon.M388), p -> p.stacksTo(1));
+    /** the M65 Atomic Cannon (here as a hand-aimed piece): 625 m/s, 30 km range */
+    public static final DeferredItem<com.harold.groundzero.item.LauncherItem> ATOMIC_CANNON = ITEMS.registerItem("atomic_cannon",
+            p -> new com.harold.groundzero.item.LauncherItem(p, 625, Weapon.W9, Weapon.W48), p -> p.stacksTo(1));
+
     public static final DeferredHolder<EntityType<?>, EntityType<BombEntity>> BOMB = ENTITIES.registerEntityType("bomb",
             BombEntity::new, MobCategory.MISC, b -> b.sized(0.8F, 0.8F).clientTrackingRange(16).updateInterval(1));
     public static final DeferredHolder<EntityType<?>, EntityType<FlashShadowEntity>> FLASH_SHADOW = ENTITIES.registerEntityType("flash_shadow",
@@ -123,6 +130,8 @@ public final class ModContent {
                 .icon(() -> new ItemStack(WEAPONS.get("little_boy").get()))
                 .displayItems((params, out) -> {
                     for (DeferredItem<BombItem> i : WEAPONS.values()) out.accept(i.get());
+                    out.accept(DAVY_CROCKETT.get());
+                    out.accept(ATOMIC_CANNON.get());
                     for (DeferredHolder<Block, ? extends Block> b : TAB_BLOCKS) out.accept(b.get());
                 })
                 .build());

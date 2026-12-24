@@ -34,5 +34,7 @@
   "item.groundzero.w9": "W9 280mm Atomic Shell",
   "item.groundzero.w48": "W48 155mm Atomic Shell",
   "item.groundzero.m388": "M388 Davy Crockett",
-  "item.groundzero.sadm": "SADM Backpack Nuke"
+  "item.groundzero.sadm": "SADM Backpack Nuke",
+  "item.groundzero.davy_crockett": "Davy Crockett M28 Launcher",
+  "item.groundzero.atomic_cannon": "M65 Atomic Cannon"
 }
