@@ -44,6 +44,12 @@ public final class CloudRenderer {
         return Physics.cloudRiseTime(b.m.kt()) * 6;
     }
 
+    private static final java.util.Map<Long, com.harold.groundzero.blast.CloudPhysics> PHYSICS = new java.util.HashMap<>();
+
+    private static com.harold.groundzero.blast.CloudPhysics physics(ClientBlasts.B b) {
+        return PHYSICS.computeIfAbsent(b.m.id() * 31 + b.m.t0(), k -> new com.harold.groundzero.blast.CloudPhysics(b.m.kt(), b.height, lifetime(b) + 20));
+    }
+
     private record Puff(float x, float y, float z, float size, float r, float g, float b, float a, float spin, boolean glow) {
     }
 
@@ -130,15 +136,19 @@ public final class CloudRenderer {
         double kt = b.m.kt();
         double rf = b.r.fireball(), tg = Physics.fireballGrowth(kt), top = b.r.cloudTop(), capR = b.r.cap(), rise = Physics.cloudRiseTime(kt);
         double gx = b.m.x(), gy = b.m.groundY(), gz = b.m.z();
-        double h0 = Math.max(b.height, rf * 0.4);
-        // the fireball swells, glows white, yellow, orange, then dull red as it rises and turns into the cap
+        // the cloud's motion comes from the buoyant-thermal simulation (blast/CloudPhysics)
+        com.harold.groundzero.blast.CloudPhysics phys = physics(b);
+        double h0 = phys.startHeight;
         double glow = t < tg ? 1 : Math.exp(-(t - tg) / (6 * tg + 4));
-        double tau = rise / 5;
-        double hc = h0 + (top * 0.8 - h0) * (1 - Math.exp(-t / tau));
-        double spread = t > rise ? 1 + 0.25 * (t - rise) / rise : 1;
-        double rm = rf * 0.6 + (capR * 0.8 - rf * 0.6) * (1 - Math.exp(-t / (rise / 4)));
-        rm *= spread;
-        double tube = Math.max(rf * 0.55, rm * 0.5);
+        double hc = t < tg ? b.height : phys.height(t);
+        double bubble = Math.max(rf * 0.6, phys.radius(t));
+        double spread = phys.spread(t);
+        // a rising thermal is a vortex ring: its cross-section is the bubble, its ring wider
+        double tube = bubble * 0.62;
+        double rm = bubble * 0.8 * spread;
+        if (spread > 1) tube *= 1 + (spread - 1) * 0.25;
+        // the ring rolls about once for every turn of its circumference it rises
+        double rollPhase = (hc - h0) / Math.max(tube, 1);
         double fade = t < rise * 2.5 ? 1 : Math.max(0, 1 - (t - rise * 2.5) / (lifetime(b) - rise * 2.5));
         double drift = t * 3; // a light wind
         double grow = t < tg ? Math.pow(t / tg, 0.4) : 1;
@@ -160,7 +170,7 @@ public final class CloudRenderer {
                 }
                 case CAP -> {
                     if (t < tg * 0.8) continue;
-                    double phi = s.u * Math.PI * 2, roll = s.v * Math.PI * 2 + t * 0.5 / (1 + t / 40);
+                    double phi = s.u * Math.PI * 2, roll = s.v * Math.PI * 2 + rollPhase;
                     double ring = rm + tube * Math.cos(roll);
                     double x = cx + ring * Math.cos(phi), z = cz + ring * Math.sin(phi), y = cy + tube * 0.75 * Math.sin(roll);
                     double lit = Math.clamp(0.5 + 0.5 * Math.sin(roll), 0, 1);

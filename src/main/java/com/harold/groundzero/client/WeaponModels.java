@@ -250,7 +250,7 @@ public final class WeaponModels {
             for (int x = 0; x < w; x++) {
                 int c = col;
                 if (y >= casing) c = shade(base, 0.85); // fins: a touch darker
-                double n = 1 + (rand.nextDouble() - 0.5) * 2 * noise;
+                double n = 1 + (rand.nextDouble() - 0.5) * 0.8 * noise + (Math.sin(x * 0.21) * Math.cos(y * 0.13)) * noise * 0.6;
                 // weathering streaks along the casing
                 n *= 1 + 0.03 * Math.sin(x * 0.7 + Math.sin(y * 0.11) * 3);
                 img.setPixel(x, y, 0xFF000000 | shade(c, n));

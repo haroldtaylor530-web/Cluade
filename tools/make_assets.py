@@ -294,3 +294,4 @@ lang = json.load(open(f'{A}/lang/en_us.json'))
 lang['item.groundzero.davy_crockett'] = 'Davy Crockett M28 Launcher'
 lang['item.groundzero.atomic_cannon'] = 'M65 Atomic Cannon'
 w(f'{A}/lang/en_us.json', lang)
+exec(open('tools/textures.py').read())

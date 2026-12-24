@@ -55,9 +55,8 @@ public final class Materials {
     public static BlockState heat(BlockState s, double q, boolean fused, int seed) {
         if (s.isAir() || q < 4) return null;
         if (fused && q > 200) {
-            if (s.is(BlockTags.SAND) || s.is(BlockTags.DIRT) || s.is(Blocks.GRAVEL) || SOIL.contains(path(s))) {
-                return ModContent.TRINITITE.get().defaultBlockState();
-            }
+            // trinitite is fused quartz sand: only sand (and sandstone) melts into it
+            if (isSand(s)) return ModContent.TRINITITE.get().defaultBlockState();
         }
         // plants, flowers, snow: gone in an instant
         if (s.is(Blocks.SNOW)) return q >= 4 ? Blocks.AIR.defaultBlockState() : null;
@@ -94,6 +93,10 @@ public final class Materials {
         if (p.equals("bricks") || p.equals("mud_bricks")) return q >= 60 ? ModContent.SCORCHED_BRICKS.get().defaultBlockState() : null;
         if (p.endsWith("_concrete")) return q >= 50 ? ModContent.SCORCHED_CONCRETE.get().defaultBlockState() : null;
         return null;
+    }
+
+    public static boolean isSand(BlockState s) {
+        return s.is(BlockTags.SAND) || s.is(Blocks.SANDSTONE) || s.is(Blocks.RED_SANDSTONE) || s.is(Blocks.SUSPICIOUS_SAND);
     }
 
     /** Overpressure (psi) it takes to knock a block down. */

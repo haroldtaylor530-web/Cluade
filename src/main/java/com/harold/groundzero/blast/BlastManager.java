@@ -55,7 +55,7 @@ public final class BlastManager {
     private static final Logger LOG = LogUtils.getLogger();
 
     enum Stage {
-        THERMAL, BLAST, ASH
+        THERMAL, BLAST, ASH, MOBS_FLASH, MOBS_SHOCK
     }
 
     record Job(long due, Blast blast, long chunk, Stage stage, int pass) {
@@ -232,8 +232,9 @@ public final class BlastManager {
     }
 
     // ---- chunk work ---------------------------------------------------------------------------------
-    private static void thermalChunk(ServerLevel level, LevelChunk chunk, Blast b) {
-        flashEntities(level, chunk, b);
+    private static void thermalChunk(ServerLevel level, State s, LevelChunk chunk, Blast b, long now) {
+        // a chunk's mobs load a moment after its blocks: hold their flash until they are there
+        s.queue.add(new Job(now, b, chunk.getPos().pack(), Stage.MOBS_FLASH, 0));
         if (Config.BLOCK_DAMAGE.get()) ChunkEffects.thermal(level, chunk, b);
     }
 
@@ -282,19 +283,26 @@ public final class BlastManager {
             Blast b = j.blast;
             switch (j.stage) {
                 case THERMAL -> {
-                    if (b.thermalDone.add(j.chunk)) thermalChunk(level, chunk, b);
+                    if (b.thermalDone.add(j.chunk)) thermalChunk(level, s, chunk, b, now);
                 }
                 case BLAST -> {
                     // the flash always comes first
-                    if (b.thermalDone.add(j.chunk)) thermalChunk(level, chunk, b);
+                    if (b.thermalDone.add(j.chunk)) thermalChunk(level, s, chunk, b, now);
                     if (b.blastDone.add(j.chunk)) {
                         if (Config.BLOCK_DAMAGE.get()) ChunkEffects.blast(level, chunk, b, rand);
                         // a chunk that loaded after the shock went by: its entities still get it
-                        if (now > j.due + 10) {
-                            int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
-                            shock(level, b, level.getEntitiesOfClass(Entity.class,
-                                    new AABB(x0, level.getMinY(), z0, x0 + 16, level.getMaxY() + 1, z0 + 16)));
-                        }
+                        if (now > j.due + 10) s.queue.add(new Job(now + 1, b, j.chunk, Stage.MOBS_SHOCK, 0));
+                    }
+                }
+                case MOBS_FLASH, MOBS_SHOCK -> {
+                    if (!level.areEntitiesLoaded(j.chunk)) {
+                        if (j.pass < 200) s.queue.add(new Job(now + (j.stage == Stage.MOBS_FLASH ? 2 : 3), b, j.chunk, j.stage, j.pass + 1));
+                    } else if (j.stage == Stage.MOBS_FLASH) {
+                        flashEntities(level, chunk, b);
+                    } else {
+                        int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
+                        shock(level, b, level.getEntitiesOfClass(Entity.class,
+                                new AABB(x0, level.getMinY(), z0, x0 + 16, level.getMaxY() + 1, z0 + 16)));
                     }
                 }
                 case ASH -> {

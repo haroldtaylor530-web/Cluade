@@ -206,11 +206,21 @@ public final class ChunkEffects {
                     changed++;
                 }
             }
-            // glassy where the fireball sat, broken rock further up the slope
+            // what the floor is lined with depends on the ground: sand fuses to trinitite where the
+            // fireball sat; soil and rock are left as baked earth and broken rock
             p.set(x, floor, z);
-            BlockState lining = f < 0.55 ? ModContent.TRINITITE.get().defaultBlockState()
-                    : (rand.nextFloat() < 0.6F ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.GRAVEL.defaultBlockState());
-            if (!level.getBlockState(p).is(Blocks.BEDROCK)) {
+            BlockState was = level.getBlockState(p);
+            if (!was.is(Blocks.BEDROCK)) {
+                BlockState lining;
+                if (Materials.isSand(was) || Materials.isSand(level.getBlockState(p.above()))) {
+                    lining = f < 0.55 ? ModContent.TRINITITE.get().defaultBlockState() : Blocks.SAND.defaultBlockState();
+                } else if (was.is(BlockTags.BASE_STONE_OVERWORLD)) {
+                    lining = f < 0.55 ? ModContent.SCORCHED_STONE.get().defaultBlockState()
+                            : (rand.nextFloat() < 0.5F ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.GRAVEL.defaultBlockState());
+                } else {
+                    lining = f < 0.55 ? ModContent.SCORCHED_EARTH.get().defaultBlockState()
+                            : (rand.nextFloat() < 0.6F ? Blocks.COARSE_DIRT.defaultBlockState() : Blocks.GRAVEL.defaultBlockState());
+                }
                 level.setBlock(p, lining, FLAGS);
                 changed++;
             }
