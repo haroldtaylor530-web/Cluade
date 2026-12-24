@@ -249,6 +249,13 @@ w(f'{MT}/bypasses_resistance.json', {'replace': False, 'values': ['groundzero:va
 # Corpse Decay: nothing is left of anything caught inside the fireball (only its shadow)
 w(f'{R}/data/corpsedecay/tags/damage_type/leaves_no_body.json', {'replace': False, 'values': ['groundzero:vaporized']})
 
+# tools: shovels dig ash, rubble and baked earth; pickaxes the stone; axes the charred wood
+for folder, root in (('block', R), ('blocks', R120)):
+    T_ = f'{root}/data/minecraft/tags/{folder}/mineable'
+    _w(f'{T_}/shovel.json', {'replace': False, 'values': ['groundzero:ash', 'groundzero:rubble', 'groundzero:scorched_earth']})
+    _w(f'{T_}/pickaxe.json', {'replace': False, 'values': ['groundzero:scorched_stone', 'groundzero:scorched_cobblestone', 'groundzero:scorched_stone_bricks',
+                                                          'groundzero:scorched_bricks', 'groundzero:scorched_concrete', 'groundzero:trinitite']})
+    _w(f'{T_}/axe.json', {'replace': False, 'values': ['groundzero:charred_log', 'groundzero:charred_planks']})
 w = _w
 # ---- language ------------------------------------------------------------------------------------
 lang = {

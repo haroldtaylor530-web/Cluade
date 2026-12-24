@@ -86,9 +86,9 @@ public final class ModContent {
     /** sand fused to green glass where the fireball touched the ground, as at Trinity */
     public static final DeferredHolder<Block, Block> TRINITITE = block("trinitite", Block::new,
             () -> props(MapColor.COLOR_GREEN, 1.2F, BlockSoundSets.GLASS).requiresCorrectToolForDrops());
-    public static final DeferredHolder<Block, LayerBlock> ASH = block("ash", p -> new LayerBlock(p),
-            () -> props(MapColor.COLOR_GRAY, 0.1F, BlockSoundSets.SAND).replaceable().forceSolidOff());
-    public static final DeferredHolder<Block, LayerBlock> RUBBLE = block("rubble", p -> new LayerBlock(p),
+    public static final DeferredHolder<Block, LayerBlock> ASH = block("ash", p -> new LayerBlock(p, true),
+            () -> props(MapColor.COLOR_GRAY, 0.1F, BlockSoundSets.SAND).replaceable().forceSolidOff().randomTicks());
+    public static final DeferredHolder<Block, LayerBlock> RUBBLE = block("rubble", p -> new LayerBlock(p, false),
             () -> props(MapColor.STONE, 0.6F, BlockSoundSets.GRAVEL).replaceable().forceSolidOff());
 
     // ---- weapons ----------------------------------------------------------------------------

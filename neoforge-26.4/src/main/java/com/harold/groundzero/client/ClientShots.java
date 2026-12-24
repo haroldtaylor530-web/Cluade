@@ -235,6 +235,14 @@ public final class ClientShots {
         t += 1270;
         // 4: back in to see the damage (the chunks are worked through as they load)
         t = visit(t, "17_ground_zero_from_above", 0, 150, -170, 0, 0);
+        // a player brushes the ash off the steps, uncovering the shadows
+        at(t + 100, () -> server(() -> {
+            int gy = g("steps");
+            for (int x = 250; x <= 270; x++) for (int z = -8; z <= 8; z++) for (int y = gy; y <= gy + 6; y++) {
+                BlockPos p = new BlockPos(x, y, z);
+                if (level().getBlockState(p).is(com.harold.groundzero.ModContent.ASH.get())) level().setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
+            }
+        }));
         t = visit(t, "20_steps_shadows", 262, 6, -6, 262, 0);
         t = visit(t, "21_steps_shadows_close", 261, 3, -2.5, 261, 0);
         t = visit(t, "22_wall_shadows", 1243, 3, -5, 1253, 0);

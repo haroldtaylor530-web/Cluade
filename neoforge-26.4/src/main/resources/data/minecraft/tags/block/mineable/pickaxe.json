@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "groundzero:scorched_stone",
+    "groundzero:scorched_cobblestone",
+    "groundzero:scorched_stone_bricks",
+    "groundzero:scorched_bricks",
+    "groundzero:scorched_concrete",
+    "groundzero:trinitite"
+  ]
+}
