@@ -81,6 +81,8 @@ public class ShadowRenderer extends EntityRenderer<FlashShadowEntity, ShadowRend
                     : BuiltInRegistries.ENTITY_TYPE.getOptional(Identifier.parse(k)).orElse(EntityTypes.ZOMBIE);
             try {
                 Entity e = type.create(level, EntitySpawnReason.LOAD);
+                // rendering asks for an entity id (for held items); puppets get private ones
+                if (e != null) e.setId(-2_000_000 - PUPPETS.size());
                 return e instanceof LivingEntity le ? le : null;
             } catch (Throwable t) {
                 return null;
