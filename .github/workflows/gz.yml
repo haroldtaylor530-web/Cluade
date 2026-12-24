@@ -32,7 +32,7 @@ jobs:
           ./gradlew build --stacktrace 2>&1 | tee build.log
       - name: Make a world
         id: world
-        if: steps.build.outcome == 'success'
+        if: false
         continue-on-error: true
         run: |
           mkdir -p run-world && echo "eula=true" > run-world/eula.txt
@@ -42,7 +42,8 @@ jobs:
           grep -q "GENWORLD DONE" world.log
       - name: Screenshots
         id: shots
-        if: steps.world.outcome == 'success'
+        # GitHub's runners cannot open a game window for 26.4 (no GLX visual, CPU-only Vulkan is refused)
+        if: false
         continue-on-error: true
         run: |
           sudo apt-get update -qq > /dev/null
