@@ -200,7 +200,7 @@ public final class CloudRenderer {
                     double rad = reach * Math.min(1, arrive / (reach / 300 + 1)) * (0.4 + 0.6 * Math.sqrt(s.u));
                     double phi = s.v * Math.PI * 2;
                     double x = gx + rad * Math.cos(phi), z = gz + rad * Math.sin(phi), y = gy + s.w * rf * 0.45;
-                    float a = alpha * (float) Math.max(0, 1 - arrive / (rise * 1.5));
+                    float a = alpha * (float) Math.max(0, 1 - arrive / (rise * 0.4));
                     if (a <= 0.01) continue;
                     out.add(dust(x, y, z, reach * 0.16 * s.s, 0.5, a));
                 }

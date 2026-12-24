@@ -102,6 +102,9 @@ public final class ClientShots {
 
     private static void shot(String name) {
         Minecraft mc = Minecraft.getInstance();
+        int n = 0;
+        for (var e : mc.level.entitiesForRendering()) if (e instanceof com.harold.groundzero.entity.FlashShadowEntity) n++;
+        LOG.info("CLIENTTEST {} flash shadows visible to the client: {}", name, n);
         Screenshot.grab(mc.gameDirectory, name + ".png", mc.gameRenderer.mainRenderTarget(), 1, c -> LOG.info("CLIENTTEST screenshot {}", name));
     }
 

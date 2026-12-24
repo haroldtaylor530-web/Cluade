@@ -261,7 +261,7 @@ public final class ChunkEffects {
                 double gr = b.groundRange(x + 0.5, z + 0.5);
                 if (gr < b.r.crater()) continue;
                 double q = Physics.fluence(b.kt, b.slant(x, b.groundY, z));
-                if (q < 8) continue;
+                if (q < 15) continue;
                 // heavier close in, patchy further out
                 double expect = Math.min(3, q / 40.0) / 3.0;
                 if (rand.nextDouble() > expect + 0.1) continue;

@@ -46,6 +46,7 @@ public class ShadowRenderer extends EntityRenderer<FlashShadowEntity, ShadowRend
 
     private static final Map<String, LivingEntity> PUPPETS = new HashMap<>();
     private static Level puppetLevel;
+    private static boolean warned;
 
     public ShadowRenderer(EntityRendererProvider.Context ctx) {
         super(ctx);
@@ -91,7 +92,13 @@ public class ShadowRenderer extends EntityRenderer<FlashShadowEntity, ShadowRend
     @SuppressWarnings({"rawtypes", "unchecked"})
     public void submit(State st, PoseStack ps, SubmitNodeCollector out, CameraRenderState camera) {
         LivingEntity puppet = puppet(st.mob);
-        if (puppet == null) return;
+        if (puppet == null) {
+            if (!warned) {
+                warned = true;
+                com.mojang.logging.LogUtils.getLogger().warn("Ground Zero: no puppet for flash shadow of {}", st.mob);
+            }
+            return;
+        }
         var r = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(puppet);
         if (!(r instanceof LivingEntityRenderer lr)) return;
         puppet.setYRot(st.yaw);
@@ -103,6 +110,10 @@ public class ShadowRenderer extends EntityRenderer<FlashShadowEntity, ShadowRend
         try {
             mob = (LivingEntityRenderState) lr.createRenderState(puppet, 0F);
         } catch (Throwable t) {
+            if (!warned) {
+                warned = true;
+                com.mojang.logging.LogUtils.getLogger().warn("Ground Zero: could not pose the flash shadow of {}", st.mob, t);
+            }
             return;
         }
         mob.lightCoords = st.lightCoords;
@@ -122,8 +133,12 @@ public class ShadowRenderer extends EntityRenderer<FlashShadowEntity, ShadowRend
         ps.translate(st.feet.x(), st.feet.y(), st.feet.z());
         try {
             lr.submit(mob, ps, out, camera);
-        } catch (Throwable ignored) {
+        } catch (Throwable t) {
             // an odd mob that will not draw as a puppet: no shadow
+            if (!warned) {
+                warned = true;
+                com.mojang.logging.LogUtils.getLogger().warn("Ground Zero: could not draw the flash shadow of {}", st.mob, t);
+            }
         }
         ps.popPose();
     }

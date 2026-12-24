@@ -162,8 +162,11 @@ public final class BlastManager {
             if (q >= 12 && shadows < 60 && Config.FLASH_SHADOWS.get()) {
                 FlashShadowEntity sh = FlashShadowEntity.cast(level, mob, burst);
                 if (sh != null) {
-                    level.addFreshEntity(sh);
+                    boolean added = level.addFreshEntity(sh);
                     shadows++;
+                    LOG.info("Ground Zero: flash shadow of {} at {} added={}", mob.getType(), sh.blockPosition(), added);
+                } else {
+                    LOG.info("Ground Zero: no surface behind {} for a flash shadow", mob.getType());
                 }
             }
             mob.igniteForSeconds((float) Math.clamp(q / 3, 2, 15));
