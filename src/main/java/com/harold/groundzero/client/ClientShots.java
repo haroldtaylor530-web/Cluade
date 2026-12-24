@@ -227,9 +227,9 @@ public final class ClientShots {
         at(t + 175, () -> lookAt(-10000, g("gz") + 60, 0, 0, g("gz") + 3000, 0));
         at(t + 400, () -> shot("14_cloud_20s"));
         at(t + 1200, () -> shot("15_cloud_60s"));
-        at(t + 3600, () -> lookAt(-14000, g("gz") + 80, -2000, 0, g("gz") + 4500, 0));
-        at(t + 3640, () -> shot("16_cloud_3min"));
-        t += 3660;
+        at(t + 1210, () -> lookAt(-14000, g("gz") + 80, -2000, 0, g("gz") + 4500, 0));
+        at(t + 1250, () -> shot("16_cloud_wide"));
+        t += 1270;
         // 4: back in to see the damage (the chunks are worked through as they load)
         t = visit(t, "17_ground_zero_from_above", 0, 300, -200, 0, 0);
         t = visit(t, "20_steps_shadows", 262, 6, -6, 262, 0);

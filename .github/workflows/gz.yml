@@ -49,8 +49,9 @@ jobs:
           sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri libglx-mesa0 libegl1 mesa-vulkan-drivers libvulkan1 > /dev/null
           mkdir -p run-client/saves && cp -r run-world/world run-client/saves/test
           printf 'renderDistance:16\nsimulationDistance:8\nguiScale:2\nonboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\n' > run-client/options.txt
-          export LIBGL_ALWAYS_SOFTWARE=1
-          timeout 2400 xvfb-run -a -s "-screen 0 1600x900x24 +extension GLX +render -noreset" ./gradlew runClient -Pclienttest -Prundir=run-client 2>&1 | tee client.log || true
+          export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.6 MESA_GLSL_VERSION_OVERRIDE=460 __GLX_VENDOR_LIBRARY_NAME=mesa
+          glxinfo -B -display :0 2>&1 | head -5 || true
+          timeout 1500 xvfb-run -a -s "-screen 0 1600x900x24 -ac +extension GLX +extension RANDR +render -noreset" ./gradlew runClient -Pclienttest -Prundir=run-client 2>&1 | tee client.log || true
           grep -q "CLIENTTEST DONE" client.log
       - name: Publish the jar, logs and screenshots on the ci-gz branch
         if: always()
