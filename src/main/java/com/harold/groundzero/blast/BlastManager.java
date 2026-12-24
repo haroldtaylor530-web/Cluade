@@ -1,0 +1,330 @@
+package com.harold.groundzero.blast;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.PriorityQueue;
+import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
+
+import org.slf4j.Logger;
+
+import com.harold.groundzero.Config;
+import com.harold.groundzero.GroundZero;
+import com.harold.groundzero.entity.BombEntity;
+import com.harold.groundzero.entity.FlashShadowEntity;
+import com.harold.groundzero.net.Net;
+import com.harold.groundzero.weapon.Weapon;
+import com.mojang.logging.LogUtils;
+
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Runs every blast in a level. The flash is instant; the shock spreads at its real speed, and
+ * each chunk is hit as the front reaches it. Work is spread over ticks within a time budget, so
+ * even a 50-megaton burst, whose damage reaches tens of kilometres, never freezes the server:
+ * it just takes longer to finish. Chunks that are not loaded are done when they load.
+ */
+public final class BlastManager {
+    private BlastManager() {
+    }
+
+    private static final Logger LOG = LogUtils.getLogger();
+
+    enum Stage {
+        THERMAL, BLAST, ASH
+    }
+
+    record Job(long due, Blast blast, long chunk, Stage stage, int pass) {
+    }
+
+    /** per level: the blasts, the chunks we know are loaded, and the work queue */
+    static final class State {
+        final List<Blast> blasts = new ArrayList<>();
+        final LongOpenHashSet loaded = new LongOpenHashSet();
+        final PriorityQueue<Job> queue = new PriorityQueue<>((a, b) -> Long.compare(a.due, b.due));
+        final ConcurrentLinkedQueue<Long> newlyLoaded = new ConcurrentLinkedQueue<>();
+        boolean restored;
+        long nextId = 1;
+    }
+
+    private static final Map<ServerLevel, State> STATES = new WeakHashMap<>();
+
+    static State state(ServerLevel level) {
+        State s = STATES.computeIfAbsent(level, l -> new State());
+        if (!s.restored) {
+            s.restored = true;
+            Saved saved = level.getDataStorage().computeIfAbsent(Saved.TYPE);
+            s.blasts.addAll(saved.blasts);
+            for (Blast b : s.blasts) s.nextId = Math.max(s.nextId, b.id + 1);
+            saved.live = s;
+            long now = level.getGameTime();
+            for (long c : s.loaded) enqueueChunk(s, c, now);
+        }
+        return s;
+    }
+
+    public static List<Blast> blasts(ServerLevel level) {
+        return state(level).blasts;
+    }
+
+    // ---- detonation ---------------------------------------------------------------------------------
+    public static Blast detonate(ServerLevel level, Vec3 at, double kt, Weapon weapon) {
+        State s = state(level);
+        int ground = groundBelow(level, at);
+        Blast b = new Blast(s.nextId++, at.x, at.y, at.z, Math.min(ground, at.y), kt, level.getGameTime(), weapon.id());
+        s.blasts.add(b);
+        markDirty(level);
+        LOG.info("Ground Zero: {} ({} kt) burst at {} {} {}, {} m above ground; fireball {} m, 5 psi to {} m, burns to {} m, crater {} m",
+                weapon.id(), kt, (int) at.x, (int) at.y, (int) at.z, (int) b.height(), (int) b.r.fireball(), (int) b.r.psi5(),
+                (int) b.r.burns(), (int) b.r.crater());
+        Net.sendBlast(level, b);
+        flash(level, b);
+        long now = level.getGameTime();
+        for (long c : s.loaded) enqueue(s, b, c, now);
+        return b;
+    }
+
+    private static int groundBelow(ServerLevel level, Vec3 at) {
+        BlockPos p = BlockPos.containing(at);
+        if (!level.hasChunkAt(p)) return (int) at.y;
+        return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ());
+    }
+
+    // ---- the flash: instant, out to where it can still burn skin -------------------------------------
+    private static void flash(ServerLevel level, Blast b) {
+        b.flashDone = true;
+        Vec3 burst = b.burst();
+        double reach = Math.max(b.r.burns() * 1.3, b.r.fireball() * 1.5);
+        List<Entity> all = new ArrayList<>();
+        for (Entity e : level.getAllEntities()) all.add(e);
+        int shadows = 0;
+        for (Entity e : all) {
+            if (e.isRemoved()) continue;
+            double gr = b.groundRange(e.getX(), e.getZ());
+            Vec3 eye = e.getEyePosition();
+            double slant = eye.distanceTo(burst);
+            // flash blindness reaches much further than the burns
+            if (e instanceof ServerPlayer sp && slant < reach * 6 && !sp.isSpectator()) {
+                Vec3 look = sp.getLookAngle();
+                double facing = look.dot(burst.subtract(eye).normalize());
+                if (facing > 0.2 && Sight.clear(level, eye, burst)) {
+                    int secs = (int) Math.clamp(Physics.fluence(b.kt, slant) * 2, 2, 25);
+                    sp.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, secs * 20, 0));
+                }
+            }
+            if (gr > reach) continue;
+            // inside the fireball: nothing survives
+            if (slant < b.r.fireball() * 0.9) {
+                vaporize(level, e, b);
+                continue;
+            }
+            if (!(e instanceof LivingEntity mob) || !mob.isAlive()) {
+                // a body caught by the flash chars (Corpse Decay handles the fire damage)
+                if (isCorpse(e) && Physics.fluence(b.kt, slant) >= 10 && Sight.clear(level, e.position().add(0, 0.3, 0), burst)) {
+                    e.hurtServer(level, Damage.source(level, Damage.FLASH, burst), 4);
+                }
+                continue;
+            }
+            if (e instanceof Player p && (p.isCreative() || p.isSpectator())) continue;
+            double q = Physics.fluence(b.kt, slant);
+            if (q < 4) continue;
+            if (!Sight.clear(level, eye, burst) && !Sight.clear(level, mob.position().add(0, 0.2, 0), burst)) continue;
+            if (q >= 12 && shadows < 400 && Config.FLASH_SHADOWS.get()) {
+                FlashShadowEntity sh = FlashShadowEntity.cast(level, mob, burst);
+                if (sh != null) {
+                    level.addFreshEntity(sh);
+                    shadows++;
+                }
+            }
+            mob.igniteForSeconds((float) Math.clamp(q / 3, 2, 15));
+            float dmg = q >= 35 ? 1000F : (float) ((q - 4) * 0.9);
+            mob.hurtServer(level, Damage.source(level, Damage.FLASH, burst), dmg);
+        }
+    }
+
+    private static boolean isCorpse(Entity e) {
+        Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+        return id.getNamespace().equals("corpsedecay");
+    }
+
+    private static void vaporize(ServerLevel level, Entity e, Blast b) {
+        if (e instanceof Player p && (p.isCreative() || p.isSpectator())) return;
+        if (e instanceof LivingEntity mob) {
+            mob.hurtServer(level, Damage.source(level, Damage.VAPORIZED, b.burst()), Float.MAX_VALUE);
+            if (!(e instanceof Player) && mob.isAlive()) mob.discard();
+        } else if (e instanceof ItemEntity || e instanceof BombEntity || isCorpse(e)
+                || e instanceof net.minecraft.world.entity.item.FallingBlockEntity || e instanceof net.minecraft.world.entity.projectile.Projectile) {
+            e.discard();
+        }
+    }
+
+    // ---- the shock sweeping over entities ------------------------------------------------------------
+    private static void wave(ServerLevel level, Blast b, long now) {
+        if (b.waveDone >= b.r.reach()) return;
+        double front = Math.min(b.waveRange(now - b.t0), b.r.reach());
+        if (front <= b.waveDone) return;
+        double inner = b.waveDone;
+        b.waveDone = front;
+        Vec3 burst = b.burst();
+        List<Entity> hit = new ArrayList<>();
+        for (Entity e : level.getAllEntities()) {
+            double gr = b.groundRange(e.getX(), e.getZ());
+            if (gr >= inner && gr < front) hit.add(e);
+        }
+        for (Entity e : hit) {
+            if (e.isRemoved() || e instanceof FlashShadowEntity) continue;
+            if (e instanceof Player p && (p.isCreative() || p.isSpectator())) continue;
+            double slant = b.slant(e.getX(), e.getY(), e.getZ());
+            double psi = Physics.overpressure(b.kt, slant);
+            if (psi < 0.3) continue;
+            // the wind behind the front throws things outward
+            Vec3 away = e.position().subtract(b.x, Math.min(b.y, e.getY() - 1), b.z).normalize();
+            double v = Math.min(Physics.windSpeed(psi) / 20.0, 3.5); // m/s to blocks per tick
+            if (e instanceof BombEntity) continue;
+            if (isCorpse(e)) {
+                // Corpse Decay sets its ragdoll flying from the source of an explosion-type hit
+                if (psi >= 1) e.hurtServer(level, Damage.source(level, Damage.OVERPRESSURE, burst), (float) psi);
+                continue;
+            }
+            e.setDeltaMovement(e.getDeltaMovement().add(away.x * v, Math.max(away.y * v, 0.2 * v), away.z * v));
+            e.needsSync = true;
+            if (e instanceof LivingEntity mob && mob.isAlive()) {
+                if (psi >= 20) mob.hurtServer(level, Damage.source(level, Damage.OVERPRESSURE, burst), 1000F);
+                else if (psi >= 3) mob.hurtServer(level, Damage.source(level, Damage.BLAST_WAVE, burst), (float) ((psi - 2) * 2.2));
+                else if (psi >= 1) mob.hurtServer(level, Damage.source(level, Damage.BLAST_WAVE, burst), (float) (psi * 1.2));
+            }
+        }
+    }
+
+    // ---- chunk work ---------------------------------------------------------------------------------
+    private static void enqueueChunk(State s, long chunk, long now) {
+        for (Blast b : s.blasts) enqueue(s, b, chunk, now);
+    }
+
+    private static void enqueue(State s, Blast b, long chunk, long now) {
+        int cx = ChunkPos.getX(chunk), cz = ChunkPos.getZ(chunk);
+        // nearest point of the chunk to ground zero
+        double nx = Math.clamp(b.x, cx * 16, cx * 16 + 16), nz = Math.clamp(b.z, cz * 16, cz * 16 + 16);
+        double gr = b.groundRange(nx, nz);
+        if (gr > b.r.reach() + 24 && gr > b.r.crater() * 1.6 + 24) return;
+        if (!b.thermalDone.contains(chunk) && gr <= b.r.burns() * 1.05 + 24) s.queue.add(new Job(now, b, chunk, Stage.THERMAL, 0));
+        if (!b.blastDone.contains(chunk)) {
+            long due = Math.max(now, b.t0 + (long) b.arrivalTicks(gr));
+            s.queue.add(new Job(due, b, chunk, Stage.BLAST, 0));
+        }
+        if (gr <= b.r.ignite() * 1.2) {
+            int had = b.ashDone.get(chunk);
+            for (int pass = had; pass < 3; pass++) {
+                long due = Math.max(now + 20 * pass, b.t0 + (long) b.arrivalTicks(gr) + 20L * (40 + 50 * pass));
+                s.queue.add(new Job(due, b, chunk, Stage.ASH, pass));
+            }
+        }
+    }
+
+    public static void tick(ServerLevel level) {
+        State s = state(level);
+        Long c;
+        long now = level.getGameTime();
+        while ((c = s.newlyLoaded.poll()) != null) {
+            if (s.loaded.add(c)) enqueueChunk(s, c, now);
+        }
+        if (s.blasts.isEmpty()) return;
+        for (Blast b : s.blasts) wave(level, b, now);
+        long budget = Config.BUDGET_MS.get() * 1_000_000L;
+        long start = System.nanoTime();
+        RandomSource rand = level.getRandom();
+        int done = 0;
+        while (!s.queue.isEmpty() && s.queue.peek().due <= now && System.nanoTime() - start < budget) {
+            Job j = s.queue.poll();
+            if (!s.loaded.contains(j.chunk)) continue; // comes back when the chunk loads
+            LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(j.chunk), ChunkPos.getZ(j.chunk));
+            if (chunk == null) continue;
+            Blast b = j.blast;
+            switch (j.stage) {
+                case THERMAL -> {
+                    if (b.thermalDone.add(j.chunk)) ChunkEffects.thermal(level, chunk, b);
+                }
+                case BLAST -> {
+                    // the flash always comes first
+                    if (b.thermalDone.add(j.chunk)) ChunkEffects.thermal(level, chunk, b);
+                    if (b.blastDone.add(j.chunk)) ChunkEffects.blast(level, chunk, b, rand);
+                }
+                case ASH -> {
+                    if (b.ashDone.get(j.chunk) == j.pass) {
+                        b.ashDone.put(j.chunk, (byte) (j.pass + 1));
+                        ChunkEffects.ash(level, chunk, b, rand, j.pass);
+                    }
+                }
+            }
+            done++;
+        }
+        if (done > 0) markDirty(level);
+    }
+
+    public static void chunkLoaded(ServerLevel level, ChunkPos pos) {
+        state(level).newlyLoaded.add(pos.pack());
+    }
+
+    public static void chunkUnloaded(ServerLevel level, ChunkPos pos) {
+        State s = STATES.get(level);
+        if (s != null) s.loaded.remove(pos.pack());
+    }
+
+    /** Whether any blast still has work queued (used by the self test). */
+    public static int pending(ServerLevel level) {
+        return state(level).queue.size();
+    }
+
+    private static void markDirty(ServerLevel level) {
+        level.getDataStorage().computeIfAbsent(Saved.TYPE).setDirty();
+    }
+
+    /** The blasts, saved with the world. */
+    static final class Saved extends SavedData {
+        final List<Blast> blasts = new ArrayList<>();
+        State live;
+
+        static Saved load(CompoundTag t) {
+            Saved s = new Saved();
+            for (Tag e : t.getListOrEmpty("Blasts")) {
+                if (e instanceof CompoundTag c) s.blasts.add(Blast.load(c));
+            }
+            return s;
+        }
+
+        CompoundTag save() {
+            CompoundTag t = new CompoundTag();
+            ListTag list = new ListTag();
+            for (Blast b : live != null ? live.blasts : blasts) list.add(b.save());
+            t.put("Blasts", list);
+            return t;
+        }
+
+        static final com.mojang.serialization.Codec<Saved> CODEC = CompoundTag.CODEC.xmap(Saved::load, Saved::save);
+        static final SavedDataType<Saved> TYPE = new SavedDataType<>(GroundZero.id("blasts"), Saved::new, CODEC);
+    }
+}

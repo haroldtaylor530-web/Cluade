@@ -1,0 +1,32 @@
+{
+  "boom_near": {
+    "sounds": [
+      "groundzero:boom_near"
+    ],
+    "subtitle": "subtitles.groundzero.boom"
+  },
+  "boom_far": {
+    "sounds": [
+      "groundzero:boom_far"
+    ],
+    "subtitle": "subtitles.groundzero.boom"
+  },
+  "blast_wind": {
+    "sounds": [
+      "groundzero:blast_wind"
+    ],
+    "subtitle": "subtitles.groundzero.wind"
+  },
+  "rumble": {
+    "sounds": [
+      "groundzero:rumble"
+    ],
+    "subtitle": "subtitles.groundzero.rumble"
+  },
+  "switch": {
+    "sounds": [
+      "groundzero:switch"
+    ],
+    "subtitle": "subtitles.groundzero.switch"
+  }
+}

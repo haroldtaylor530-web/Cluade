@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/snow_height10",
+  "textures": {
+    "particle": "groundzero:block/ash",
+    "texture": "groundzero:block/ash"
+  }
+}

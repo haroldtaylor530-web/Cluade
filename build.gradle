@@ -1,0 +1,83 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.150'
+    id 'idea'
+}
+
+version = "${mod_version}+neoforge-${minecraft_version}"
+group = mod_group_id
+
+base {
+    archivesName = mod_id
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+// CI switches: -Pselftest runs the dedicated-server self test, -Pgentest the world generation
+// test, -Pclienttest the screenshot client. -Prundir picks the game folder.
+def runDir = project.findProperty('rundir') ?: 'run'
+
+neoForge {
+    version = project.neo_version
+
+    runs {
+        configureEach {
+            gameDirectory = project.file(runDir)
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+        client {
+            client()
+            if (project.hasProperty('clienttest')) {
+                systemProperty 'groundzero.clienttest', 'true'
+                if (project.hasProperty('shots')) systemProperty 'groundzero.shots', project.property('shots')
+                programArguments.addAll '--quickPlaySingleplayer', 'test'
+            }
+        }
+        server {
+            server()
+            programArgument '--nogui'
+            if (project.hasProperty('selftest')) systemProperty 'groundzero.selftest', 'true'
+            if (project.hasProperty('genworld')) systemProperty 'groundzero.genworld', 'true'
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+// copies the compile classpath into build/cp so CI can publish it for offline compiling
+tasks.register('dumpClasspath', Copy) {
+    from configurations.compileClasspath
+    into layout.buildDirectory.dir('cp')
+}
