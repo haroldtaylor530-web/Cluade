@@ -1,0 +1,6 @@
+{
+  "message_id": "groundzero.thermal_flash",
+  "exhaustion": 0.1,
+  "scaling": "never",
+  "effects": "burning"
+}

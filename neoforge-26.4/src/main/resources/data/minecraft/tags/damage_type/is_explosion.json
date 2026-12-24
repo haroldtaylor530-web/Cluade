@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "groundzero:overpressure",
+    "groundzero:blast_wave"
+  ]
+}

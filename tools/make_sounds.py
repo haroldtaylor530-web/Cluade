@@ -1,6 +1,6 @@
 import numpy as np, subprocess, os, json
 SR = 44100
-out = 'src/main/resources/assets/groundzero/sounds'
+out = 'common/resources/assets/groundzero/sounds'
 os.makedirs(out, exist_ok=True)
 rng = np.random.default_rng(1945)
 
@@ -60,5 +60,5 @@ x = rng.standard_normal(n) * np.exp(-t / 0.004) + np.sin(2 * np.pi * 1800 * t) *
 save('switch', x)
 sounds = {k: {'sounds': [f'groundzero:{k}'], 'subtitle': f'subtitles.groundzero.{s}'} for k, s in
           (('boom_near', 'boom'), ('boom_far', 'boom'), ('blast_wind', 'wind'), ('rumble', 'rumble'), ('switch', 'switch'))}
-json.dump(sounds, open('src/main/resources/assets/groundzero/sounds.json', 'w'), indent=2)
+json.dump(sounds, open('common/resources/assets/groundzero/sounds.json', 'w'), indent=2)
 print('sounds done')

@@ -1,0 +1,133 @@
+package com.harold.groundzero;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+
+import com.harold.groundzero.block.LayerBlock;
+import com.harold.groundzero.entity.BombEntity;
+import com.harold.groundzero.entity.FlashShadowEntity;
+import com.harold.groundzero.item.BombItem;
+import com.harold.groundzero.item.LauncherItem;
+import com.harold.groundzero.weapon.Weapon;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+/** Everything the mod registers. */
+public final class ModContent {
+    private ModContent() {
+    }
+
+    private static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, GroundZero.MODID);
+    private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, GroundZero.MODID);
+    private static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, GroundZero.MODID);
+    private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, GroundZero.MODID);
+    private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, GroundZero.MODID);
+
+    private static final List<RegistryObject<? extends Block>> TAB_BLOCKS = new ArrayList<>();
+
+    private static <B extends Block> RegistryObject<B> block(String name, Supplier<B> make) {
+        RegistryObject<B> b = BLOCKS.register(name, make);
+        ITEMS.register(name, () -> new BlockItem(b.get(), new Item.Properties()));
+        TAB_BLOCKS.add(b);
+        return b;
+    }
+
+    private static BlockBehaviour.Properties props(MapColor color, float strength, SoundType sound) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(strength).sound(sound);
+    }
+
+    // ---- what a burst leaves behind ---------------------------------------------------------
+    public static final RegistryObject<Block> SCORCHED_EARTH = block("scorched_earth", () -> new Block(props(MapColor.COLOR_BROWN, 0.5F, SoundType.ROOTED_DIRT)));
+    public static final RegistryObject<RotatedPillarBlock> CHARRED_LOG = block("charred_log",
+            () -> new RotatedPillarBlock(props(MapColor.COLOR_BLACK, 1.6F, SoundType.WOOD).ignitedByLava()));
+    public static final RegistryObject<Block> CHARRED_PLANKS = block("charred_planks", () -> new Block(props(MapColor.COLOR_BLACK, 1.6F, SoundType.WOOD).ignitedByLava()));
+    public static final RegistryObject<Block> SCORCHED_STONE = block("scorched_stone", () -> new Block(props(MapColor.COLOR_GRAY, 1.5F, SoundType.STONE).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> SCORCHED_COBBLESTONE = block("scorched_cobblestone", () -> new Block(props(MapColor.COLOR_GRAY, 2F, SoundType.STONE).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> SCORCHED_STONE_BRICKS = block("scorched_stone_bricks", () -> new Block(props(MapColor.COLOR_GRAY, 1.5F, SoundType.STONE).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> SCORCHED_BRICKS = block("scorched_bricks", () -> new Block(props(MapColor.COLOR_BROWN, 2F, SoundType.STONE).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> SCORCHED_CONCRETE = block("scorched_concrete", () -> new Block(props(MapColor.COLOR_GRAY, 1.8F, SoundType.STONE).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> TRINITITE = block("trinitite", () -> new Block(props(MapColor.COLOR_GREEN, 1.2F, SoundType.GLASS).requiresCorrectToolForDrops()));
+    public static final RegistryObject<LayerBlock> ASH = block("ash", () -> new LayerBlock(props(MapColor.COLOR_GRAY, 0.1F, SoundType.SAND).replaceable().forceSolidOff()));
+    public static final RegistryObject<LayerBlock> RUBBLE = block("rubble", () -> new LayerBlock(props(MapColor.STONE, 0.6F, SoundType.GRAVEL).replaceable().forceSolidOff()));
+
+    // ---- weapons ----------------------------------------------------------------------------
+    public static final Map<String, RegistryObject<BombItem>> WEAPONS = new LinkedHashMap<>();
+
+    static {
+        for (Weapon w : Weapon.LIST) {
+            WEAPONS.put(w.id(), ITEMS.register(w.id(), () -> new BombItem(new Item.Properties().stacksTo(1), w)));
+        }
+    }
+
+    /** the Davy Crockett M28: about 150 m/s, 2 km range */
+    public static final RegistryObject<LauncherItem> DAVY_CROCKETT = ITEMS.register("davy_crockett",
+            () -> new LauncherItem(new Item.Properties().stacksTo(1), 150, Weapon.M388));
+    /** the M65 Atomic Cannon (here as a hand-aimed piece): 625 m/s, 30 km range */
+    public static final RegistryObject<LauncherItem> ATOMIC_CANNON = ITEMS.register("atomic_cannon",
+            () -> new LauncherItem(new Item.Properties().stacksTo(1), 625, Weapon.W9, Weapon.W48));
+
+    public static final RegistryObject<EntityType<BombEntity>> BOMB = ENTITIES.register("bomb",
+            () -> EntityType.Builder.<BombEntity>of(BombEntity::new, MobCategory.MISC).sized(0.8F, 0.8F).clientTrackingRange(16).updateInterval(1)
+                    .build(GroundZero.MODID + ":bomb"));
+    public static final RegistryObject<EntityType<FlashShadowEntity>> FLASH_SHADOW = ENTITIES.register("flash_shadow",
+            () -> EntityType.Builder.<FlashShadowEntity>of(FlashShadowEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(10)
+                    .updateInterval(200).noSummon().build(GroundZero.MODID + ":flash_shadow"));
+
+    // ---- sound: the boom arrives late, at the speed of the shock ---------------------------------
+    public static final RegistryObject<SoundEvent> BOOM_NEAR = sound("boom_near");
+    public static final RegistryObject<SoundEvent> BOOM_FAR = sound("boom_far");
+    public static final RegistryObject<SoundEvent> BLAST_WIND = sound("blast_wind");
+    public static final RegistryObject<SoundEvent> RUMBLE = sound("rumble");
+    public static final RegistryObject<SoundEvent> SWITCH = sound("switch");
+
+    private static RegistryObject<SoundEvent> sound(String name) {
+        ResourceLocation id = GroundZero.id(name);
+        return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(id));
+    }
+
+    static {
+        TABS.register("weapons", () -> CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup." + GroundZero.MODID + ".weapons"))
+                .icon(() -> new ItemStack(WEAPONS.get("little_boy").get()))
+                .displayItems((params, out) -> {
+                    for (RegistryObject<BombItem> i : WEAPONS.values()) out.accept(i.get());
+                    out.accept(DAVY_CROCKETT.get());
+                    out.accept(ATOMIC_CANNON.get());
+                    for (RegistryObject<? extends Block> b : TAB_BLOCKS) out.accept(b.get());
+                })
+                .build());
+    }
+
+    public static void register(IEventBus bus) {
+        BLOCKS.register(bus);
+        ITEMS.register(bus);
+        ENTITIES.register(bus);
+        SOUNDS.register(bus);
+        TABS.register(bus);
+    }
+
+    public static Item weaponItem(Weapon w) {
+        return WEAPONS.get(w.id()).get();
+    }
+}

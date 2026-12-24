@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "groundzero:vaporized",
+    "groundzero:thermal_flash",
+    "groundzero:overpressure"
+  ]
+}

@@ -3,7 +3,7 @@ bevelled edges lit from the top left, no per-pixel salt-and-pepper noise."""
 import math, random, os
 from PIL import Image
 
-T = 'src/main/resources/assets/groundzero/textures/block'
+T = 'common/resources/assets/groundzero/textures/block'
 os.makedirs(T, exist_ok=True)
 
 

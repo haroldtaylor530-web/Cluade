@@ -2,9 +2,11 @@
 import json, math, os, random
 from PIL import Image, ImageDraw
 
-R = 'src/main/resources'
-A = f'{R}/assets/groundzero'
+R = 'neoforge-26.4/src/main/resources'
+A = 'common/resources/assets/groundzero'
 D = f'{R}/data/groundzero'
+R120 = 'forge-1.20.1/src/main/resources'
+D120 = f'{R120}/data/groundzero'
 
 
 def w(path, obj):
@@ -128,6 +130,10 @@ for b in simple:
     w(f'{A}/models/block/{b}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'groundzero:block/{b}'}})
     w(f'{A}/blockstates/{b}.json', {'variants': {'': {'model': f'groundzero:block/{b}'}}})
     w(f'{A}/items/{b}.json', {'model': {'type': 'minecraft:model', 'model': f'groundzero:block/{b}'}})
+    w(f'{A}/models/item/{b}.json', {'parent': f'groundzero:block/{b}'})
+w(f'{A}/models/item/charred_log.json', {'parent': 'groundzero:block/charred_log'})
+w(f'{A}/models/item/ash.json', {'parent': 'groundzero:block/ash_height2'})
+w(f'{A}/models/item/rubble.json', {'parent': 'groundzero:block/rubble_height2'})
 w(f'{A}/models/block/charred_log.json', {'parent': 'minecraft:block/cube_column', 'textures': {'end': 'groundzero:block/charred_log_top', 'side': 'groundzero:block/charred_log'}})
 w(f'{A}/models/block/charred_log_horizontal.json', {'parent': 'minecraft:block/cube_column_horizontal', 'textures': {'end': 'groundzero:block/charred_log_top', 'side': 'groundzero:block/charred_log'}})
 w(f'{A}/blockstates/charred_log.json', {'variants': {
@@ -153,6 +159,8 @@ for b in ('ash', 'rubble'):
 for b in simple + ['charred_log']:
     w(f'{D}/loot_table/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': f'groundzero:{b}'}],
                                                                           'condition': {'type': 'minecraft:survives_explosion'}}]})
+    w(f'{D120}/loot_tables/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': f'groundzero:{b}'}],
+                                                                              'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
 
 # ---- weapon icons, drawn from the same outlines as the 3D models ----------------------------------
 shapes = json.load(open(f'{A}/shapes.json'))
@@ -220,7 +228,12 @@ for wid, s in shapes.items():
     w(f'{A}/models/item/{wid}.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': f'groundzero:item/{wid}'}})
     w(f'{A}/items/{wid}.json', {'model': {'type': 'minecraft:model', 'model': f'groundzero:item/{wid}'}})
 
-# ---- data: damage types and their tags -------------------------------------------------------------
+# ---- data: damage types and their tags (same format on both versions) --------------------------------
+_w = w
+def w(path, obj):
+    _w(path, obj)
+    if path.startswith(R + '/data/'):
+        _w(path.replace(R, R120, 1), obj)
 w(f'{D}/damage_type/vaporized.json', {'message_id': 'groundzero.vaporized', 'exhaustion': 0.0, 'scaling': 'never', 'effects': 'burning'})
 w(f'{D}/damage_type/thermal_flash.json', {'message_id': 'groundzero.thermal_flash', 'exhaustion': 0.1, 'scaling': 'never', 'effects': 'burning'})
 w(f'{D}/damage_type/blast_wave.json', {'message_id': 'groundzero.blast_wave', 'exhaustion': 0.1, 'scaling': 'never'})
@@ -236,6 +249,7 @@ w(f'{MT}/bypasses_resistance.json', {'replace': False, 'values': ['groundzero:va
 # Corpse Decay: nothing is left of anything caught inside the fireball (only its shadow)
 w(f'{R}/data/corpsedecay/tags/damage_type/leaves_no_body.json', {'replace': False, 'values': ['groundzero:vaporized']})
 
+w = _w
 # ---- language ------------------------------------------------------------------------------------
 lang = {
     'itemGroup.groundzero.weapons': 'Ground Zero',
