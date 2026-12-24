@@ -46,6 +46,10 @@ public final class DeathHandler {
         return id == null || !Config.EXCLUDED.get().contains(id.toString());
     }
 
+    /** damage types that leave no body at all (data/corpsedecay/tags/damage_type/leaves_no_body.json) */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.damagesource.DamageType> LEAVES_NO_BODY = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.DAMAGE_TYPE, net.minecraft.resources.Identifier.fromNamespaceAndPath(CorpseDecay.MODID, "leaves_no_body"));
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDeath(LivingDeathEvent e) {
         LivingEntity mob = e.getEntity();
@@ -53,6 +57,8 @@ public final class DeathHandler {
         if (e.isCanceled()) return;
         if (mob.level().isClientSide() || !eligible(mob)) return;
         if (Config.ONLY_PLAYER_KILLS.get() && !(e.getSource().getEntity() instanceof Player)) return;
+        // other mods can mark deaths that leave nothing behind (Ground Zero: inside a fireball)
+        if (e.getSource().is(LEAVES_NO_BODY)) return;
         PENDING.put(mob, DeathSnapshot.of(mob, e.getSource()));
         if (VERBOSE) LOG.info("corpsedecay: {} died at {}", mob.getType(), mob.position());
     }
