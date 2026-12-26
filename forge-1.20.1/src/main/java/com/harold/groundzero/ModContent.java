@@ -74,6 +74,13 @@ public final class ModContent {
     public static final RegistryObject<LayerBlock> ASH = block("ash", () -> new LayerBlock(props(MapColor.COLOR_GRAY, 0.1F, SoundType.SAND).replaceable().forceSolidOff().randomTicks(), true));
     public static final RegistryObject<LayerBlock> RUBBLE = block("rubble", () -> new LayerBlock(props(MapColor.STONE, 0.6F, SoundType.GRAVEL).replaceable().forceSolidOff(), false));
 
+    /** Slotin's assembly, and what it becomes when the screwdriver slips (not in the creative tab) */
+    public static final RegistryObject<com.harold.groundzero.block.DemonCoreBlock> DEMON_CORE = block("demon_core",
+            () -> new com.harold.groundzero.block.DemonCoreBlock(props(MapColor.METAL, 1F, SoundType.METAL).noOcclusion(), false));
+    public static final RegistryObject<com.harold.groundzero.block.DemonCoreBlock> ACTIVE_DEMON_CORE = BLOCKS.register("active_demon_core",
+            () -> new com.harold.groundzero.block.DemonCoreBlock(props(MapColor.METAL, 1F, SoundType.METAL).noOcclusion(), true));
+    public static final RegistryObject<Item> ACTIVE_DEMON_CORE_ITEM = ITEMS.register("active_demon_core", () -> new BlockItem(ACTIVE_DEMON_CORE.get(), new Item.Properties()));
+
     // ---- weapons ----------------------------------------------------------------------------
     public static final Map<String, RegistryObject<BombItem>> WEAPONS = new LinkedHashMap<>();
 
@@ -90,7 +97,12 @@ public final class ModContent {
     public static final RegistryObject<LauncherItem> ATOMIC_CANNON = ITEMS.register("atomic_cannon",
             () -> new LauncherItem(new Item.Properties().stacksTo(1), 625, Weapon.W9, Weapon.W48));
 
-    public static final RegistryObject<Item> SCREWDRIVER = ITEMS.register("screwdriver", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> SCREWDRIVER = ITEMS.register("screwdriver", () -> new Item(new Item.Properties().stacksTo(1)) {
+        @Override
+        public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable net.minecraft.world.level.Level level, List<Component> tip, net.minecraft.world.item.TooltipFlag flag) {
+            tip.add(Component.translatable("item.groundzero.screwdriver.desc").withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+    });
     public static final RegistryObject<Item> PLUTONIUM_CORE = ITEMS.register("plutonium_core", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> BERYLLIUM_SHELL = ITEMS.register("beryllium_shell", () -> new Item(new Item.Properties().stacksTo(2)));
 

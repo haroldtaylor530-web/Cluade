@@ -41,6 +41,13 @@ public final class ModContent {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(GroundZero.MODID);
     private static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(GroundZero.MODID);
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, GroundZero.MODID);
+    /** Slotin's assembly, and what it becomes when the screwdriver slips (not in the creative tab) */
+    public static final DeferredHolder<Block, com.harold.groundzero.block.DemonCoreBlock> DEMON_CORE = block("demon_core",
+            p -> new com.harold.groundzero.block.DemonCoreBlock(p, false), () -> props(MapColor.METAL, 1F, BlockSoundSets.METAL).noOcclusion());
+    public static final DeferredHolder<Block, com.harold.groundzero.block.DemonCoreBlock> ACTIVE_DEMON_CORE = BLOCKS.registerBlock("active_demon_core",
+            p -> new com.harold.groundzero.block.DemonCoreBlock(p, true), () -> props(MapColor.METAL, 1F, BlockSoundSets.METAL).noOcclusion());
+    static { ITEMS.registerSimpleBlockItem(ACTIVE_DEMON_CORE); }
+
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, GroundZero.MODID);
 
     private static final DeferredRegister<net.minecraft.network.syncher.EntityDataSerializer<?>> SERIALIZERS =
@@ -110,7 +117,8 @@ public final class ModContent {
     public static final DeferredItem<com.harold.groundzero.item.LauncherItem> ATOMIC_CANNON = ITEMS.registerItem("atomic_cannon",
             p -> new com.harold.groundzero.item.LauncherItem(p, 625, Weapon.W9, Weapon.W48), p -> p.stacksTo(1));
 
-    public static final DeferredItem<Item> SCREWDRIVER = ITEMS.registerItem("screwdriver", Item::new, p -> p.stacksTo(1));
+    public static final DeferredItem<Item> SCREWDRIVER = ITEMS.registerItem("screwdriver", Item::new, p -> p.stacksTo(1).component(net.minecraft.core.component.DataComponents.LORE,
+            new net.minecraft.world.item.component.ItemLore(List.of(Component.translatable("item.groundzero.screwdriver.desc").withStyle(net.minecraft.ChatFormatting.GRAY)))));
     public static final DeferredItem<Item> PLUTONIUM_CORE = ITEMS.registerItem("plutonium_core", Item::new, p -> p.stacksTo(1));
     public static final DeferredItem<Item> BERYLLIUM_SHELL = ITEMS.registerItem("beryllium_shell", Item::new, p -> p.stacksTo(2));
 

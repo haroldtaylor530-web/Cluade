@@ -1,0 +1,24 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " B ",
+  "SC ",
+  " B "
+ ],
+ "key": {
+  "B": {
+   "item": "groundzero:beryllium_shell"
+  },
+  "C": {
+   "item": "groundzero:plutonium_core"
+  },
+  "S": {
+   "item": "groundzero:screwdriver"
+  }
+ },
+ "result": {
+  "item": "groundzero:demon_core",
+  "count": 1
+ }
+}
