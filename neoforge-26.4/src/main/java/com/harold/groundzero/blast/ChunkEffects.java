@@ -255,7 +255,14 @@ public final class ChunkEffects {
             if (!was.is(Blocks.BEDROCK)) {
                 BlockState lining;
                 if (Materials.isSand(was) || Materials.isSand(level.getBlockState(p.above()))) {
-                    lining = f < 0.55 ? ModContent.TRINITITE.get().defaultBlockState() : Blocks.SAND.defaultBlockState();
+                    // at Trinity the whole crater was glazed green: line the floor and the step below
+                    // it, so the sides of the steps show glass too, not raw sand
+                    lining = ModContent.TRINITITE.get().defaultBlockState();
+                    BlockPos under = p.below();
+                    if (Materials.isSand(level.getBlockState(under))) {
+                        level.setBlock(under, lining, FLAGS);
+                        changed++;
+                    }
                 } else if (was.is(BlockTags.BASE_STONE_OVERWORLD)) {
                     lining = f < 0.55 ? ModContent.SCORCHED_STONE.get().defaultBlockState()
                             : (rand.nextFloat() < 0.5F ? Blocks.COBBLESTONE.defaultBlockState() : Blocks.GRAVEL.defaultBlockState());
@@ -271,12 +278,14 @@ public final class ChunkEffects {
             double lip = depth * 0.22 * (1 - (f - 1) / 0.6);
             int h = (int) Math.round(lip + rand.nextFloat() * 1.5);
             int ground = top;
+            boolean sandy = false;
             // clear what stood there first
             for (int y = top; y > top - SCAN; y--) {
                 BlockState s = level.getBlockState(p.set(x, y, z));
                 if (s.isAir()) continue;
                 if (Materials.terrain(s)) {
                     ground = y;
+                    sandy = Materials.isSand(s);
                     break;
                 }
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
@@ -284,7 +293,7 @@ public final class ChunkEffects {
             }
             for (int i = 1; i <= h; i++) {
                 level.setBlock(p.set(x, ground + i, z), i == h ? ModContent.RUBBLE.get().defaultBlockState().setValue(LayerBlock.LAYERS, 8)
-                        : Blocks.COARSE_DIRT.defaultBlockState(), FLAGS);
+                        : (sandy ? Blocks.SAND : Blocks.COARSE_DIRT).defaultBlockState(), FLAGS);
                 changed++;
             }
         }
