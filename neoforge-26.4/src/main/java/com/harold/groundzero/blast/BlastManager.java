@@ -56,7 +56,7 @@ public final class BlastManager {
     private static final Logger LOG = LogUtils.getLogger();
 
     enum Stage {
-        THERMAL, BLAST, ASH, MOBS_FLASH, MOBS_SHOCK
+        THERMAL, BLAST, ASH, MOBS_FLASH, MOBS_SHOCK, COLLAPSE
     }
 
     record Job(long due, Blast blast, long chunk, Stage stage, int pass) {
@@ -309,7 +309,10 @@ public final class BlastManager {
                     // the flash always comes first
                     if (b.thermalDone.add(j.chunk)) thermalChunk(level, s, chunk, b, now);
                     if (b.blastDone.add(j.chunk)) {
-                        if (Config.BLOCK_DAMAGE.get()) ChunkEffects.blast(level, chunk, b, rand);
+                        if (Config.BLOCK_DAMAGE.get() && ChunkEffects.blast(level, chunk, b, rand) > 0) {
+                            // what lost its walls and columns comes down a moment after the shock
+                            s.queue.add(new Job(now + 30 + rand.nextInt(50), b, j.chunk, Stage.COLLAPSE, 0));
+                        }
                         // a chunk that loaded after the shock went by: its entities still get it
                         if (now > j.due + 10) s.queue.add(new Job(now + 1, b, j.chunk, Stage.MOBS_SHOCK, 0));
                     }
@@ -325,6 +328,7 @@ public final class BlastManager {
                                 new AABB(x0, level.getMinY(), z0, x0 + 16, level.getMaxY() + 1, z0 + 16)));
                     }
                 }
+                case COLLAPSE -> Collapse.run(level, chunk, b, rand);
                 case ASH -> {
                     if (b.ashDone.get(j.chunk) == j.pass) {
                         b.ashDone.put(j.chunk, (byte) (j.pass + 1));
