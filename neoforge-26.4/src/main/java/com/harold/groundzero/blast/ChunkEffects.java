@@ -43,11 +43,24 @@ public final class ChunkEffects {
         // reached: sand drawn up into it rained back down molten
         double fusedR = b.r.fireball() > b.height() ? Math.sqrt(b.r.fireball() * b.r.fireball() - b.height() * b.height()) * 1.45 : -1;
         // water the fireball touches boils away; the sea rushes back into the hole afterwards
+        double vapR = b.r.fireball() * 0.15;
         double wetR = b.r.fireball() > b.height() ? Math.sqrt(b.r.fireball() * b.r.fireball() - b.height() * b.height()) : -1;
         for (int lx = 0; lx < 16; lx++) {
             for (int lz = 0; lz < 16; lz++) {
                 int x = x0 + lx, z = z0 + lz;
                 double gr = b.groundRange(x + 0.5, z + 0.5);
+                if (gr < vapR) {
+                    // right under the burst, anything built (the shot tower, a building) is vaporised;
+                    // at Trinity only stumps of the tower's concrete footings were left
+                    int top0 = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, lx, lz);
+                    for (int y = top0; y >= (int) Math.floor(b.groundY); y--) {
+                        BlockState s0 = chunk.getBlockState(p.set(x, y, z));
+                        if (s0.isAir() || Materials.terrain(s0) || !s0.getFluidState().isEmpty()) continue;
+                        if (b.slant(x + 0.5, y + 0.5, z + 0.5) > vapR) continue;
+                        level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+                        changed++;
+                    }
+                }
                 if (gr < wetR) changed += evaporate(level, chunk, b, x, z, gr, wetR, p);
                 if (gr > b.r.burns() * 1.05) continue;
                 // the horizontal face pointing at the burst
