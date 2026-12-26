@@ -103,6 +103,12 @@ public final class ModContent {
             tip.add(Component.translatable("item.groundzero.screwdriver.desc").withStyle(net.minecraft.ChatFormatting.GRAY));
         }
     });
+    public static final RegistryObject<com.harold.groundzero.item.MeterItem> GEIGER_COUNTER = ITEMS.register("geiger_counter",
+            () -> new com.harold.groundzero.item.MeterItem(new Item.Properties().stacksTo(1), com.harold.groundzero.item.MeterItem.Kind.GEIGER));
+    public static final RegistryObject<com.harold.groundzero.item.MeterItem> SURVEY_METER = ITEMS.register("survey_meter",
+            () -> new com.harold.groundzero.item.MeterItem(new Item.Properties().stacksTo(1), com.harold.groundzero.item.MeterItem.Kind.SURVEY));
+    public static final RegistryObject<com.harold.groundzero.item.MeterItem> DOSIMETER = ITEMS.register("dosimeter",
+            () -> new com.harold.groundzero.item.MeterItem(new Item.Properties().stacksTo(1), com.harold.groundzero.item.MeterItem.Kind.DOSIMETER));
     public static final RegistryObject<Item> PLUTONIUM_CORE = ITEMS.register("plutonium_core", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> BERYLLIUM_SHELL = ITEMS.register("beryllium_shell", () -> new Item(new Item.Properties().stacksTo(2)));
 
@@ -119,6 +125,7 @@ public final class ModContent {
     public static final RegistryObject<SoundEvent> BLAST_WIND = sound("blast_wind");
     public static final RegistryObject<SoundEvent> RUMBLE = sound("rumble");
     public static final RegistryObject<SoundEvent> SWITCH = sound("switch");
+    public static final RegistryObject<SoundEvent> GEIGER_CLICK = sound("geiger_click");
 
     private static RegistryObject<SoundEvent> sound(String name) {
         ResourceLocation id = GroundZero.id(name);
@@ -133,6 +140,9 @@ public final class ModContent {
                     for (RegistryObject<BombItem> i : WEAPONS.values()) out.accept(i.get());
                     out.accept(DAVY_CROCKETT.get());
                     out.accept(ATOMIC_CANNON.get());
+                    out.accept(GEIGER_COUNTER.get());
+                    out.accept(SURVEY_METER.get());
+                    out.accept(DOSIMETER.get());
                     out.accept(SCREWDRIVER.get());
                     out.accept(PLUTONIUM_CORE.get());
                     out.accept(BERYLLIUM_SHELL.get());

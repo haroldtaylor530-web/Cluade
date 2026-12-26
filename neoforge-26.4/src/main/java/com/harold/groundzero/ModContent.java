@@ -119,6 +119,15 @@ public final class ModContent {
 
     public static final DeferredItem<Item> SCREWDRIVER = ITEMS.registerItem("screwdriver", Item::new, p -> p.stacksTo(1).component(net.minecraft.core.component.DataComponents.LORE,
             new net.minecraft.world.item.component.ItemLore(List.of(Component.translatable("item.groundzero.screwdriver.desc").withStyle(net.minecraft.ChatFormatting.GRAY)))));
+    public static final DeferredItem<com.harold.groundzero.item.MeterItem> GEIGER_COUNTER = ITEMS.registerItem("geiger_counter",
+            p -> new com.harold.groundzero.item.MeterItem(p, com.harold.groundzero.item.MeterItem.Kind.GEIGER), p -> p.stacksTo(1).component(net.minecraft.core.component.DataComponents.LORE,
+            new net.minecraft.world.item.component.ItemLore(List.of(Component.translatable("item.groundzero.geiger_counter.desc").withStyle(net.minecraft.ChatFormatting.GRAY)))));
+    public static final DeferredItem<com.harold.groundzero.item.MeterItem> SURVEY_METER = ITEMS.registerItem("survey_meter",
+            p -> new com.harold.groundzero.item.MeterItem(p, com.harold.groundzero.item.MeterItem.Kind.SURVEY), p -> p.stacksTo(1).component(net.minecraft.core.component.DataComponents.LORE,
+            new net.minecraft.world.item.component.ItemLore(List.of(Component.translatable("item.groundzero.survey_meter.desc").withStyle(net.minecraft.ChatFormatting.GRAY)))));
+    public static final DeferredItem<com.harold.groundzero.item.MeterItem> DOSIMETER = ITEMS.registerItem("dosimeter",
+            p -> new com.harold.groundzero.item.MeterItem(p, com.harold.groundzero.item.MeterItem.Kind.DOSIMETER), p -> p.stacksTo(1).component(net.minecraft.core.component.DataComponents.LORE,
+            new net.minecraft.world.item.component.ItemLore(List.of(Component.translatable("item.groundzero.dosimeter.desc").withStyle(net.minecraft.ChatFormatting.GRAY)))));
     public static final DeferredItem<Item> PLUTONIUM_CORE = ITEMS.registerItem("plutonium_core", Item::new, p -> p.stacksTo(1));
     public static final DeferredItem<Item> BERYLLIUM_SHELL = ITEMS.registerItem("beryllium_shell", Item::new, p -> p.stacksTo(2));
 
@@ -133,6 +142,7 @@ public final class ModContent {
     public static final DeferredHolder<SoundEvent, SoundEvent> BLAST_WIND = sound("blast_wind");
     public static final DeferredHolder<SoundEvent, SoundEvent> RUMBLE = sound("rumble");
     public static final DeferredHolder<SoundEvent, SoundEvent> SWITCH = sound("switch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GEIGER_CLICK = sound("geiger_click");
 
     private static DeferredHolder<SoundEvent, SoundEvent> sound(String name) {
         Identifier id = GroundZero.id(name);
@@ -147,6 +157,9 @@ public final class ModContent {
                     for (DeferredItem<BombItem> i : WEAPONS.values()) out.accept(i.get());
                     out.accept(DAVY_CROCKETT.get());
                     out.accept(ATOMIC_CANNON.get());
+                    out.accept(GEIGER_COUNTER.get());
+                    out.accept(SURVEY_METER.get());
+                    out.accept(DOSIMETER.get());
                     out.accept(SCREWDRIVER.get());
                     out.accept(PLUTONIUM_CORE.get());
                     out.accept(BERYLLIUM_SHELL.get());

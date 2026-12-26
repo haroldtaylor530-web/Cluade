@@ -148,6 +148,8 @@ public final class BlastManager {
                 vaporize(level, e, b);
                 continue;
             }
+            // the burst of neutrons and gamma rays, which goes through walls the heat cannot
+            if (e instanceof LivingEntity irradiated && irradiated.isAlive()) com.harold.groundzero.rad.RadiationManager.prompt(level, irradiated, b);
             double q = Physics.fluence(b.kt, slant);
             if (q < 4) continue;
             if (!(e instanceof LivingEntity mob) || !mob.isAlive()) {
@@ -250,8 +252,9 @@ public final class BlastManager {
         // nearest point of the chunk to ground zero
         double nx = net.minecraft.util.Mth.clamp(b.x, cx * 16, cx * 16 + 16), nz = net.minecraft.util.Mth.clamp(b.z, cz * 16, cz * 16 + 16);
         double gr = b.groundRange(nx, nz);
-        if (gr > b.r.reach() + 24 && gr > b.r.crater() * 1.6 + 24) return;
-        if (!b.thermalDone.contains(chunk) && gr <= Math.max(b.r.burns() * 1.3, b.r.fireball() * 1.5) + 24) s.queue.add(new Job(now, b, chunk, Stage.THERMAL, 0));
+        double rad = com.harold.groundzero.rad.RadiationManager.promptReach(b.kt);
+        if (gr > b.r.reach() + 24 && gr > b.r.crater() * 1.6 + 24 && gr > rad + 24) return;
+        if (!b.thermalDone.contains(chunk) && gr <= Math.max(Math.max(b.r.burns() * 1.3, b.r.fireball() * 1.5), rad) + 24) s.queue.add(new Job(now, b, chunk, Stage.THERMAL, 0));
         if (!b.blastDone.contains(chunk)) {
             long due = Math.max(now, b.t0 + (long) b.arrivalTicks(gr));
             s.queue.add(new Job(due, b, chunk, Stage.BLAST, 0));

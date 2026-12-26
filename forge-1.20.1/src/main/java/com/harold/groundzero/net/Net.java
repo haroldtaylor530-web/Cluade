@@ -78,6 +78,22 @@ public final class Net {
         }
     }
 
+    /** Dose rate where the player stands (Sv/h) and the dose they have taken (Sv), for the meters. */
+    public record MeterMsg(double rate, double dose) {
+        void write(FriendlyByteBuf buf) {
+            buf.writeDouble(rate);
+            buf.writeDouble(dose);
+        }
+
+        static MeterMsg read(FriendlyByteBuf buf) {
+            return new MeterMsg(buf.readDouble(), buf.readDouble());
+        }
+    }
+
+    public static void sendMeter(ServerPlayer p, double rate, double dose) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> p), new MeterMsg(rate, dose));
+    }
+
     public static void register() {
         int i = 0;
         CHANNEL.registerMessage(i++, BlastMsg.class, BlastMsg::write, BlastMsg::read, (m, ctx) -> {
@@ -86,6 +102,10 @@ public final class Net {
         });
         CHANNEL.registerMessage(i++, PanelMsg.class, PanelMsg::write, PanelMsg::read, (m, ctx) -> {
             ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.harold.groundzero.client.ClientNet.panel(m)));
+            ctx.get().setPacketHandled(true);
+        });
+        CHANNEL.registerMessage(i++, MeterMsg.class, MeterMsg::write, MeterMsg::read, (m, ctx) -> {
+            ctx.get().enqueueWork(() -> DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> com.harold.groundzero.client.ClientRadiation.meter(m.rate(), m.dose())));
             ctx.get().setPacketHandled(true);
         });
         CHANNEL.registerMessage(i++, SetFuzeMsg.class, SetFuzeMsg::write, SetFuzeMsg::read, Net::setFuze);

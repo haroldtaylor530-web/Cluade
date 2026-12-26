@@ -21,7 +21,10 @@ public final class ClientSetup {
         });
         modBus.addListener((RegisterGuiOverlaysEvent e) -> e.registerAboveAll("flash", (gui, g, partial, w, h) -> ClientBlasts.hud(g, partial)));
         MinecraftForge.EVENT_BUS.addListener((TickEvent.ClientTickEvent e) -> {
-            if (e.phase == TickEvent.Phase.END) ClientBlasts.tick();
+            if (e.phase == TickEvent.Phase.END) {
+                ClientBlasts.tick();
+                ClientRadiation.tick();
+            }
         });
         MinecraftForge.EVENT_BUS.addListener(CloudRenderer::submit);
         MinecraftForge.EVENT_BUS.addListener((ViewportEvent.ComputeCameraAngles e) -> {

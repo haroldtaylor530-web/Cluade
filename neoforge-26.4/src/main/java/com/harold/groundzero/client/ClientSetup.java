@@ -31,7 +31,10 @@ public final class ClientSetup {
         modBus.addListener((RegisterHudLayersEvent e) -> e.registerAboveAll(GroundZero.id("flash"), ClientBlasts::hud));
         modBus.addListener((AddClientReloadListenersEvent e) -> e.addListener(GroundZero.id("weapon_models"),
                 (ResourceManagerReloadListener) rm -> WeaponModels.clear()));
-        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> ClientBlasts.tick());
+        NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> {
+            ClientBlasts.tick();
+            ClientRadiation.tick();
+        });
         NeoForge.EVENT_BUS.addListener(CloudRenderer::submit);
         NeoForge.EVENT_BUS.addListener((ViewportEvent.ComputeCameraAngles e) -> {
             float s = ClientBlasts.shake((float) e.getPartialTick());

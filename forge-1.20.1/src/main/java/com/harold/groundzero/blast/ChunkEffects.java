@@ -39,11 +39,16 @@ public final class ChunkEffects {
         int x0 = chunk.getPos().getMinBlockX(), z0 = chunk.getPos().getMinBlockZ();
         BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
         Vec3 burst = b.burst();
-        double fusedR = b.r.fireball() > b.height() ? Math.sqrt(b.r.fireball() * b.r.fireball() - b.height() * b.height()) * 0.8 : -1;
+        // at Trinity the green glass covered the desert out to about 350 m, further than the fireball itself
+        // reached: sand drawn up into it rained back down molten
+        double fusedR = b.r.fireball() > b.height() ? Math.sqrt(b.r.fireball() * b.r.fireball() - b.height() * b.height()) * 1.45 : -1;
+        // water the fireball touches boils away; the sea rushes back into the hole afterwards
+        double wetR = b.r.fireball() > b.height() ? Math.sqrt(b.r.fireball() * b.r.fireball() - b.height() * b.height()) : -1;
         for (int lx = 0; lx < 16; lx++) {
             for (int lz = 0; lz < 16; lz++) {
                 int x = x0 + lx, z = z0 + lz;
                 double gr = b.groundRange(x + 0.5, z + 0.5);
+                if (gr < wetR) changed += evaporate(level, chunk, b, x, z, gr, wetR, p);
                 if (gr > b.r.burns() * 1.05) continue;
                 // the horizontal face pointing at the burst
                 double dx = b.x - (x + 0.5), dz = b.z - (z + 0.5);
@@ -103,6 +108,36 @@ public final class ChunkEffects {
             }
         }
         return changed;
+    }
+
+    /** Boils off the water, ice and snow in one column where the fireball sat on it. */
+    private static int evaporate(ServerLevel level, LevelChunk chunk, Blast b, int x, int z, double gr, double wetR, BlockPos.MutableBlockPos p) {
+        int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x & 15, z & 15);
+        // the depth boiled away: several metres under the middle of a big fireball, little at its edge
+        double depth = 2 + (Physics.craterDepth(b.r.crater()) + b.r.fireball() * 0.05) * (1 - (gr / wetR) * (gr / wetR));
+        int n = 0;
+        for (int y = top; y > top - depth - 1 && y > level.getMinBuildHeight(); y--) {
+            BlockState s = chunk.getBlockState(p.set(x, y, z));
+            if (s.isAir()) continue;
+            if (b.slant(x + 0.5, y + 0.5, z + 0.5) > b.r.fireball()) break;
+            if (s.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
+                if (s.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED)) {
+                    level.setBlock(p, s.setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED, false), FLAGS);
+                } else {
+                    level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+                }
+                n++;
+            } else if (s.is(net.minecraft.tags.BlockTags.ICE) || s.is(net.minecraft.tags.BlockTags.SNOW) || s.is(Blocks.SNOW)) {
+                level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+                n++;
+            } else {
+                break;
+            }
+        }
+        if (n > 0 && (x & 3) == 0 && (z & 3) == 0) {
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, x + 0.5, top + 1, z + 0.5, 3, 1.5, 1, 1.5, 0.05);
+        }
+        return n;
     }
 
     // ---- the shock -----------------------------------------------------------------------------------

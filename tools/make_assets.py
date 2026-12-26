@@ -244,14 +244,15 @@ w(f'{D}/damage_type/vaporized.json', {'message_id': 'groundzero.vaporized', 'exh
 w(f'{D}/damage_type/thermal_flash.json', {'message_id': 'groundzero.thermal_flash', 'exhaustion': 0.1, 'scaling': 'never', 'effects': 'burning'})
 w(f'{D}/damage_type/blast_wave.json', {'message_id': 'groundzero.blast_wave', 'exhaustion': 0.1, 'scaling': 'never'})
 w(f'{D}/damage_type/overpressure.json', {'message_id': 'groundzero.overpressure', 'exhaustion': 0.1, 'scaling': 'never'})
+w(f'{D}/damage_type/radiation.json', {'message_id': 'groundzero.radiation', 'exhaustion': 0.0, 'scaling': 'never'})
 MT = f'{R}/data/minecraft/tags/damage_type'
 w(f'{MT}/is_fire.json', {'replace': False, 'values': ['groundzero:thermal_flash', 'groundzero:vaporized']})
 w(f'{MT}/is_explosion.json', {'replace': False, 'values': ['groundzero:overpressure', 'groundzero:blast_wave']})
-w(f'{MT}/bypasses_armor.json', {'replace': False, 'values': ['groundzero:vaporized', 'groundzero:thermal_flash', 'groundzero:overpressure']})
-w(f'{MT}/bypasses_shield.json', {'replace': False, 'values': ['groundzero:vaporized', 'groundzero:thermal_flash', 'groundzero:overpressure', 'groundzero:blast_wave']})
-w(f'{MT}/bypasses_cooldown.json', {'replace': False, 'values': ['groundzero:vaporized', 'groundzero:thermal_flash', 'groundzero:overpressure', 'groundzero:blast_wave']})
-w(f'{MT}/bypasses_enchantments.json', {'replace': False, 'values': ['groundzero:vaporized']})
-w(f'{MT}/bypasses_resistance.json', {'replace': False, 'values': ['groundzero:vaporized']})
+w(f'{MT}/bypasses_armor.json', {'replace': False, 'values': ['groundzero:radiation', 'groundzero:vaporized', 'groundzero:thermal_flash', 'groundzero:overpressure']})
+w(f'{MT}/bypasses_shield.json', {'replace': False, 'values': ['groundzero:radiation', 'groundzero:vaporized', 'groundzero:thermal_flash', 'groundzero:overpressure', 'groundzero:blast_wave']})
+w(f'{MT}/bypasses_cooldown.json', {'replace': False, 'values': ['groundzero:radiation', 'groundzero:vaporized', 'groundzero:thermal_flash', 'groundzero:overpressure', 'groundzero:blast_wave']})
+w(f'{MT}/bypasses_enchantments.json', {'replace': False, 'values': ['groundzero:radiation', 'groundzero:vaporized']})
+w(f'{MT}/bypasses_resistance.json', {'replace': False, 'values': ['groundzero:radiation', 'groundzero:vaporized']})
 # Corpse Decay: nothing is left of anything caught inside the fireball (only its shadow)
 w(f'{R}/data/corpsedecay/tags/damage_type/leaves_no_body.json', {'replace': False, 'values': ['groundzero:vaporized']})
 
@@ -287,6 +288,14 @@ lang = {
     'death.attack.groundzero.thermal_flash': '%1$s was burned by the flash',
     'death.attack.groundzero.blast_wave': '%1$s was thrown by the blast',
     'death.attack.groundzero.overpressure': '%1$s was crushed by the shockwave',
+    'death.attack.groundzero.radiation': '%1$s died of radiation sickness',
+    'subtitles.groundzero.geiger': 'Geiger counter clicks',
+    'item.groundzero.geiger_counter': 'Geiger Counter (CD V-700)',
+    'item.groundzero.geiger_counter.desc': 'Clicks for every count. Reads to 50 mR/h; jams in heavy fallout.',
+    'item.groundzero.survey_meter': 'Survey Meter (CD V-715)',
+    'item.groundzero.survey_meter.desc': 'Ion chamber, 0-500 R/h. The one to trust after an attack.',
+    'item.groundzero.dosimeter': 'Pocket Dosimeter (CD V-742)',
+    'item.groundzero.dosimeter.desc': 'Shows the total dose you have taken, 0-200 R.',
     'subtitles.groundzero.boom': 'Nuclear detonation',
     'subtitles.groundzero.wind': 'Blast wind',
     'subtitles.groundzero.rumble': 'Rumbling',
@@ -327,3 +336,4 @@ lang['item.groundzero.atomic_cannon'] = 'M65 Atomic Cannon'
 w(f'{A}/lang/en_us.json', lang)
 exec(open('tools/textures.py').read())
 exec(open('tools/make_demon_core.py').read())
+exec(open('tools/make_radiation.py').read())

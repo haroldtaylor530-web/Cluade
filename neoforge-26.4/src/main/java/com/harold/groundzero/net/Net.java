@@ -78,10 +78,29 @@ public final class Net {
         }
     }
 
+    /** Dose rate where the player stands (Sv/h) and the dose they have taken (Sv), for the meters. */
+    public record MeterMsg(double rate, double dose) implements CustomPacketPayload {
+        public static final Type<MeterMsg> TYPE = new Type<>(GroundZero.id("meter"));
+        public static final StreamCodec<RegistryFriendlyByteBuf, MeterMsg> CODEC = StreamCodec.of((buf, m) -> {
+            buf.writeDouble(m.rate);
+            buf.writeDouble(m.dose);
+        }, buf -> new MeterMsg(buf.readDouble(), buf.readDouble()));
+
+        @Override
+        public Type<? extends CustomPacketPayload> type() {
+            return TYPE;
+        }
+    }
+
+    public static void sendMeter(ServerPlayer p, double rate, double dose) {
+        PacketDistributor.sendToPlayer(p, new MeterMsg(rate, dose));
+    }
+
     public static void register(RegisterPayloadHandlersEvent e) {
         var r = e.registrar("1");
         r.playToClient(BlastMsg.TYPE, BlastMsg.CODEC, (m, ctx) -> com.harold.groundzero.client.ClientNet.blast(m));
         r.playToClient(PanelMsg.TYPE, PanelMsg.CODEC, (m, ctx) -> com.harold.groundzero.client.ClientNet.panel(m));
+        r.playToClient(MeterMsg.TYPE, MeterMsg.CODEC, (m, ctx) -> com.harold.groundzero.client.ClientRadiation.meter(m.rate(), m.dose()));
         r.playToServer(SetFuzeMsg.TYPE, SetFuzeMsg.CODEC, Net::setFuze);
     }
 

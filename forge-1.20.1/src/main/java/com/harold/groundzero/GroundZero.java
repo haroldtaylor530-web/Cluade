@@ -32,7 +32,13 @@ public final class GroundZero {
         ModContent.register(modBus);
         Net.register();
         MinecraftForge.EVENT_BUS.addListener((TickEvent.LevelTickEvent e) -> {
-            if (e.phase == TickEvent.Phase.END && e.level instanceof ServerLevel sl) BlastManager.tick(sl);
+            if (e.phase == TickEvent.Phase.END && e.level instanceof ServerLevel sl) {
+                BlastManager.tick(sl);
+                com.harold.groundzero.rad.RadiationManager.tick(sl);
+            }
+        });
+        MinecraftForge.EVENT_BUS.addListener((net.minecraftforge.event.entity.EntityJoinLevelEvent e) -> {
+            if (!e.getLevel().isClientSide && e.getEntity() instanceof net.minecraft.world.entity.LivingEntity le) com.harold.groundzero.rad.RadiationManager.joined(le);
         });
         MinecraftForge.EVENT_BUS.addListener((ChunkEvent.Load e) -> {
             if (e.getLevel() instanceof ServerLevel sl) BlastManager.chunkLoaded(sl, e.getChunk().getPos());

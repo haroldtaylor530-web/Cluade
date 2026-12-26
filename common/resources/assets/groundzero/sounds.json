@@ -28,5 +28,11 @@
       "groundzero:switch"
     ],
     "subtitle": "subtitles.groundzero.switch"
+  },
+  "geiger_click": {
+    "sounds": [
+      "groundzero:geiger_click"
+    ],
+    "subtitle": "subtitles.groundzero.geiger"
   }
 }

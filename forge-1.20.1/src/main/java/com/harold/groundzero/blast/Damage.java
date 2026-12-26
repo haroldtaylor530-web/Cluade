@@ -23,6 +23,9 @@ public final class Damage {
     /** overpressure close in */
     public static final ResourceKey<DamageType> OVERPRESSURE = key("overpressure");
 
+    /** acute radiation syndrome; the body is left (Corpse Decay keeps it) */
+    public static final ResourceKey<DamageType> RADIATION = key("radiation");
+
     private static ResourceKey<DamageType> key(String name) {
         return ResourceKey.create(Registries.DAMAGE_TYPE, GroundZero.id(name));
     }
