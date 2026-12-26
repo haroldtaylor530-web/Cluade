@@ -70,8 +70,12 @@ public final class ChunkEffects {
                         double slant = toBurst.length();
                         double cos = !covered ? Math.max(toBurst.y / slant, 0.0) : Math.abs(side.getAxis() == Direction.Axis.X ? toBurst.x : toBurst.z) / slant;
                         cos = Math.max(cos, 0.25); // rough surfaces catch heat at any angle
+                        // under the fireball's footprint the ground was engulfed, and molten sand rained
+                        // back over it: no shadow, no grazing angle
+                        boolean engulfed = gr < fusedR && !covered;
+                        if (engulfed) cos = 1;
                         double q = Physics.fluence(b.kt, slant) * cos;
-                        if (q >= 4 && Sight.clear(level, face, burst)) {
+                        if (q >= 4 && (engulfed || Sight.clear(level, face, burst))) {
                             BlockState n = Materials.heat(s, q, gr < fusedR, (int) (Mth.getSeed(x, y, z) ^ b.id));
                             if (n != null && n.is(ModContent.TRINITITE_LAYER.get())) {
                                 // the crust lies on the sand rather than replacing it
@@ -252,7 +256,8 @@ public final class ChunkEffects {
             // fireball sat; soil and rock are left as baked earth and broken rock
             p.set(x, floor, z);
             BlockState was = level.getBlockState(p);
-            if (!was.is(Blocks.BEDROCK)) {
+            // only line ground that is there (the bowl never hangs in the air)
+            if (!was.is(Blocks.BEDROCK) && !was.isAir()) {
                 BlockState lining;
                 if (Materials.isSand(was) || Materials.isSand(level.getBlockState(p.above()))) {
                     // at Trinity the whole crater was glazed green: line the floor and the step below

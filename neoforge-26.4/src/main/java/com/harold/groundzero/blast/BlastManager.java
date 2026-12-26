@@ -36,6 +36,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -112,7 +113,15 @@ public final class BlastManager {
         BlockPos p = BlockPos.containing(at);
         // the ground under the burst decides airburst or ground burst: load that one chunk if need be
         level.getChunk(p.getX() >> 4, p.getZ() >> 4);
-        return level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ());
+        int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ());
+        // the ground is the land (or water) itself, not a shot tower, a building or a bomb stand on it:
+        // a bomb on a 30 m tower, like Trinity's, is a burst 30 m up
+        BlockPos.MutableBlockPos m = new BlockPos.MutableBlockPos(p.getX(), Math.min(top, p.getY() + 1) - 1, p.getZ());
+        for (int i = 0; i < 256 && m.getY() > level.getMinY(); i++, m.move(0, -1, 0)) {
+            BlockState s = level.getBlockState(m);
+            if (Materials.terrain(s) || !s.getFluidState().isEmpty()) return m.getY() + 1;
+        }
+        return top;
     }
 
     // ---- the flash: instant, out to where it can still burn skin -------------------------------------
