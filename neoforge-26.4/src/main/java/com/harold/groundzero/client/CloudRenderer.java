@@ -99,7 +99,11 @@ public final class CloudRenderer {
             double d = Math.sqrt(rx * rx + ry * ry + rz * rz);
             double k = 1;
             if (d > maxD) k = maxD * (1 + 0.08 * Math.log(d / maxD)) / d;
-            float[] f = {(float) (rx * k), (float) (ry * k), (float) (rz * k), (float) (p.size * k), p.r, p.g, p.b, p.a, p.spin, (float) d};
+            // a puff fades out as the camera gets close to it or inside it, so a big billboard never
+            // shows the hard edge where it cuts through the ground (soft particles)
+            float near = (float) Math.max(0, Math.min(1, (d - p.size * 0.35) / (p.size * 1.4)));
+            if (near <= 0.01F) continue;
+            float[] f = {(float) (rx * k), (float) (ry * k), (float) (rz * k), (float) (p.size * k), p.r, p.g, p.b, p.a * near, p.spin, (float) d};
             (p.glow ? glow : smoke).add(f);
         }
         // far to near, so the soft edges blend properly
@@ -199,10 +203,11 @@ public final class CloudRenderer {
                     double reach = Math.min(b.r.psi5() * 0.5, Math.max(rf * 1.5, rm * 1.2));
                     double rad = reach * Math.min(1, arrive / (reach / 300 + 1)) * (0.4 + 0.6 * Math.sqrt(s.u));
                     double phi = s.v * Math.PI * 2;
-                    double x = gx + rad * Math.cos(phi), z = gz + rad * Math.sin(phi), y = gy + s.w * rf * 0.45;
+                    double sz = reach * 0.16 * s.s;
+                    double x = gx + rad * Math.cos(phi), z = gz + rad * Math.sin(phi), y = gy + sz * 0.6 + s.w * rf * 0.45;
                     float a = alpha * (float) Math.max(0, 1 - arrive / (rise * 0.4));
                     if (a <= 0.01) continue;
-                    out.add(dust(x, y, z, reach * 0.16 * s.s, 0.5, a));
+                    out.add(dust(x, y, z, sz, 0.5, a));
                 }
             }
         }
