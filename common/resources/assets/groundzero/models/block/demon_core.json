@@ -1,10 +1,10 @@
 {
  "textures": {
-  "0": "groundzero:item/plutonium_core",
-  "1": "groundzero:item/beryllium_shell",
-  "2": "groundzero:item/screwdriver_handle",
-  "3": "groundzero:item/screwdriver_driver",
-  "particle": "groundzero:item/beryllium_shell"
+  "0": "groundzero:block/plutonium_core",
+  "1": "groundzero:block/beryllium_shell",
+  "2": "groundzero:block/screwdriver_handle",
+  "3": "groundzero:block/screwdriver_driver",
+  "particle": "groundzero:block/beryllium_shell"
  },
  "display": {
   "gui": {

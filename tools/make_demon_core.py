@@ -1,6 +1,10 @@
 """Demon core block models, built from haroldtaylor530-web's Blockbench parts. Run from the repo root."""
 import json, os
 A = 'common/resources/assets/groundzero'
+import shutil
+# block models may only use the block atlas (26.4 rejects item textures in them)
+for _t in ('plutonium_core', 'beryllium_shell', 'screwdriver_handle', 'screwdriver_driver'):
+    shutil.copy(f'{A}/textures/item/{_t}.png', f'{A}/textures/block/{_t}.png')
 R = 'neoforge-26.4/src/main/resources'; R120 = 'forge-1.20.1/src/main/resources'
 U = '/mnt/user-data/uploads/'
 def w(p, o):
@@ -28,8 +32,8 @@ def screwdriver(dx, dy, dz):
         if f[1] == t[1]: faces = {d: faces[d] for d in ('up', 'down')}          # the flat blade
         out.append({'from': [r(v) for v in f], 'to': [r(v) for v in t], 'faces': faces})
     return out
-TEX = {'0': 'groundzero:item/plutonium_core', '1': 'groundzero:item/beryllium_shell', '2': 'groundzero:item/screwdriver_handle',
-       '3': 'groundzero:item/screwdriver_driver', 'particle': 'groundzero:item/beryllium_shell'}
+TEX = {'0': 'groundzero:block/plutonium_core', '1': 'groundzero:block/beryllium_shell', '2': 'groundzero:block/screwdriver_handle',
+       '3': 'groundzero:block/screwdriver_driver', 'particle': 'groundzero:block/beryllium_shell'}
 DISP = {'gui': {'rotation': [30, 225, 0], 'translation': [0, 2, 0], 'scale': [2.4]*3},
         'ground': {'rotation': [0, 0, 0], 'translation': [0, 3, 0], 'scale': [0.8]*3},
         'fixed': {'rotation': [0, 0, 0], 'translation': [0, 0, 0], 'scale': [1.5]*3},
