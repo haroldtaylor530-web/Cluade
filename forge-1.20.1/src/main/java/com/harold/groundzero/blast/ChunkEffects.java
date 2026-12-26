@@ -311,6 +311,10 @@ public final class ChunkEffects {
                 p.set(x, top, z);
                 BlockState s = level.getBlockState(p);
                 if (!s.getFluidState().isEmpty()) continue;
+                // ash is what burned: thick where there were plants and buildings, only a light
+                // wind-blown dusting over bare sand and rock, which have nothing to burn
+                if (!s.is(ModContent.ASH.get()) && (Materials.isSand(s) || s.is(ModContent.TRINITITE_LAYER.get()) || s.is(ModContent.TRINITITE.get())
+                        || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(Blocks.GRAVEL)) && rand.nextFloat() > 0.06F) continue;
                 if (!s.is(ModContent.ASH.get())) p.move(0, 1, 0);
                 changed += pile(level, p, ModContent.ASH.get(), 1 + (q > 60 && rand.nextFloat() < 0.5F ? 1 : 0));
             }
