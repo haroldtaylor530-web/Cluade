@@ -55,8 +55,8 @@ public final class Materials {
     public static BlockState heat(BlockState s, double q, boolean fused, int seed) {
         if (s.isAir() || q < 4) return null;
         if (fused && q > 200) {
-            // trinitite is fused quartz sand: only sand (and sandstone) melts into it
-            if (isSand(s)) return ModContent.TRINITITE.get().defaultBlockState();
+            // trinitite is fused quartz sand: a thin glassy crust forms on top of sand (placed above it)
+            if (isSand(s)) return ModContent.TRINITITE_LAYER.get().defaultBlockState().setValue(net.minecraft.world.level.block.SnowLayerBlock.LAYERS, 1);
         }
         // plants, flowers, snow: gone in an instant
         if (s.is(Blocks.SNOW)) return q >= 4 ? Blocks.AIR.defaultBlockState() : null;

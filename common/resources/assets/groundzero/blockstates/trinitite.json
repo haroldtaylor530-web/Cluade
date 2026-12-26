@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "groundzero:block/trinitite"
-    }
+    "": [
+      {
+        "model": "groundzero:block/trinitite"
+      },
+      {
+        "model": "groundzero:block/trinitite",
+        "y": 90
+      },
+      {
+        "model": "groundzero:block/trinitite",
+        "y": 180
+      },
+      {
+        "model": "groundzero:block/trinitite",
+        "y": 270
+      }
+    ]
   }
 }

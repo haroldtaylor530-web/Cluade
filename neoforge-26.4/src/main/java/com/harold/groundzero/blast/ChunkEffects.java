@@ -68,7 +68,14 @@ public final class ChunkEffects {
                         double q = Physics.fluence(b.kt, slant) * cos;
                         if (q >= 4 && Sight.clear(level, face, burst)) {
                             BlockState n = Materials.heat(s, q, gr < fusedR, (int) (Mth.getSeed(x, y, z) ^ b.id));
-                            if (n != null && n != s) {
+                            if (n != null && n.is(ModContent.TRINITITE_LAYER.get())) {
+                                // the crust lies on the sand rather than replacing it
+                                BlockPos up = p.above();
+                                if (!covered && level.getBlockState(up).isAir()) {
+                                    level.setBlock(up, n, FLAGS);
+                                    changed++;
+                                }
+                            } else if (n != null && n != s) {
                                 if (n.is(Blocks.FIRE)) {
                                     if (fires < 6) {
                                         fires++;

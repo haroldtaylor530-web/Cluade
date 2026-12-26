@@ -126,14 +126,20 @@ save(cobble(15, (118, 112, 104)), f'{T}/rubble.png')
 
 simple = ['scorched_earth', 'charred_planks', 'scorched_stone', 'scorched_cobblestone', 'scorched_stone_bricks', 'scorched_bricks',
           'scorched_concrete', 'trinitite']
+# ground-like blocks get a random rotation per block, as vanilla grass, dirt and sand do, so the
+# pattern never visibly repeats
+ROTATE = {'scorched_earth', 'scorched_stone', 'trinitite', 'scorched_concrete'}
+def spun(model):
+    return [{'model': model}, {'model': model, 'y': 90}, {'model': model, 'y': 180}, {'model': model, 'y': 270}]
 for b in simple:
     w(f'{A}/models/block/{b}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'groundzero:block/{b}'}})
-    w(f'{A}/blockstates/{b}.json', {'variants': {'': {'model': f'groundzero:block/{b}'}}})
+    w(f'{A}/blockstates/{b}.json', {'variants': {'': spun(f'groundzero:block/{b}') if b in ROTATE else {'model': f'groundzero:block/{b}'}}})
     w(f'{A}/items/{b}.json', {'model': {'type': 'minecraft:model', 'model': f'groundzero:block/{b}'}})
     w(f'{A}/models/item/{b}.json', {'parent': f'groundzero:block/{b}'})
 w(f'{A}/models/item/charred_log.json', {'parent': 'groundzero:block/charred_log'})
 w(f'{A}/models/item/ash.json', {'parent': 'groundzero:block/ash_height2'})
 w(f'{A}/models/item/rubble.json', {'parent': 'groundzero:block/rubble_height2'})
+w(f'{A}/models/item/trinitite_layer.json', {'parent': 'groundzero:block/trinitite_layer_height2'})
 w(f'{A}/models/block/charred_log.json', {'parent': 'minecraft:block/cube_column', 'textures': {'end': 'groundzero:block/charred_log_top', 'side': 'groundzero:block/charred_log'}})
 w(f'{A}/models/block/charred_log_horizontal.json', {'parent': 'minecraft:block/cube_column_horizontal', 'textures': {'end': 'groundzero:block/charred_log_top', 'side': 'groundzero:block/charred_log'}})
 w(f'{A}/blockstates/charred_log.json', {'variants': {
@@ -141,22 +147,22 @@ w(f'{A}/blockstates/charred_log.json', {'variants': {
     'axis=y': {'model': 'groundzero:block/charred_log'},
     'axis=z': {'model': 'groundzero:block/charred_log_horizontal', 'x': 90}}})
 w(f'{A}/items/charred_log.json', {'model': {'type': 'minecraft:model', 'model': 'groundzero:block/charred_log'}})
-for b in ('ash', 'rubble'):
+for b in ('ash', 'rubble', 'trinitite_layer'):
     variants = {}
     for n in range(1, 9):
         h = n * 2
         if n < 8:
             w(f'{A}/models/block/{b}_height{h}.json', {'parent': f'minecraft:block/snow_height{h}',
                                                      'textures': {'particle': f'groundzero:block/{b}', 'texture': f'groundzero:block/{b}'}})
-            variants[f'layers={n}'] = {'model': f'groundzero:block/{b}_height{h}'}
+            variants[f'layers={n}'] = spun(f'groundzero:block/{b}_height{h}')
         else:
             w(f'{A}/models/block/{b}_block.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'groundzero:block/{b}'}})
-            variants['layers=8'] = {'model': f'groundzero:block/{b}_block'}
+            variants['layers=8'] = spun(f'groundzero:block/{b}_block')
     w(f'{A}/blockstates/{b}.json', {'variants': variants})
     w(f'{A}/items/{b}.json', {'model': {'type': 'minecraft:model', 'model': f'groundzero:block/{b}_height2'}})
 
 # loot: blocks drop themselves; ash and rubble drop nothing
-for b in simple + ['charred_log']:
+for b in simple + ['charred_log', 'trinitite_layer']:
     w(f'{D}/loot_table/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': f'groundzero:{b}'}],
                                                                           'condition': {'type': 'minecraft:survives_explosion'}}]})
     w(f'{D120}/loot_tables/blocks/{b}.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': f'groundzero:{b}'}],
@@ -254,7 +260,7 @@ for folder, root in (('block', R), ('blocks', R120)):
     T_ = f'{root}/data/minecraft/tags/{folder}/mineable'
     _w(f'{T_}/shovel.json', {'replace': False, 'values': ['groundzero:ash', 'groundzero:rubble', 'groundzero:scorched_earth']})
     _w(f'{T_}/pickaxe.json', {'replace': False, 'values': ['groundzero:scorched_stone', 'groundzero:scorched_cobblestone', 'groundzero:scorched_stone_bricks',
-                                                          'groundzero:scorched_bricks', 'groundzero:scorched_concrete', 'groundzero:trinitite']})
+                                                          'groundzero:scorched_bricks', 'groundzero:scorched_concrete', 'groundzero:trinitite', 'groundzero:trinitite_layer']})
     _w(f'{T_}/axe.json', {'replace': False, 'values': ['groundzero:charred_log', 'groundzero:charred_planks']})
 w = _w
 # ---- language ------------------------------------------------------------------------------------
@@ -272,6 +278,7 @@ lang = {
     'block.groundzero.scorched_concrete': 'Scorched Concrete',
     'block.groundzero.trinitite': 'Trinitite',
     'block.groundzero.ash': 'Ash',
+    'block.groundzero.trinitite_layer': 'Trinitite Layer',
     'block.groundzero.rubble': 'Rubble',
     'death.attack.groundzero.vaporized': '%1$s was vaporized in the fireball',
     'death.attack.groundzero.thermal_flash': '%1$s was burned by the flash',

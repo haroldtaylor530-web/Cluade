@@ -1,28 +1,140 @@
 {
   "variants": {
-    "layers=1": {
-      "model": "groundzero:block/rubble_height2"
-    },
-    "layers=2": {
-      "model": "groundzero:block/rubble_height4"
-    },
-    "layers=3": {
-      "model": "groundzero:block/rubble_height6"
-    },
-    "layers=4": {
-      "model": "groundzero:block/rubble_height8"
-    },
-    "layers=5": {
-      "model": "groundzero:block/rubble_height10"
-    },
-    "layers=6": {
-      "model": "groundzero:block/rubble_height12"
-    },
-    "layers=7": {
-      "model": "groundzero:block/rubble_height14"
-    },
-    "layers=8": {
-      "model": "groundzero:block/rubble_block"
-    }
+    "layers=1": [
+      {
+        "model": "groundzero:block/rubble_height2"
+      },
+      {
+        "model": "groundzero:block/rubble_height2",
+        "y": 90
+      },
+      {
+        "model": "groundzero:block/rubble_height2",
+        "y": 180
+      },
+      {
+        "model": "groundzero:block/rubble_height2",
+        "y": 270
+      }
+    ],
+    "layers=2": [
+      {
+        "model": "groundzero:block/rubble_height4"
+      },
+      {
+        "model": "groundzero:block/rubble_height4",
+        "y": 90
+      },
+      {
+        "model": "groundzero:block/rubble_height4",
+        "y": 180
+      },
+      {
+        "model": "groundzero:block/rubble_height4",
+        "y": 270
+      }
+    ],
+    "layers=3": [
+      {
+        "model": "groundzero:block/rubble_height6"
+      },
+      {
+        "model": "groundzero:block/rubble_height6",
+        "y": 90
+      },
+      {
+        "model": "groundzero:block/rubble_height6",
+        "y": 180
+      },
+      {
+        "model": "groundzero:block/rubble_height6",
+        "y": 270
+      }
+    ],
+    "layers=4": [
+      {
+        "model": "groundzero:block/rubble_height8"
+      },
+      {
+        "model": "groundzero:block/rubble_height8",
+        "y": 90
+      },
+      {
+        "model": "groundzero:block/rubble_height8",
+        "y": 180
+      },
+      {
+        "model": "groundzero:block/rubble_height8",
+        "y": 270
+      }
+    ],
+    "layers=5": [
+      {
+        "model": "groundzero:block/rubble_height10"
+      },
+      {
+        "model": "groundzero:block/rubble_height10",
+        "y": 90
+      },
+      {
+        "model": "groundzero:block/rubble_height10",
+        "y": 180
+      },
+      {
+        "model": "groundzero:block/rubble_height10",
+        "y": 270
+      }
+    ],
+    "layers=6": [
+      {
+        "model": "groundzero:block/rubble_height12"
+      },
+      {
+        "model": "groundzero:block/rubble_height12",
+        "y": 90
+      },
+      {
+        "model": "groundzero:block/rubble_height12",
+        "y": 180
+      },
+      {
+        "model": "groundzero:block/rubble_height12",
+        "y": 270
+      }
+    ],
+    "layers=7": [
+      {
+        "model": "groundzero:block/rubble_height14"
+      },
+      {
+        "model": "groundzero:block/rubble_height14",
+        "y": 90
+      },
+      {
+        "model": "groundzero:block/rubble_height14",
+        "y": 180
+      },
+      {
+        "model": "groundzero:block/rubble_height14",
+        "y": 270
+      }
+    ],
+    "layers=8": [
+      {
+        "model": "groundzero:block/rubble_block"
+      },
+      {
+        "model": "groundzero:block/rubble_block",
+        "y": 90
+      },
+      {
+        "model": "groundzero:block/rubble_block",
+        "y": 180
+      },
+      {
+        "model": "groundzero:block/rubble_block",
+        "y": 270
+      }
+    ]
   }
 }

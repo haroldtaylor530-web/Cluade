@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "groundzero:block/scorched_earth"
-    }
+    "": [
+      {
+        "model": "groundzero:block/scorched_earth"
+      },
+      {
+        "model": "groundzero:block/scorched_earth",
+        "y": 90
+      },
+      {
+        "model": "groundzero:block/scorched_earth",
+        "y": 180
+      },
+      {
+        "model": "groundzero:block/scorched_earth",
+        "y": 270
+      }
+    ]
   }
 }

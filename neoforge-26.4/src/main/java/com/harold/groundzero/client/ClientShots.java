@@ -260,6 +260,11 @@ public final class ClientShots {
         t += 80;
         at(t, () -> server(() -> {
             ground.put("crater", groundAt(cx, cz));
+            // a patch of desert sand inside the fireball's footprint, to fuse into trinitite
+            int gy = g("crater");
+            for (int x = cx + 125; x <= cx + 150; x++) for (int z = cz - 12; z <= cz + 12; z++) {
+                for (int y = gy - 3; y < gy; y++) set(x, y, z, Blocks.SAND.defaultBlockState());
+            }
             BlastManager.detonate(level(), new Vec3(cx + 0.5, g("crater") + 1, cz + 0.5), 15, Weapon.W9);
         }));
         // wait for the cloud to lift off the crater
@@ -270,6 +275,9 @@ public final class ClientShots {
         at(t + 2, () -> lookAt(cx - 95, g("crater") + 12, cz, cx, g("crater") - 15, cz));
         t += 120;
         at(t, () -> shot("41_crater_rim"));
+        at(t + 2, () -> lookAt(cx + 122, g("crater") + 4, cz - 8, cx + 140, g("crater") - 1, cz));
+        t += 120;
+        at(t, () -> shot("42_trinitite_on_sand"));
         at(t + 5, () -> {
             LOG.info("CLIENTTEST DONE");
             Minecraft.getInstance().stop();

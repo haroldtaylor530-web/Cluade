@@ -68,6 +68,9 @@ public final class ModContent {
     public static final RegistryObject<Block> SCORCHED_BRICKS = block("scorched_bricks", () -> new Block(props(MapColor.COLOR_BROWN, 2F, SoundType.STONE).requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> SCORCHED_CONCRETE = block("scorched_concrete", () -> new Block(props(MapColor.COLOR_GRAY, 1.8F, SoundType.STONE).requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> TRINITITE = block("trinitite", () -> new Block(props(MapColor.COLOR_GREEN, 1.2F, SoundType.GLASS).requiresCorrectToolForDrops()));
+    /** the thin glassy crust left on sand where the fireball touched it, as at Trinity */
+    public static final RegistryObject<LayerBlock> TRINITITE_LAYER = block("trinitite_layer",
+            () -> new LayerBlock(props(MapColor.SAND, 0.4F, SoundType.GLASS).replaceable().forceSolidOff(), false));
     public static final RegistryObject<LayerBlock> ASH = block("ash", () -> new LayerBlock(props(MapColor.COLOR_GRAY, 0.1F, SoundType.SAND).replaceable().forceSolidOff().randomTicks(), true));
     public static final RegistryObject<LayerBlock> RUBBLE = block("rubble", () -> new LayerBlock(props(MapColor.STONE, 0.6F, SoundType.GRAVEL).replaceable().forceSolidOff(), false));
 
