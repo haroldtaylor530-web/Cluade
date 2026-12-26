@@ -292,16 +292,18 @@ public final class ChunkEffects {
                 changed++;
             }
         } else {
-            // the lip: thrown-out earth, highest at the rim
-            double lip = depth * 0.22 * (1 - (f - 1) / 0.6);
-            int h = (int) Math.round(lip + rand.nextFloat() * 1.5);
-            int ground = top;
+            // the lip: thrown-out earth, a low mound highest at the rim and thinning outwards
+            double lip = depth * 0.12 * Math.pow(Math.max(0, 1 - (f - 1) / 0.6), 1.5);
+            int h = (int) Math.round(lip + rand.nextFloat() * 0.8);
+            // everything standing here is swept away down to the natural ground: buildings however tall
+            // (stone and terracotta in a wall are not ground), and hills well above the burst point
+            int ground = Integer.MIN_VALUE;
             boolean sandy = false;
-            // clear what stood there first
-            for (int y = top; y > top - SCAN; y--) {
+            int lowest = Math.max(level.getMinBuildHeight() + 1, (int) Math.floor(b.groundY) - 40);
+            for (int y = top; y >= lowest; y--) {
                 BlockState s = level.getBlockState(p.set(x, y, z));
                 if (s.isAir()) continue;
-                if (Materials.terrain(s)) {
+                if (!s.getFluidState().isEmpty() || (Materials.terrain(s) && y <= b.groundY + 12)) {
                     ground = y;
                     sandy = Materials.isSand(s);
                     break;
@@ -309,8 +311,9 @@ public final class ChunkEffects {
                 level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
                 changed++;
             }
+            if (ground == Integer.MIN_VALUE) return changed;
             for (int i = 1; i <= h; i++) {
-                level.setBlock(p.set(x, ground + i, z), i == h ? ModContent.RUBBLE.get().defaultBlockState().setValue(LayerBlock.LAYERS, 8)
+                level.setBlock(p.set(x, ground + i, z), i == h ? ModContent.RUBBLE.get().defaultBlockState().setValue(LayerBlock.LAYERS, 3 + rand.nextInt(5))
                         : (sandy ? Blocks.SAND : Blocks.COARSE_DIRT).defaultBlockState(), FLAGS);
                 changed++;
             }
