@@ -110,6 +110,8 @@ public final class ModContent {
     public static final DeferredItem<com.harold.groundzero.item.LauncherItem> ATOMIC_CANNON = ITEMS.registerItem("atomic_cannon",
             p -> new com.harold.groundzero.item.LauncherItem(p, 625, Weapon.W9, Weapon.W48), p -> p.stacksTo(1));
 
+    public static final DeferredItem<Item> SCREWDRIVER = ITEMS.registerItem("screwdriver", Item::new, p -> p.stacksTo(1));
+
     public static final DeferredHolder<EntityType<?>, EntityType<BombEntity>> BOMB = ENTITIES.registerEntityType("bomb",
             BombEntity::new, MobCategory.MISC, b -> b.sized(0.8F, 0.8F).clientTrackingRange(16).updateInterval(1));
     public static final DeferredHolder<EntityType<?>, EntityType<FlashShadowEntity>> FLASH_SHADOW = ENTITIES.registerEntityType("flash_shadow",
@@ -135,6 +137,7 @@ public final class ModContent {
                     for (DeferredItem<BombItem> i : WEAPONS.values()) out.accept(i.get());
                     out.accept(DAVY_CROCKETT.get());
                     out.accept(ATOMIC_CANNON.get());
+                    out.accept(SCREWDRIVER.get());
                     for (DeferredHolder<Block, ? extends Block> b : TAB_BLOCKS) out.accept(b.get());
                 })
                 .build());

@@ -262,7 +262,7 @@ public final class ClientShots {
             ground.put("crater", groundAt(cx, cz));
             // a patch of desert sand inside the fireball's footprint, to fuse into trinitite
             int gy = g("crater");
-            for (int x = cx + 125; x <= cx + 150; x++) for (int z = cz - 12; z <= cz + 12; z++) {
+            for (int x = cx + 137; x <= cx + 152; x++) for (int z = cz - 12; z <= cz + 12; z++) {
                 for (int y = gy - 3; y < gy; y++) set(x, y, z, Blocks.SAND.defaultBlockState());
             }
             BlastManager.detonate(level(), new Vec3(cx + 0.5, g("crater") + 1, cz + 0.5), 15, Weapon.W9);
@@ -275,7 +275,14 @@ public final class ClientShots {
         at(t + 2, () -> lookAt(cx - 95, g("crater") + 12, cz, cx, g("crater") - 15, cz));
         t += 120;
         at(t, () -> shot("41_crater_rim"));
-        at(t + 2, () -> lookAt(cx + 122, g("crater") + 4, cz - 8, cx + 140, g("crater") - 1, cz));
+        at(t + 2, () -> server(() -> {
+            // brush off the ash to see the crust
+            for (int x = cx + 130; x <= cx + 160; x++) for (int z = cz - 14; z <= cz + 14; z++) for (int y = g("crater") - 4; y <= g("crater") + 4; y++) {
+                BlockPos p = new BlockPos(x, y, z);
+                if (level().getBlockState(p).is(com.harold.groundzero.ModContent.ASH.get())) level().setBlockAndUpdate(p, Blocks.AIR.defaultBlockState());
+            }
+            lookAt(cx + 156, g("crater") + 3, cz - 8, cx + 144, g("crater") - 1, cz);
+        }));
         t += 120;
         at(t, () -> shot("42_trinitite_on_sand"));
         at(t + 5, () -> {

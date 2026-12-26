@@ -279,6 +279,7 @@ lang = {
     'block.groundzero.trinitite': 'Trinitite',
     'block.groundzero.ash': 'Ash',
     'block.groundzero.trinitite_layer': 'Trinitite Layer',
+    'item.groundzero.screwdriver': 'Screwdriver',
     'block.groundzero.rubble': 'Rubble',
     'death.attack.groundzero.vaporized': '%1$s was vaporized in the fireball',
     'death.attack.groundzero.thermal_flash': '%1$s was burned by the flash',

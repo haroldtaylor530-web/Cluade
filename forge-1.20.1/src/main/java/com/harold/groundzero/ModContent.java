@@ -90,6 +90,8 @@ public final class ModContent {
     public static final RegistryObject<LauncherItem> ATOMIC_CANNON = ITEMS.register("atomic_cannon",
             () -> new LauncherItem(new Item.Properties().stacksTo(1), 625, Weapon.W9, Weapon.W48));
 
+    public static final RegistryObject<Item> SCREWDRIVER = ITEMS.register("screwdriver", () -> new Item(new Item.Properties().stacksTo(1)));
+
     public static final RegistryObject<EntityType<BombEntity>> BOMB = ENTITIES.register("bomb",
             () -> EntityType.Builder.<BombEntity>of(BombEntity::new, MobCategory.MISC).sized(0.8F, 0.8F).clientTrackingRange(16).updateInterval(1)
                     .build(GroundZero.MODID + ":bomb"));
@@ -117,6 +119,7 @@ public final class ModContent {
                     for (RegistryObject<BombItem> i : WEAPONS.values()) out.accept(i.get());
                     out.accept(DAVY_CROCKETT.get());
                     out.accept(ATOMIC_CANNON.get());
+                    out.accept(SCREWDRIVER.get());
                     for (RegistryObject<? extends Block> b : TAB_BLOCKS) out.accept(b.get());
                 })
                 .build());
