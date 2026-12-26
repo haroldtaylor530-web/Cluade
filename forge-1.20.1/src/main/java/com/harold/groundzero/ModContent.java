@@ -91,6 +91,8 @@ public final class ModContent {
             () -> new LauncherItem(new Item.Properties().stacksTo(1), 625, Weapon.W9, Weapon.W48));
 
     public static final RegistryObject<Item> SCREWDRIVER = ITEMS.register("screwdriver", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> PLUTONIUM_CORE = ITEMS.register("plutonium_core", () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> BERYLLIUM_SHELL = ITEMS.register("beryllium_shell", () -> new Item(new Item.Properties().stacksTo(2)));
 
     public static final RegistryObject<EntityType<BombEntity>> BOMB = ENTITIES.register("bomb",
             () -> EntityType.Builder.<BombEntity>of(BombEntity::new, MobCategory.MISC).sized(0.8F, 0.8F).clientTrackingRange(16).updateInterval(1)
@@ -120,6 +122,8 @@ public final class ModContent {
                     out.accept(DAVY_CROCKETT.get());
                     out.accept(ATOMIC_CANNON.get());
                     out.accept(SCREWDRIVER.get());
+                    out.accept(PLUTONIUM_CORE.get());
+                    out.accept(BERYLLIUM_SHELL.get());
                     for (RegistryObject<? extends Block> b : TAB_BLOCKS) out.accept(b.get());
                 })
                 .build());

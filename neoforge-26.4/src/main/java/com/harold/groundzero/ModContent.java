@@ -111,6 +111,8 @@ public final class ModContent {
             p -> new com.harold.groundzero.item.LauncherItem(p, 625, Weapon.W9, Weapon.W48), p -> p.stacksTo(1));
 
     public static final DeferredItem<Item> SCREWDRIVER = ITEMS.registerItem("screwdriver", Item::new, p -> p.stacksTo(1));
+    public static final DeferredItem<Item> PLUTONIUM_CORE = ITEMS.registerItem("plutonium_core", Item::new, p -> p.stacksTo(1));
+    public static final DeferredItem<Item> BERYLLIUM_SHELL = ITEMS.registerItem("beryllium_shell", Item::new, p -> p.stacksTo(2));
 
     public static final DeferredHolder<EntityType<?>, EntityType<BombEntity>> BOMB = ENTITIES.registerEntityType("bomb",
             BombEntity::new, MobCategory.MISC, b -> b.sized(0.8F, 0.8F).clientTrackingRange(16).updateInterval(1));
@@ -138,6 +140,8 @@ public final class ModContent {
                     out.accept(DAVY_CROCKETT.get());
                     out.accept(ATOMIC_CANNON.get());
                     out.accept(SCREWDRIVER.get());
+                    out.accept(PLUTONIUM_CORE.get());
+                    out.accept(BERYLLIUM_SHELL.get());
                     for (DeferredHolder<Block, ? extends Block> b : TAB_BLOCKS) out.accept(b.get());
                 })
                 .build());
