@@ -41,12 +41,6 @@ public final class ModContent {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(GroundZero.MODID);
     private static final DeferredRegister.Entities ENTITIES = DeferredRegister.createEntities(GroundZero.MODID);
     private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, GroundZero.MODID);
-    /** Slotin's assembly, and what it becomes when the screwdriver slips (not in the creative tab) */
-    public static final DeferredHolder<Block, com.harold.groundzero.block.DemonCoreBlock> DEMON_CORE = block("demon_core",
-            p -> new com.harold.groundzero.block.DemonCoreBlock(p, false), () -> props(MapColor.METAL, 1F, BlockSoundSets.METAL).noOcclusion());
-    public static final DeferredHolder<Block, com.harold.groundzero.block.DemonCoreBlock> ACTIVE_DEMON_CORE = BLOCKS.registerBlock("active_demon_core",
-            p -> new com.harold.groundzero.block.DemonCoreBlock(p, true), () -> props(MapColor.METAL, 1F, BlockSoundSets.METAL).noOcclusion());
-    static { ITEMS.registerSimpleBlockItem(ACTIVE_DEMON_CORE); }
 
     private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, GroundZero.MODID);
 
@@ -100,6 +94,13 @@ public final class ModContent {
             () -> props(MapColor.COLOR_GRAY, 0.1F, BlockSoundSets.SAND).replaceable().forceSolidOff().randomTicks());
     public static final DeferredHolder<Block, LayerBlock> RUBBLE = block("rubble", p -> new LayerBlock(p, false),
             () -> props(MapColor.STONE, 0.6F, BlockSoundSets.GRAVEL).replaceable().forceSolidOff());
+
+    /** Slotin's assembly, and what it becomes when the screwdriver slips (not in the creative tab) */
+    public static final DeferredHolder<Block, com.harold.groundzero.block.DemonCoreBlock> DEMON_CORE = block("demon_core",
+            p -> new com.harold.groundzero.block.DemonCoreBlock(p, false), () -> props(MapColor.METAL, 1F, BlockSoundSets.METAL).noOcclusion());
+    public static final DeferredHolder<Block, com.harold.groundzero.block.DemonCoreBlock> ACTIVE_DEMON_CORE = BLOCKS.registerBlock("active_demon_core",
+            p -> new com.harold.groundzero.block.DemonCoreBlock(p, true), () -> props(MapColor.METAL, 1F, BlockSoundSets.METAL).noOcclusion());
+    static { ITEMS.registerSimpleBlockItem(ACTIVE_DEMON_CORE); }
 
     // ---- weapons ----------------------------------------------------------------------------
     public static final Map<String, DeferredItem<BombItem>> WEAPONS = new LinkedHashMap<>();
