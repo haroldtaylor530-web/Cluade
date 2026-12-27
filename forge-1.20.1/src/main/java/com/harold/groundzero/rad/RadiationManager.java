@@ -50,6 +50,7 @@ public final class RadiationManager {
 
     /** Adds a dose (Sv) to a body. */
     public static void addDose(ServerLevel level, LivingEntity e, double sv) {
+        if (!com.harold.groundzero.Config.get(com.harold.groundzero.Config.RADIATION)) return;
         if (sv <= 0 || immune(e) || !e.isAlive()) return;
         CompoundTag t = e.getPersistentData();
         double before = t.getDouble(DOSE), after = before + sv;
@@ -89,6 +90,7 @@ public final class RadiationManager {
 
     /** Fallout dose rate in the open at a point (Sv/h), from every burst in the level that touched the ground. */
     public static double falloutAt(ServerLevel level, double x, double z) {
+        if (!com.harold.groundzero.Config.get(com.harold.groundzero.Config.FALLOUT)) return 0;
         double sum = 0;
         long now = level.getGameTime();
         for (Blast b : BlastManager.blasts(level)) {

@@ -328,11 +328,13 @@ public final class BlastManager {
                                 new AABB(x0, level.getMinY(), z0, x0 + 16, level.getMaxY() + 1, z0 + 16)));
                     }
                 }
-                case COLLAPSE -> Collapse.run(level, chunk, b, rand);
+                case COLLAPSE -> {
+                    if (Config.COLLAPSE.get()) Collapse.run(level, chunk, b, rand);
+                }
                 case ASH -> {
                     if (b.ashDone.get(j.chunk) == j.pass) {
                         b.ashDone.put(j.chunk, (byte) (j.pass + 1));
-                        if (Config.BLOCK_DAMAGE.get()) ChunkEffects.ash(level, chunk, b, rand, j.pass);
+                        if (Config.BLOCK_DAMAGE.get() && Config.ASH.get()) ChunkEffects.ash(level, chunk, b, rand, j.pass);
                     }
                 }
             }

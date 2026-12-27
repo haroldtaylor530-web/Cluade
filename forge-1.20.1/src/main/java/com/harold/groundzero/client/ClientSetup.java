@@ -15,6 +15,8 @@ public final class ClientSetup {
     }
 
     public static void init(IEventBus modBus) {
+        net.minecraftforge.fml.ModLoadingContext.get().registerExtensionPoint(net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory.class,
+                () -> new net.minecraftforge.client.ConfigScreenHandler.ConfigScreenFactory((mc, parent) -> new com.harold.groundzero.client.config.GroundZeroConfigScreen(parent)));
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerEntityRenderer(ModContent.BOMB.get(), BombRenderer::new);
             e.registerEntityRenderer(ModContent.FLASH_SHADOW.get(), ShadowRenderer::new);

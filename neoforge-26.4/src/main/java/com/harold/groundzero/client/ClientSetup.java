@@ -27,6 +27,8 @@ public final class ClientSetup {
     }
 
     public static void init(IEventBus modBus, ModContainer container) {
+        container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
+                (net.neoforged.neoforge.client.gui.IConfigScreenFactory) (mod, parent) -> new com.harold.groundzero.client.config.GroundZeroConfigScreen(parent));
         RENDERERS.register(modBus);
         modBus.addListener((RegisterHudLayersEvent e) -> e.registerAboveAll(GroundZero.id("flash"), ClientBlasts::hud));
         modBus.addListener((AddClientReloadListenersEvent e) -> e.addListener(GroundZero.id("weapon_models"),

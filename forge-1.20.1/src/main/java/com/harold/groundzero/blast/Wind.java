@@ -61,7 +61,15 @@ public final class Wind {
      * a high cloud travels faster than the breeze a player feels.
      */
     public static double[] at(Level level, double x, double y, double z) {
+        double k = com.harold.groundzero.Config.get(com.harold.groundzero.Config.WIND_STRENGTH);
+        double[] w = raw(level, x, y, z);
+        return new double[]{w[0] * k, w[1] * k};
+    }
+
+    private static double[] raw(Level level, double x, double y, double z) {
         double aloft = 1 + Math.min(Math.max(y - 64, 0), 12000) / 4000.0;
+        // turned off: the old steady breeze from the west
+        if (!com.harold.groundzero.Config.get(com.harold.groundzero.Config.WEATHER_WIND)) return new double[]{3 * aloft, 0};
         initW2();
         if (w2Angle != null) {
             try {
@@ -84,6 +92,7 @@ public final class Wind {
 
     /** How hard it is raining (or snowing) at a point, 0 to 1. Rain and snow scrub dust out of the air. */
     public static double rain(Level level, double x, double y, double z) {
+        if (!com.harold.groundzero.Config.get(com.harold.groundzero.Config.WEATHER_WIND)) return 0;
         initW2();
         if (w2Precip != null) {
             try {
