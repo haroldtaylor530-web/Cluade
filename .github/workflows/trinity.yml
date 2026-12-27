@@ -40,8 +40,10 @@ jobs:
           timeout 900 ./gradlew runServer -Pgenworld -Prundir=run-map 2>&1 | tail -3 || true
           git fetch -q --depth 1 origin trinity-terrain
           git show FETCH_HEAD:trinity-terrain.zip > /tmp/terrain.zip
-          (cd "run-map/Trinity Site 1945" && rm -rf region && unzip -q -o /tmp/terrain.zip)
-          ls "run-map/Trinity Site 1945/region" | wc -l
+          # 26.x keeps the overworld under dimensions/minecraft/overworld; older versions at the top
+          D="run-map/Trinity Site 1945"; [ -d "$D/dimensions/minecraft/overworld" ] && D="$D/dimensions/minecraft/overworld"
+          (cd "$D" && rm -rf region && unzip -q -o /tmp/terrain.zip)
+          ls "$D/region" | wc -l
           timeout 2400 ./gradlew runServer -Ptrinity -Prundir=run-map 2>&1 | tee map.log || true
           grep -q "TRINITY DONE" map.log
       - name: Photograph it
