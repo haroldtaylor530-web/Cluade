@@ -117,6 +117,15 @@ public final class Collapse {
                     if (lx < w - 1) relax(cell, span, queues, qn, i + 1, s + 1);
                     if (lz > 0) relax(cell, span, queues, qn, i - w, s + 1);
                     if (lz < w - 1) relax(cell, span, queues, qn, i + w, s + 1);
+                    // one step up and over: stepped slab roofs and stair-like builds touch only at an
+                    // edge, but the pieces still bear on each other
+                    if (y + 1 < h) {
+                        int u = i + w * w;
+                        if (lx > 0) relax(cell, span, queues, qn, u - 1, s + 1);
+                        if (lx < w - 1) relax(cell, span, queues, qn, u + 1, s + 1);
+                        if (lz > 0) relax(cell, span, queues, qn, u - w, s + 1);
+                        if (lz < w - 1) relax(cell, span, queues, qn, u + w, s + 1);
+                    }
                 }
             }
         }
