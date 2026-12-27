@@ -144,17 +144,16 @@ public final class TrinityBuilder {
         be.setText(new net.minecraft.world.level.block.entity.SignText(msg, msg, DyeColor.BLACK, false), net.minecraft.world.level.block.entity.SignTextSlot.FRONT);
     }
 
-    /** Desert scrub soil round ground zero: sand, gravel-crusted patches and dry brush. */
+    /** Desert scrub soil round ground zero: pale sand with patches of crusted earth, and dry brush. */
     private void desert(int cx, int cz, int r) {
-        BlockState[] soils = {Blocks.SAND.defaultBlockState(), Blocks.SAND.defaultBlockState(), Blocks.SAND.defaultBlockState(),
-                Blocks.COARSE_DIRT.defaultBlockState(), Blocks.RED_SAND.defaultBlockState(), Blocks.SAND.defaultBlockState()};
+        BlockState sand = Blocks.SAND.defaultBlockState(), crust = Blocks.COARSE_DIRT.defaultBlockState();
         for (int x = cx - r; x <= cx + r; x++) {
             for (int z = cz - r; z <= cz + r; z++) {
                 if ((x - cx) * (x - cx) + (z - cz) * (z - cz) > r * r) continue;
-                double patch = rnd(Math.floorDiv(x, 7), Math.floorDiv(z, 7), 1);
-                BlockState s = soils[(int) (patch * soils.length)];
-                if (rnd(x, z, 2) < 0.12) s = soils[(int) (rnd(x, z, 3) * soils.length)];
-                set(x, g - 1, z, s);
+                // small irregular patches: two scales of noise added
+                double n = rnd(Math.floorDiv(x, 3), Math.floorDiv(z, 3), 1) * 0.6 + rnd(Math.floorDiv(x + 1, 5), Math.floorDiv(z + 2, 5), 11) * 0.4;
+                boolean patch = n > 0.72 || rnd(x, z, 2) < 0.05;
+                if (patch) set(x, g - 1, z, crust);
                 if (rnd(x, z, 4) < 0.012) set(x, g, z, Blocks.DEAD_BUSH.defaultBlockState());
             }
         }
