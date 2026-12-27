@@ -45,6 +45,14 @@ public final class GroundZero {
         });
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerLoggedInEvent e) -> Net.catchUp(e.getEntity()));
         NeoForge.EVENT_BUS.addListener((PlayerEvent.PlayerChangedDimensionEvent e) -> Net.catchUp(e.getEntity()));
+        if (Boolean.getBoolean("groundzero.trinity")) {
+            // CI: build the Trinity site map, save it, then stop
+            NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent e) -> {
+                TrinityBuilder.build(e.getServer());
+                e.getServer().saveEverything(false, true, true);
+                e.getServer().halt(false);
+            });
+        }
         if (Boolean.getBoolean("groundzero.genworld")) {
             // CI: make a world for the screenshot run, then stop
             NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.server.ServerStartedEvent e) -> {

@@ -30,6 +30,7 @@ neoForge {
             client()
             if (project.hasProperty('clienttest')) {
                 systemProperty 'groundzero.clienttest', 'true'
+                if (project.hasProperty('trinity')) systemProperty 'groundzero.trinityshots', 'true'
                 systemProperty 'renderpearl.vulkan.allowcpudevice', 'true'
                 if (project.hasProperty('shots')) systemProperty 'groundzero.shots', project.property('shots')
                 programArguments.addAll '--quickPlaySingleplayer', 'test'
@@ -40,6 +41,7 @@ neoForge {
             programArgument '--nogui'
             if (project.hasProperty('selftest')) systemProperty 'groundzero.selftest', 'true'
             if (project.hasProperty('genworld')) systemProperty 'groundzero.genworld', 'true'
+            if (project.hasProperty('trinity')) systemProperty 'groundzero.trinity', 'true'
         }
     }
 
