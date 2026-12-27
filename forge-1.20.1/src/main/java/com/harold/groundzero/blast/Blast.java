@@ -27,6 +27,8 @@ public final class Blast {
     public final it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap ashDone = new it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap();
     /** ground range the shock has already swept over entities */
     public double waveDone;
+    /** The wind the cloud has drifted on so far, summed once a second: east, south, speed, samples. */
+    public double windE, windS, windV, windN;
     public boolean flashDone;
 
     // arrival time (ticks) against ground range, sampled on a log scale
@@ -109,6 +111,10 @@ public final class Blast {
         t.putLong("T0", t0);
         t.putString("Weapon", weapon);
         t.putDouble("WaveDone", waveDone);
+        t.putDouble("WindE", windE);
+        t.putDouble("WindS", windS);
+        t.putDouble("WindV", windV);
+        t.putDouble("WindN", windN);
         t.putBoolean("FlashDone", flashDone);
         t.put("Thermal", new LongArrayTag(thermalDone.toLongArray()));
         t.put("Blast", new LongArrayTag(blastDone.toLongArray()));
@@ -126,6 +132,10 @@ public final class Blast {
         Blast b = new Blast(Nbt.getLong(t, "Id", 0), Nbt.getDouble(t, "X", 0), Nbt.getDouble(t, "Y", 0), Nbt.getDouble(t, "Z", 0),
                 Nbt.getDouble(t, "Ground", 0), Nbt.getDouble(t, "Kt", 1), Nbt.getLong(t, "T0", 0), Nbt.getString(t, "Weapon", ""));
         b.waveDone = Nbt.getDouble(t, "WaveDone", 0);
+        b.windE = Nbt.getDouble(t, "WindE", 0);
+        b.windS = Nbt.getDouble(t, "WindS", 0);
+        b.windV = Nbt.getDouble(t, "WindV", 0);
+        b.windN = Nbt.getDouble(t, "WindN", 0);
         b.flashDone = Nbt.getBoolean(t, "FlashDone", true);
         for (long l : t.getLongArray("Thermal")) b.thermalDone.add(l);
         for (long l : t.getLongArray("Blast")) b.blastDone.add(l);

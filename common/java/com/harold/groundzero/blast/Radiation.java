@@ -71,11 +71,16 @@ public final class Radiation {
      * landed at a point before the cloud can get there on the wind.
      */
     public static double fallout(double kt, double fission, double ground, double down, double cross, double hours) {
+        return fallout(kt, fission, ground, down, cross, hours, WIND);
+    }
+
+    /** As above, with the cloud carried on a wind of {@code wind} m/s. */
+    public static double fallout(double kt, double fission, double ground, double down, double cross, double hours, double wind) {
         if (ground <= 0 || fission <= 0) return 0;
         double wf = kt * fission / 1000; // fission megatons
         if (wf <= 0) return 0;
         double distance = Math.sqrt(down * down + cross * cross);
-        double arrive = Math.max(down, 0) / WIND / 3600 + 0.05; // hours
+        double arrive = Math.max(down, 0) / Math.max(wind, 1) / 3600 + 0.05; // hours
         if (hours < arrive * 0.6) return 0;
         double build = Math.min(1, (hours - arrive * 0.6) / (arrive * 0.4 + 0.05));
         // close in: the heavy debris ringing the crater, all round it

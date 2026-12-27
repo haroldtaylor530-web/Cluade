@@ -39,6 +39,9 @@ public final class ClientBlasts {
         double psiHere;
         boolean visibleAtStart;
         double fluenceHere;
+        /** How far the wind has carried the cloud (m east, m south), and how much rain has washed out of it. */
+        public double driftX, driftZ, washed;
+        double windT = -1;
 
         B(Net.BlastMsg m) {
             this.m = m;
@@ -105,6 +108,7 @@ public final class ClientBlasts {
         ACTIVE.removeIf(b -> b.age(0) > CloudRenderer.lifetime(b) + 10);
         for (B b : ACTIVE) {
             double age = b.age(0);
+            weather(mc, b, age);
             if (!b.heard && age >= b.arrival) {
                 b.heard = true;
                 boom(b);
@@ -118,7 +122,12 @@ public final class ClientBlasts {
                     for (int i = 0; i < n; i++) {
                         double x = mc.player.getX() + (rand.nextDouble() - 0.5) * 40, z = mc.player.getZ() + (rand.nextDouble() - 0.5) * 40;
                         double y = mc.player.getY() + rand.nextDouble() * 20;
-                        mc.level.addParticle(rand.nextBoolean() ? ParticleTypes.ASH : ParticleTypes.WHITE_ASH, x, y, z, 0, -0.02, 0);
+                        // ash blows with the wind; rain beats it down out of the air
+                        double wet = com.harold.groundzero.blast.Wind.rain(mc.level, x, y, z);
+                        if (wet > 0 && rand.nextFloat() < wet * 0.7F) continue;
+                        double[] w = com.harold.groundzero.blast.Wind.at(mc.level, x, y, z);
+                        mc.level.addParticle(rand.nextBoolean() ? ParticleTypes.ASH : ParticleTypes.WHITE_ASH, x, y, z,
+                                w[0] / 20 * 0.6, -0.02 - wet * 0.1, w[1] / 20 * 0.6);
                     }
                 }
             }
@@ -135,6 +144,29 @@ public final class ClientBlasts {
                 }
             }
         }
+    }
+
+    /** Carries the cloud on the wind and lets rain wash the dust out of it. */
+    private static void weather(Minecraft mc, B b, double age) {
+        double cy = b.m.groundY() + b.r.cloudTop() * 0.7;
+        double cx = b.m.x() + b.driftX, cz = b.m.z() + b.driftZ;
+        double[] w = com.harold.groundzero.blast.Wind.at(mc.level, cx, cy, cz);
+        if (b.windT < 0) {
+            // joining late: assume the wind has been much like this all along
+            b.driftX = w[0] * age;
+            b.driftZ = w[1] * age;
+            b.windT = age;
+            return;
+        }
+        double dt = net.minecraft.util.Mth.clamp(age - b.windT, 0.0, 1.0);
+        b.windT = age;
+        // the fireball rises before the wind can take it; the cloud drifts once it is up
+        double up = net.minecraft.util.Mth.clamp(age / Math.max(Physics.cloudRiseTime(b.m.kt()), 1), 0.0, 1.0);
+        b.driftX += w[0] * dt * up;
+        b.driftZ += w[1] * dt * up;
+        // rain scavenges the dust: a cloud caught in a storm thins out over ten minutes or so
+        double wet = com.harold.groundzero.blast.Wind.rain(mc.level, cx, cy, cz);
+        if (wet > 0 && age > Physics.cloudRiseTime(b.m.kt())) b.washed = Math.min(0.9, b.washed + dt * wet / 600);
     }
 
     private static void boom(B b) {

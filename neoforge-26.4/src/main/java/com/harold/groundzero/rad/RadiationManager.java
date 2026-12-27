@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 import com.harold.groundzero.blast.Blast;
+import com.harold.groundzero.blast.Wind;
 import com.harold.groundzero.blast.BlastManager;
 import com.harold.groundzero.blast.Damage;
 import com.harold.groundzero.blast.Radiation;
@@ -96,21 +97,38 @@ public final class RadiationManager {
             double fission = w != null ? w.fission() : 0.5;
             double ground = Radiation.groundFactor(b.height(), b.r.fireball());
             if (ground <= 0) continue;
-            // each burst gets its own wind, steady while its cloud comes down
-            double ang = ((b.id * 0x9E3779B97F4A7C15L) >>> 11) * 0x1.0p-53 * Math.PI * 2;
-            double wx = Math.cos(ang), wz = Math.sin(ang);
+            // the plume lies along the wind the cloud has drifted on (the weather's, see blast/Wind)
+            double[] cw = cloudWind(level, b);
+            double speed = Math.hypot(cw[0], cw[1]);
+            double wx = speed > 1e-6 ? cw[0] / speed : 1, wz = speed > 1e-6 ? cw[1] / speed : 0;
             double dx = x - b.x, dz = z - b.z;
             double down = dx * wx + dz * wz, cross = -dx * wz + dz * wx;
             double hours = (now - b.t0) / Radiation.TICKS_PER_HOUR;
-            sum += Radiation.fallout(b.kt, fission, ground, down, cross, hours);
+            sum += Radiation.fallout(b.kt, fission, ground, down, cross, hours, cw[2]);
         }
         return sum;
+    }
+
+    /** Mean wind the cloud has ridden: {east, south} direction (summed) and mean speed, m/s. */
+    static double[] cloudWind(ServerLevel level, Blast b) {
+        if (b.windN > 0) return new double[]{b.windE, b.windS, b.windV / b.windN};
+        double[] w = Wind.at(level, b.x, b.groundY + b.r.cloudTop() * 0.7, b.z);
+        return new double[]{w[0], w[1], Math.hypot(w[0], w[1])};
     }
 
     // ---- once a second -------------------------------------------------------------------------------
     public static void tick(ServerLevel level) {
         long now = level.getGameTime();
         if (now % 20 != 0) return;
+        // the wind the clouds are drifting on, while they still have dust to drop (the first day)
+        for (Blast b : BlastManager.blasts(level)) {
+            if ((now - b.t0) / Radiation.TICKS_PER_HOUR > 24) continue;
+            double[] w = Wind.at(level, b.x, b.groundY + b.r.cloudTop() * 0.7, b.z);
+            b.windE += w[0];
+            b.windS += w[1];
+            b.windV += Math.hypot(w[0], w[1]);
+            b.windN++;
+        }
         double hoursPerSecond = 20 / Radiation.TICKS_PER_HOUR;
         for (ServerPlayer p : level.players()) {
             Vec3 eye = p.getEyePosition();

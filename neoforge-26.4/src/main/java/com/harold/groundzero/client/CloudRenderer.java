@@ -154,10 +154,11 @@ public final class CloudRenderer {
         // the ring rolls about once for every turn of its circumference it rises
         double rollPhase = (hc - h0) / Math.max(tube, 1);
         double fade = t < rise * 2.5 ? 1 : Math.max(0, 1 - (t - rise * 2.5) / (lifetime(b) - rise * 2.5));
-        double drift = t * 3; // a light wind
+        // carried on the weather's wind (ClientBlasts.weather); rain washes the dust out of it
+        double driftX = b.driftX, driftZ = b.driftZ;
         double grow = t < tg ? Math.pow(t / tg, 0.4) : 1;
-        double cx = gx + drift, cy = gy + hc, cz = gz;
-        float alpha = (float) fade;
+        double cx = gx + driftX, cy = gy + hc, cz = gz + driftZ;
+        float alpha = (float) (fade * (1 - b.washed));
         for (Seed s : seeds(b)) {
             switch (s.part) {
                 case CORE -> {
@@ -193,7 +194,7 @@ public final class CloudRenderer {
                     double f = s.u;
                     double sr = (rm * 0.22 + rf * 0.15) * (1 + 1.6 * Math.pow(1 - f, 4)) * (0.6 + 0.4 * grown);
                     double phi = s.v * Math.PI * 2, rr = Math.sqrt(s.w) * sr * 0.7;
-                    double x = gx + drift * f + rr * Math.cos(phi), z = gz + rr * Math.sin(phi), y = gy + f * stemTop;
+                    double x = gx + driftX * f + rr * Math.cos(phi), z = gz + driftZ * f + rr * Math.sin(phi), y = gy + f * stemTop;
                     double lit = 0.35 + 0.35 * f + 0.2 * Math.cos(phi);
                     out.add(dust(x, y, z, sr * 0.9 * s.s, lit, alpha * (float) Math.min(1, grown * 3)));
                 }
