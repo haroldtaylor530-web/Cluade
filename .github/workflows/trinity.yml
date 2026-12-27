@@ -36,7 +36,13 @@ jobs:
           mkdir -p run-map && echo "eula=true" > run-map/eula.txt
           printf 'online-mode=false\nspawn-protection=0\nlevel-name=Trinity Site 1945\nlevel-type=minecraft\\:flat\ngenerate-structures=false\n' > run-map/server.properties
           echo 'generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:stone","height":120},{"block":"minecraft:sandstone","height":4},{"block":"minecraft:sand","height":3}],"biome":"minecraft:desert"}' >> run-map/server.properties
-          timeout 1500 ./gradlew runServer -Ptrinity -Prundir=run-map 2>&1 | tee map.log || true
+          # make the world, then lay the surveyed ground of the site into it
+          timeout 900 ./gradlew runServer -Pgenworld -Prundir=run-map 2>&1 | tail -3 || true
+          git fetch -q --depth 1 origin trinity-terrain
+          git show FETCH_HEAD:trinity-terrain.zip > /tmp/terrain.zip
+          (cd "run-map/Trinity Site 1945" && rm -rf region && unzip -q -o /tmp/terrain.zip)
+          ls "run-map/Trinity Site 1945/region" | wc -l
+          timeout 2400 ./gradlew runServer -Ptrinity -Prundir=run-map 2>&1 | tee map.log || true
           grep -q "TRINITY DONE" map.log
       - name: Photograph it
         working-directory: ${{ matrix.dir }}

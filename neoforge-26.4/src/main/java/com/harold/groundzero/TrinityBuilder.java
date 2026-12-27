@@ -61,29 +61,32 @@ public final class TrinityBuilder {
     public static void build(MinecraftServer server) {
         ServerLevel level = server.overworld();
         TrinityBuilder b = new TrinityBuilder(level);
-        b.g = level.getChunk(0, 0).getHeight(Heightmap.Types.WORLD_SURFACE, 0, 0) + 1;
-        LOG.info("TRINITY building, ground at y={}", b.g);
-        b.desert(0, 0, 420);
+        b.g = b.groundAt(0, 0);
+        LOG.info("TRINITY building on the real ground, ground zero at y={}", b.g);
+        b.at(0, 0, 12, 10);
         b.tower();
+        b.at(-700, -210, 6, 7);
         b.jumbo(-700, -210);
+        b.at(0, (int) Math.round(-800 * YARD), 6, 6);
         b.instrumentBunker(0, (int) Math.round(-800 * YARD), "N-800");
+        b.at((int) Math.round(-800 * YARD), 0, 6, 6);
         b.instrumentBunker((int) Math.round(-800 * YARD), 0, "W-800");
         int nw = (int) Math.round(600 * YARD / Math.sqrt(2));
+        b.at(-nw, -nw, 6, 6);
         b.instrumentBunker(-nw, -nw, "NW-600");
-        b.instrumentBunker(0, (int) Math.round(-4000 * YARD), "N-4000");
+        b.at((int) Math.round(-900 * YARD), 12, 4, 4);
         b.firingStation((int) Math.round(-900 * YARD), 12);
+        b.at(280, 675, 17, 18);
         b.hundredTon(280, 675);
-        int k10 = (int) Math.round(10000 * YARD);
-        b.road(0, 24, 0, k10 - 14);
+        b.road(0, 24, 0, 3218);
         b.road(0, 3218, 500, 3218);
-        b.road(0, k10 + 14, -2000, 16000);
-        b.controlBunker(0, -k10, "N-10000", "Able", false);
-        b.controlBunker(-k10, 0, "W-10000", "Pittsburgh", false);
-        b.controlBunker(0, k10, "S-10000", "Baker", true);
+        b.at(522, 3218 - 8, 26, 30);
         b.ranchHouse(500, 3218);
-        b.baseCamp(-2000, 16000);
+        // the site only: a 4 km square, the edge of the surveyed ground
+        run(server, "worldborder center 200 1256");
+        run(server, "worldborder set 4000");
         // stand by the road south of the tower, looking at it, a little before 5:30 a.m.
-        run(server, "setworldspawn 0 " + b.g + " 160");
+        run(server, "setworldspawn 0 " + b.groundAt(0, 160) + " 160");
         run(server, "time set 23300");
         run(server, "weather clear");
         LOG.info("TRINITY DONE");
@@ -94,6 +97,28 @@ public final class TrinityBuilder {
     }
 
     // ---- helpers ---------------------------------------------------------------------------------
+
+    /** First free block above the real ground (the brush does not count). */
+    private int groundAt(int x, int z) {
+        return level.getChunk(x >> 4, z >> 4).getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15) + 1;
+    }
+
+    /**
+     * Levels a pad for a structure at the ground height of its middle, as the builders graded
+     * them, cutting into rises and filling hollows, and makes that the working ground.
+     */
+    private void at(int cx, int cz, int rx, int rz) {
+        g = groundAt(cx, cz);
+        for (int x = cx - rx; x <= cx + rx; x++) {
+            for (int z = cz - rz; z <= cz + rz; z++) {
+                int t = groundAt(x, z);
+                for (int y = Math.min(t, g); y <= Math.max(t, g) + 1; y++) {
+                    set(x, y, z, y < g ? Blocks.SAND.defaultBlockState() : Blocks.AIR.defaultBlockState());
+                }
+                if (level.getBlockState(new BlockPos(x, g, z)).is(Blocks.DEAD_BUSH)) set(x, g, z, Blocks.AIR.defaultBlockState());
+            }
+        }
+    }
 
     private void set(int x, int y, int z, BlockState s) {
         level.setBlock(new BlockPos(x, y, z), s, FLAGS);
@@ -164,8 +189,6 @@ public final class TrinityBuilder {
     /** The 100 ft tower, the tin shed on top with the Gadget, and the camp at its foot. */
     private void tower() {
         int top = g + 30;
-        // clear the brush under it
-        fill(-6, g, -6, 6, g + 2, 6, Blocks.AIR.defaultBlockState());
         BlockState bars = Blocks.IRON_BARS.defaultBlockState();
         BlockState concrete = Blocks.SMOOTH_STONE.defaultBlockState();
         for (int y = g; y < top; y++) {
@@ -319,14 +342,16 @@ public final class TrinityBuilder {
             for (int w = -1; w <= 1; w++) {
                 boolean alongZ = Math.abs(z2 - z1) >= Math.abs(x2 - x1);
                 int rx = alongZ ? x + w : x, rz = alongZ ? z : z + w;
-                set(rx, g - 1, rz, Blocks.DIRT_PATH.defaultBlockState());
-                set(rx, g, rz, Blocks.AIR.defaultBlockState());
+                int gy = groundAt(rx, rz);
+                set(rx, gy - 1, rz, Blocks.DIRT_PATH.defaultBlockState());
+                set(rx, gy, rz, Blocks.AIR.defaultBlockState());
             }
             if (i - lastPole >= 60) {
                 lastPole = i;
                 boolean alongZ = Math.abs(z2 - z1) >= Math.abs(x2 - x1);
                 int px = alongZ ? x + 3 : x, pz = alongZ ? z : z + 3;
-                for (int y = g; y < g + 6; y++) set(px, y, pz, Blocks.SPRUCE_FENCE.defaultBlockState());
+                int gy = groundAt(px, pz);
+                for (int y = gy; y < gy + 6; y++) set(px, y, pz, Blocks.SPRUCE_FENCE.defaultBlockState());
             }
         }
     }

@@ -376,9 +376,8 @@ public final class ClientShots {
     /** CI: a tour of the Trinity site map, by daylight so it can be seen. */
     private static void trinityPlan() {
         at(40, () -> cmd("time set 1000"));
-        int[] gy = {64};
-        at(60, () -> server(() -> gy[0] = groundAt(0, 120)));
-        String[] names = {"t1_tower", "t2_shed_gadget", "t3_tower_base", "t4_jumbo", "t5_bunker_w800", "t6_hundred_ton", "t7_s10000", "t8_s10000_inside", "t9_ranch", "t10_ranch_clean_room", "t11_base_camp"};
+        String[] names = {"t1_tower", "t2_shed_gadget", "t3_tower_base", "t4_jumbo", "t5_bunker_w800", "t6_hundred_ton", "t7_terrain_east", "t8_road_south", "t9_ranch", "t10_ranch_clean_room", "t11_overview"};
+        // eye x, eye height above the target's ground, eye z, target x, target height, target z
         double[][] views = {
                 {-30, 18, 40, 0, 15, 0},
                 {0.5, 33, 6, 0.5, 31, 0.5},
@@ -386,18 +385,21 @@ public final class ClientShots {
                 {-700 + 18, 10, -210 + 22, -700, 7, -210},
                 {-731 - 14, 6, 10, -731, 2, 0},
                 {280 + 25, 12, 675 + 25, 280, 0, 675},
-                {12, 10, 9144 + 30, 0, 2, 9144},
-                {0.5, 1.6, 9144 - 1.5, 0.5, 1.6, 9144 - 8},
+                {150, 25, 300, 900, 10, 300},
+                {0, 12, 400, 0, 0, 1600},
                 {500 - 15, 8, 3218 + 22, 515, 3, 3218},
                 {500 + 17.5, 1.6, 3218 + 3.5, 500 + 18.5, 1.7, 3218},
-                {-2000 + 40, 25, 16000 + 70, -2000, 2, 16000}};
+                {-500, 150, 1200, 0, 0, 0}};
         int t = 80;
         for (int i = 0; i < names.length; i++) {
             final double[] v = views[i];
             final String n = names[i];
-            at(t, () -> lookAt(v[0], gy[0] + v[1], v[2], v[3], gy[0] + v[4], v[5]));
-            at(t + 220, () -> shot(n));
-            t += 260;
+            at(t, () -> server(() -> {
+                int gy = groundAt((int) Math.floor(v[3]), (int) Math.floor(v[5]));
+                lookAt(v[0], gy + v[1], v[2], v[3], gy + v[4], v[5]);
+            }));
+            at(t + 240, () -> shot(n));
+            t += 280;
         }
         at(t + 40, () -> {
             LOG.info("CLIENTTEST DONE");
