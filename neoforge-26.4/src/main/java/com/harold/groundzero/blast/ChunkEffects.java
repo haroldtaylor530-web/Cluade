@@ -220,6 +220,8 @@ public final class ChunkEffects {
         int guard = 0;
         while (layers > 0 && guard++ < 6) {
             BlockState here = level.getBlockState(at);
+            // the glass crust stays: debris is not laid over it in place of it
+            if (here.is(ModContent.TRINITITE_LAYER.get()) && block != ModContent.TRINITITE_LAYER.get()) return placed;
             if (here.is(block)) {
                 int have = here.getValue(LayerBlock.LAYERS);
                 if (have >= 8) {
@@ -313,7 +315,8 @@ public final class ChunkEffects {
             }
             if (ground == Integer.MIN_VALUE) return changed;
             for (int i = 1; i <= h; i++) {
-                level.setBlock(p.set(x, ground + i, z), i == h ? ModContent.RUBBLE.get().defaultBlockState().setValue(LayerBlock.LAYERS, 3 + rand.nextInt(5))
+                level.setBlock(p.set(x, ground + i, z), i == h ? (sandy ? ModContent.TRINITITE_LAYER.get().defaultBlockState().setValue(LayerBlock.LAYERS, 1 + rand.nextInt(2))
+                        : ModContent.RUBBLE.get().defaultBlockState().setValue(LayerBlock.LAYERS, 3 + rand.nextInt(5)))
                         : (sandy ? Blocks.SAND : Blocks.COARSE_DIRT).defaultBlockState(), FLAGS);
                 changed++;
             }
