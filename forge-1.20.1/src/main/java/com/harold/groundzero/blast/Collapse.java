@@ -140,6 +140,13 @@ public final class Collapse {
                     if (cell[i] != BUILT || span[i] != Byte.MAX_VALUE) continue;
                     p.set(x0 + lx, yLo + y, z0 + lz);
                     BlockState s = level.getBlockState(p);
+                    if (Materials.strength(s) == Double.MAX_VALUE) {
+                        // something the blast cannot break (Jumbo's steel) falls whole and lands intact
+                        FallingBlockEntity.fall(level, p.immutable(), s);
+                        cell[i] = EMPTY;
+                        changed++;
+                        continue;
+                    }
                     if (removed == 0 && fallers < 12 && rand.nextInt(3) == 0) {
                         // a few pieces visibly drop; the rest is too broken up to see as blocks
                         FallingBlockEntity.fall(level, p.immutable(), s);

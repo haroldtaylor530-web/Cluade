@@ -348,7 +348,8 @@ public final class TrinityBuilder {
             }
         }
         fill(cx - 4, g + h, cz, cx + 4, g + h, cz, Blocks.IRON_BLOCK.defaultBlockState());
-        BlockState steel = Blocks.SMOOTH_BASALT.defaultBlockState();
+        // 14-inch steel walls: Jumbo came through the blast whole while its tower was flattened
+        BlockState steel = Blocks.NETHERITE_BLOCK.defaultBlockState();
         int base = g + 2;
         for (int y = base; y < base + 8; y++) {
             for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++) {
@@ -358,7 +359,7 @@ public final class TrinityBuilder {
             }
         }
         for (int y = base + 8; y < g + h; y++) set(cx, y, cz, Blocks.IRON_CHAIN.defaultBlockState());
-        sign(cx, g + 1, cz + 5, Direction.SOUTH, "JUMBO", "214 tons of steel", "not used: hung", "800 yd from zero");
+        sign(cx, g + 1, cz + 5, Direction.SOUTH, "JUMBO", "214 tons of steel", "hung in a tower", "800 yd from zero");
     }
 
     /** Instrument bunker: a squat concrete pyramid on an earth pad, a camera slit facing zero. */
