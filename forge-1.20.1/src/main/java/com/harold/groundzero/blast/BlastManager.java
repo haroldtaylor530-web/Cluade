@@ -282,7 +282,10 @@ public final class BlastManager {
         Long c;
         long now = level.getGameTime();
         while ((c = s.newlyLoaded.poll()) != null) {
-            if (s.loaded.add(c)) enqueueChunk(s, c, now);
+            // every time a chunk loads, its blast work is queued again: what is already done is skipped,
+            // and a chunk that loaded, unloaded and came back must not be left out
+            s.loaded.add(c);
+            enqueueChunk(s, c, now);
         }
         if (s.blasts.isEmpty()) return;
         for (Blast b : s.blasts) wave(level, b, now);

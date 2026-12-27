@@ -41,7 +41,8 @@ public final class GroundZero {
             if (!e.getLevel().isClientSide && e.getEntity() instanceof net.minecraft.world.entity.LivingEntity le) com.harold.groundzero.rad.RadiationManager.joined(le);
         });
         MinecraftForge.EVENT_BUS.addListener((ChunkEvent.Load e) -> {
-            if (e.getLevel() instanceof ServerLevel sl) BlastManager.chunkLoaded(sl, e.getChunk().getPos());
+            // only finished chunks: ones still being generated for their neighbours cannot be edited yet
+            if (e.getLevel() instanceof ServerLevel sl && e.getChunk() instanceof net.minecraft.world.level.chunk.LevelChunk) BlastManager.chunkLoaded(sl, e.getChunk().getPos());
         });
         MinecraftForge.EVENT_BUS.addListener((ChunkEvent.Unload e) -> {
             if (e.getLevel() instanceof ServerLevel sl) BlastManager.chunkUnloaded(sl, e.getChunk().getPos());
