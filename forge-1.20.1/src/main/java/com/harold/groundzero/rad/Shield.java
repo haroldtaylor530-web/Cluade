@@ -23,10 +23,29 @@ public final class Shield {
         if (s.getFluidState().is(FluidTags.WATER)) return "water";
         if (s.is(BlockTags.LEAVES)) return "leaves";
         if (!s.canOcclude()) return "glass"; // glass, panes, slabs, fences: thin stuff
+        if (metal(s)) return "metal";
         if (s.is(BlockTags.MINEABLE_WITH_AXE)) return "wood";
         if (s.is(BlockTags.MINEABLE_WITH_SHOVEL)) return "earth";
         if (s.is(BlockTags.MINEABLE_WITH_PICKAXE)) return "stone";
         return "earth";
+    }
+
+    private static final java.util.Map<net.minecraft.world.level.block.Block, Boolean> METAL = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Solid metal: iron, gold, copper and netherite blocks, anvils, and other mods' lead, steel and
+     * tungsten. Several times denser than stone, so a block of it stops far more gamma.
+     */
+    static boolean metal(BlockState s) {
+        return METAL.computeIfAbsent(s.getBlock(), b -> {
+            String p = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(b).getPath();
+            if (p.contains("ore") || p.contains("glass") || p.contains("door") || p.contains("trapdoor") || p.contains("bars")
+                    || p.contains("chain") || p.contains("lantern") || p.contains("rail")) return false;
+            return p.equals("iron_block") || p.equals("gold_block") || p.equals("netherite_block") || p.equals("raw_iron_block")
+                    || p.equals("raw_gold_block") || p.equals("raw_copper_block") || p.endsWith("copper") || p.contains("copper_block")
+                    || p.contains("cut_copper") || p.contains("anvil") || p.equals("lodestone") || p.contains("lead")
+                    || p.contains("steel") || p.contains("tungsten");
+        });
     }
 
     private static BlockState at(ServerLevel level, int x, int y, int z, BlockPos.MutableBlockPos p) {
