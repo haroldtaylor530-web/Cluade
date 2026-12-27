@@ -322,9 +322,13 @@ public final class ChunkEffects {
             // into this column's own ground (smoothstep), so there is no step where the lip ends
             double w = t * t * (3 - 2 * t);
             double surface = (1 - w) * (b.groundY + 1 + lipH) + w * (ground + 1);
+            // the lip is a blanket of thrown-out earth over the ground that is there, never a wall: where
+            // the land falls away from ground zero (a slope, a valley) it follows the ground down, only
+            // ever as thick as the throw-out is
+            surface = Math.min(surface, ground + 1 + lipH + 0.5);
             int base = (int) Math.floor(surface);
             int layers = Math.max(1, Math.min(8, (int) Math.round((surface - base) * 8)));
-            // knock bumps down to the surface (the blast scoured them); deep hollows are filled up to it
+            // knock bumps down to the surface (the blast scoured them); hollows get no more than the blanket
             if (ground > base && ground - base <= 8) {
                 for (int y = ground; y > base; y--) {
                     BlockState s = level.getBlockState(p.set(x, y, z));
