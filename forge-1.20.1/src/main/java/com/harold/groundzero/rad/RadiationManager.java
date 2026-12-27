@@ -135,11 +135,29 @@ public final class RadiationManager {
             Vec3 eye = p.getEyePosition();
             double open = falloutAt(level, eye.x, eye.z);
             double rate = open > 1e-9 ? open * Shield.fallout(level, eye) : 0;
+            // fresh fallout dust in the air is breathed in: a dose from inside that no wall stops,
+            // only clean air does (a sealed room, a filtered vent)
+            if (open > 1e-9) rate += open * inhaled(level, eye, now) * airFilter(level, p.blockPosition(), eye, true);
             double[] pt = POINT.remove(p);
             if (pt != null) rate += pt[0];
             if (!immune(p)) addDose(level, p, rate * hoursPerSecond);
             if (MeterItem.holding(p)) Net.sendMeter(p, rate + Radiation.BACKGROUND, dose(p));
             sickness(level, p, now);
+        }
+        // animals and villagers near players lie in the fallout too (every 5 s, a bounded number)
+        if (now % 100 == 0) {
+            java.util.Set<LivingEntity> seen = new java.util.HashSet<>();
+            int budget = 300;
+            for (ServerPlayer p : level.players()) {
+                for (LivingEntity e : level.getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(96, 48, 96))) {
+                    if (e instanceof Player || !e.isAlive() || immune(e) || !seen.add(e) || budget-- <= 0) continue;
+                    Vec3 eye = e.getEyePosition();
+                    double open = falloutAt(level, eye.x, eye.z);
+                    if (open <= 1e-9) continue;
+                    double rate = open * Shield.fallout(level, eye) + open * inhaled(level, eye, now) * airFilter(level, e.blockPosition(), eye, false);
+                    addDose(level, e, rate * hoursPerSecond * 5);
+                }
+            }
         }
         // mobs a critical assembly is shining on
         for (Iterator<Map.Entry<LivingEntity, double[]>> it = POINT.entrySet().iterator(); it.hasNext(); ) {
@@ -155,6 +173,41 @@ public final class RadiationManager {
             }
             if (e.level() == level && !(e instanceof Player)) sickness(level, e, now);
         }
+    }
+
+    /**
+     * Breathed-in dose as a fraction of the dose rate in the open: the dust is in the air while it is
+     * coming down and for a few hours after, then it has settled and is mostly on the ground.
+     */
+    static double inhaled(ServerLevel level, Vec3 at, long now) {
+        double air = 0;
+        for (Blast b : BlastManager.blasts(level)) {
+            double hours = (now - b.t0) / Radiation.TICKS_PER_HOUR;
+            if (hours > 72) continue;
+            air = Math.max(air, Math.exp(-hours / 8.0));
+        }
+        return 0.12 * air;
+    }
+
+    /**
+     * How much of the outside dust gets into the air someone breathes: all of it in the open, some
+     * under a roof (it blows in through every gap), almost none in a room breathing through a wet
+     * filter (a wet sponge in the vent) the way fallout shelters were meant to.
+     */
+    static double airFilter(ServerLevel level, net.minecraft.core.BlockPos at, Vec3 eye, boolean lookForFilter) {
+        boolean roofed = false;
+        for (int dy = 1; dy <= 24 && !roofed; dy++) {
+            if (level.getBlockState(at.above(dy + 1)).canOcclude()) roofed = true;
+        }
+        if (!roofed) return 1;
+        if (lookForFilter) {
+            net.minecraft.core.BlockPos.MutableBlockPos q = new net.minecraft.core.BlockPos.MutableBlockPos();
+            for (int dx = -6; dx <= 6; dx++)
+                for (int dy = -3; dy <= 8; dy++)
+                    for (int dz = -6; dz <= 6; dz++)
+                        if (level.getBlockState(q.set(at.getX() + dx, at.getY() + dy, at.getZ() + dz)).is(net.minecraft.world.level.block.Blocks.WET_SPONGE)) return 0.03;
+        }
+        return 0.35;
     }
 
     // ---- acute radiation syndrome --------------------------------------------------------------------

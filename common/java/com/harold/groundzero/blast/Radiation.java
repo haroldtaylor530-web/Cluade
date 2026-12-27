@@ -134,6 +134,7 @@ public final class Radiation {
             case "stone" -> prompt ? 0.02 : 0.002;
             case "earth" -> prompt ? 0.04 : 0.006;
             case "metal" -> prompt ? 0.01 : 0.001;
+            case "plate" -> prompt ? 0.15 : 0.01; // an iron door or hatch: a thick steel plate
             case "water" -> prompt ? 0.05 : 0.02;
             case "wood" -> prompt ? 0.35 : 0.05;
             case "glass" -> prompt ? 0.3 : 0.08;

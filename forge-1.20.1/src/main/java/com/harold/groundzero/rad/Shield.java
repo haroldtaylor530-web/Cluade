@@ -22,6 +22,9 @@ public final class Shield {
         if (s.isAir()) return "air";
         if (s.getFluidState().is(FluidTags.WATER)) return "water";
         if (s.is(BlockTags.LEAVES)) return "leaves";
+        // iron doors and hatches are steel plate a hand's breadth thick: blast-door stuff
+        if ((s.getBlock() instanceof net.minecraft.world.level.block.DoorBlock || s.getBlock() instanceof net.minecraft.world.level.block.TrapDoorBlock)
+                && net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(s.getBlock()).getPath().contains("iron")) return "plate";
         if (!s.canOcclude()) return "glass"; // glass, panes, slabs, fences: thin stuff
         if (metal(s)) return "metal";
         if (s.is(BlockTags.MINEABLE_WITH_AXE)) return "wood";

@@ -237,8 +237,8 @@ public final class CloudRenderer {
     // ---- puff textures -------------------------------------------------------------------------------
     private static void makeTextures() {
         textures = true;
-        ImageTexture.registerSmooth(PUFF, blob(64, 1, false));
-        ImageTexture.registerSmooth(GLOW, blob(64, 2, true));
+        ImageTexture.registerSmooth(PUFF, blob(256, 1, false));
+        ImageTexture.registerSmooth(GLOW, blob(256, 2, true));
     }
 
     /** A soft lumpy ball of smoke (or of light), fading out to the edge. */

@@ -218,6 +218,23 @@ public final class BlastManager {
         shock(level, b, hit);
     }
 
+    /**
+     * How much of the shock and the wind behind it reaches someone. Out in the open: all of it. Under
+     * a roof the wind cannot get at you, but the pressure still pushes in through doors and windows;
+     * shut in behind solid walls and a roof (a cellar, a bunker), very little of it arrives.
+     */
+    static double shelter(ServerLevel level, Entity e, Vec3 burst) {
+        net.minecraft.core.BlockPos head = net.minecraft.core.BlockPos.containing(e.getEyePosition());
+        boolean roofed = false;
+        for (int dy = 1; dy <= 24 && !roofed; dy++) {
+            BlockState s = level.getBlockState(head.above(dy));
+            if (s.canOcclude()) roofed = true;
+        }
+        if (!roofed) return 1;
+        boolean seen = Sight.clear(level, e.getEyePosition(), burst) || Sight.clear(level, e.position().add(0, 0.2, 0), burst);
+        return seen ? 0.5 : 0.12;
+    }
+
     /** The shock and the wind behind it, on these entities. */
     static void shock(ServerLevel level, Blast b, List<Entity> hit) {
         Vec3 burst = b.burst();
@@ -225,7 +242,7 @@ public final class BlastManager {
             if (e.isRemoved() || e instanceof FlashShadowEntity) continue;
             if (e instanceof Player p && (p.isCreative() || p.isSpectator())) continue;
             double slant = b.slant(e.getX(), e.getY(), e.getZ());
-            double psi = Physics.overpressure(b.kt, slant);
+            double psi = Physics.overpressure(b.kt, slant) * shelter(level, e, burst);
             if (psi < 0.3) continue;
             // the wind behind the front throws things outward
             Vec3 away = e.position().subtract(b.x, Math.min(b.y, e.getY() - 1), b.z).normalize();
