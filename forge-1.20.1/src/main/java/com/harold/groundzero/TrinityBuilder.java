@@ -82,11 +82,13 @@ public final class TrinityBuilder {
         b.road(0, 3218, 500, 3218);
         b.at(522, 3218 - 8, 26, 30);
         b.ranchHouse(500, 3218);
+        b.chamber();
+        b.datapack(server);
         // the site only: a 4 km square, the edge of the surveyed ground
         run(server, "worldborder center 200 1256");
         run(server, "worldborder set 4000");
-        // stand by the road south of the tower, looking at it, a little before 5:30 a.m.
-        run(server, "setworldspawn 0 " + b.groundAt(0, 160) + " 160");
+        // start in the chamber under the site, a little before 5:30 a.m.
+        run(server, "setworldspawn 0 -60 0");
         run(server, "time set 23300");
         run(server, "weather clear");
         LOG.info("TRINITY DONE");
@@ -165,6 +167,26 @@ public final class TrinityBuilder {
         }
     }
 
+    /** A sign that teleports (or runs any command) when right-clicked. */
+    private void commandSign(int x, int y, int z, Direction facing, String command, String... lines) {
+        sign(x, y, z, facing, lines);
+        if (level.getBlockEntity(new BlockPos(x, y, z)) instanceof SignBlockEntity be) {
+            List<Component> msg = new ArrayList<>();
+            for (int i = 0; i < 4; i++) {
+                net.minecraft.network.chat.MutableComponent c = Component.literal(i < lines.length ? lines[i] : "");
+                if (i == 0) c = c.withStyle(st -> st.withClickEvent(click(command)).withBold(true));
+                msg.add(c);
+            }
+            writeSign(be, msg);
+            be.setWaxed(true);
+            be.setChanged();
+        }
+    }
+
+    private static net.minecraft.network.chat.ClickEvent click(String command) {
+        return new net.minecraft.network.chat.ClickEvent(net.minecraft.network.chat.ClickEvent.Action.RUN_COMMAND, command);
+    }
+
     private static void writeSign(SignBlockEntity be, List<Component> msg) {
         Component[] lines = msg.toArray(new Component[0]);
         be.setText(new net.minecraft.world.level.block.entity.SignText(lines, lines, DyeColor.BLACK, false), true);
@@ -184,6 +206,66 @@ public final class TrinityBuilder {
             }
         }
     }
+
+    // ---- the chamber under the site --------------------------------------------------------------
+
+    /** A bedrock room deep under ground zero with signs that take you to each part of the site. */
+    private void chamber() {
+        int y0 = -61, x0 = -8, x1 = 8, z0 = -8, z1 = 8, h = 6;
+        BlockState bedrock = Blocks.BEDROCK.defaultBlockState();
+        fill(x0 - 1, y0 - 1, z0 - 1, x1 + 1, y0 + h + 1, z1 + 1, bedrock);
+        fill(x0, y0, z0, x1, y0 + h, z1, Blocks.AIR.defaultBlockState());
+        for (int x = x0 + 2; x <= x1 - 2; x += 4) for (int z = z0 + 2; z <= z1 - 2; z += 4) set(x, y0 + h + 1, z, Blocks.GLOWSTONE.defaultBlockState());
+        fill(x0, y0 - 1, z0, x1, y0 - 1, z1, Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+        int gz = groundAt(0, 0);
+        String[][] places = {
+                {"Tower top", "beside the Gadget", "0.5 " + (gz + 31) + " 1.5 180 20"},
+                {"Ground zero", "foot of the tower", "0.5 " + gz + " 9.5 180 -30"},
+                {"The road", "160 m south", "0.5 " + groundAt(0, 160) + " 160.5 180 -5"},
+                {"Jumbo", "800 yd west", "-700.5 " + groundAt(-700, -202) + " -201.5 180 -10"},
+                {"W-800", "bunker", (int) Math.round(-800 * YARD) - 7 + ".5 " + groundAt((int) Math.round(-800 * YARD) - 7, 0) + " 0.5 -90 0"},
+                {"N-800", "bunker", "0.5 " + groundAt(0, (int) Math.round(-800 * YARD) - 7) + " " + ((int) Math.round(-800 * YARD) - 7) + ".5 0 0"},
+                {"NW-600", "bunker", "-395.5 " + groundAt(-395, -395) + " -395.5 -45 0"},
+                {"100-ton test", "800 yd SSE", "280.5 " + groundAt(280, 695) + " 695.5 180 0"},
+                {"Ranch house", "2 mi south", "497.5 " + groundAt(497, 3218) + " 3218.5 -90 0"},
+                {"Grandstand", "3 km S, 120 m up", "0.5 " + (gz + 120) + " 3000.5 180 2"}};
+        // around the walls, facing in
+        for (int i = 0; i < places.length; i++) {
+            String[] pl = places[i];
+            String cmd = "tp @s " + pl[2];
+            int side = i % 4, k = i / 4;
+            int off = -4 + k * 4;
+            switch (side) {
+                case 0 -> commandSign(off, y0 + 1, z0, Direction.SOUTH, cmd, pl[0], pl[1], "", "right-click");
+                case 1 -> commandSign(x1, y0 + 1, off, Direction.WEST, cmd, pl[0], pl[1], "", "right-click");
+                case 2 -> commandSign(-off, y0 + 1, z1, Direction.NORTH, cmd, pl[0], pl[1], "", "right-click");
+                default -> commandSign(x0, y0 + 1, -off, Direction.EAST, cmd, pl[0], pl[1], "", "right-click");
+            }
+        }
+        sign(0, y0 + 2, z0, Direction.SOUTH, "TRINITY SITE", "16 July 1945", "Back here any time:", "/function trinity:chamber");
+        sign(x1, y0 + 2, 0, Direction.WEST, "Arm the Gadget:", "Tower top, then", "right-click it", "(TIMER or lever)");
+        commandSign(-4, y0 + 2, z1, Direction.NORTH, "time set 23300", "Before dawn", "5:28 a.m.", "", "right-click");
+        commandSign(4, y0 + 2, z1, Direction.NORTH, "time set 1000", "Daylight", "", "", "right-click");
+    }
+
+    /** The data pack with /function trinity:chamber, written into the world. */
+    private void datapack(MinecraftServer server) {
+        try {
+            java.nio.file.Path root = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.DATAPACK_DIR).resolve("trinity");
+            java.nio.file.Files.createDirectories(root);
+            java.nio.file.Files.writeString(root.resolve("pack.mcmeta"), PACK_MCMETA);
+            String fn = "tp @s 0.5 -60 0.5 0 0\n";
+            for (String dir : new String[] {"function", "functions"}) {
+                java.nio.file.Path f = root.resolve("data/trinity/" + dir + "/chamber.mcfunction");
+                java.nio.file.Files.createDirectories(f.getParent());
+                java.nio.file.Files.writeString(f, fn);
+            }
+        } catch (java.io.IOException e) {
+            LOG.error("TRINITY could not write the data pack", e);
+        }
+    }
+
+    private static final String PACK_MCMETA = "{\"pack\": {\"description\": \"Trinity site: /function trinity:chamber\", \"pack_format\": 15}}\n";
 
     // ---- ground zero -----------------------------------------------------------------------------
 

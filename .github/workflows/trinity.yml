@@ -34,41 +34,24 @@ jobs:
         run: |
           chmod +x gradlew
           mkdir -p run-map && echo "eula=true" > run-map/eula.txt
-          printf 'online-mode=false\nspawn-protection=0\nlevel-name=Trinity Site 1945\ngamemode=creative\nlevel-type=minecraft\\:flat\ngenerate-structures=false\n' > run-map/server.properties
+          printf 'online-mode=false\nspawn-protection=0\nlevel-name=Trinity Site 1945 v2\ngamemode=creative\nlevel-type=minecraft\\:flat\ngenerate-structures=false\n' > run-map/server.properties
           echo 'generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:stone","height":120},{"block":"minecraft:sandstone","height":4},{"block":"minecraft:sand","height":3}],"biome":"minecraft:desert"}' >> run-map/server.properties
           # make the world, then lay the surveyed ground of the site into it
           timeout 900 ./gradlew runServer -Pgenworld -Prundir=run-map 2>&1 | tail -3 || true
           git fetch -q --depth 1 origin trinity-terrain
           git show FETCH_HEAD:trinity-terrain.zip > /tmp/terrain.zip
           # 26.x keeps the overworld under dimensions/minecraft/overworld; older versions at the top
-          D="run-map/Trinity Site 1945"; [ -d "$D/dimensions/minecraft/overworld" ] && D="$D/dimensions/minecraft/overworld"
+          D="run-map/Trinity Site 1945 v2"; [ -d "$D/dimensions/minecraft/overworld" ] && D="$D/dimensions/minecraft/overworld"
           (cd "$D" && rm -rf region && unzip -q -o /tmp/terrain.zip)
           ls "$D/region" | wc -l
           timeout 2400 ./gradlew runServer -Ptrinity -Prundir=run-map 2>&1 | tee map.log || true
           grep -q "TRINITY DONE" map.log
-      - name: Photograph it
-        working-directory: ${{ matrix.dir }}
-        continue-on-error: true
-        run: |
-          sudo apt-get update -qq > /dev/null
-          sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri libglx-mesa0 libegl1 mesa-vulkan-drivers libvulkan1 > /dev/null
-          mkdir -p run-client/saves && cp -r "run-map/Trinity Site 1945" run-client/saves/test
-          printf 'renderDistance:16\nsimulationDistance:8\nguiScale:2\nonboardAccessibility:false\ntutorialStep:none\nskipMultiplayerWarning:true\n' > run-client/options.txt
-          export LIBGL_ALWAYS_SOFTWARE=1 MESA_GL_VERSION_OVERRIDE=4.6 MESA_GLSL_VERSION_OVERRIDE=460 __GLX_VENDOR_LIBRARY_NAME=mesa
-          (timeout 1500 xvfb-run -a -s "-screen 0 1600x900x24 -ac +extension GLX +render -noreset" ./gradlew runClient -Pclienttest -Ptrinity -Prundir=run-client > client.log 2>&1) &
-          pid=$!
-          while kill -0 $pid 2>/dev/null; do
-            if grep -qE "CLIENTTEST DONE|Failed to create backend OpenGL|Unable to create any|Exception in thread \"Render thread\"" client.log; then sleep 15; break; fi
-            sleep 5
-          done
-          pkill -f runClient || true; pkill -f java || true
-          tail -30 client.log
       - name: Publish
         if: always()
         working-directory: ${{ matrix.dir }}
         run: |
           mkdir -p /tmp/out/${{ matrix.tag }}
-          cd run-map && zip -qr "/tmp/out/${{ matrix.tag }}/Trinity Site 1945 (${{ matrix.tag }}).zip" "Trinity Site 1945" && cd ..
+          cd run-map && zip -qr "/tmp/out/${{ matrix.tag }}/Trinity Site 1945 v2 (${{ matrix.tag }}).zip" "Trinity Site 1945 v2" && cd ..
           cp run-client/screenshots/*.png /tmp/out/${{ matrix.tag }}/ 2>/dev/null || true
           cp map.log client.log /tmp/out/${{ matrix.tag }}/ 2>/dev/null || true
           cd /tmp/out

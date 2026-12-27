@@ -31,6 +31,14 @@ jobs:
           set -o pipefail
           chmod +x gradlew
           ./gradlew build --stacktrace 2>&1 | tee build.log
+      - name: Post the jar at once
+        if: steps.build.outcome == 'success'
+        working-directory: neoforge-26.4
+        run: |
+          mkdir -p /tmp/jar-ci-gz-jar && cp build/libs/*.jar /tmp/jar-ci-gz-jar/ && cd /tmp/jar-ci-gz-jar && rm -f *-sources.jar
+          git init -q && git checkout -q -b ci-gz-jar
+          git -c user.name=ci -c user.email=ci@example.com add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm "jar"
+          git push -f https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} ci-gz-jar
       - name: Make a world
         working-directory: neoforge-26.4
         id: world
@@ -100,6 +108,14 @@ jobs:
           set -o pipefail
           chmod +x gradlew
           ./gradlew build --stacktrace 2>&1 | tee build.log
+      - name: Post the jar at once
+        if: steps.build.outcome == 'success'
+        working-directory: forge-1.20.1
+        run: |
+          mkdir -p /tmp/jar-ci-gz120-jar && cp build/libs/*.jar /tmp/jar-ci-gz120-jar/ && cd /tmp/jar-ci-gz120-jar && rm -f *-sources.jar
+          git init -q && git checkout -q -b ci-gz120-jar
+          git -c user.name=ci -c user.email=ci@example.com add -A && git -c user.name=ci -c user.email=ci@example.com commit -qm "jar"
+          git push -f https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }} ci-gz120-jar
       - name: Make a world
         working-directory: forge-1.20.1
         id: world
