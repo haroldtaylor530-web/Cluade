@@ -308,7 +308,7 @@ public final class ChunkEffects {
             for (int y = top; y >= lowest; y--) {
                 BlockState s = level.getBlockState(p.set(x, y, z));
                 if (s.isAir()) continue;
-                if (!s.getFluidState().isEmpty() || (Materials.terrain(s) && y <= b.groundY + 12)) {
+                if (!s.getFluidState().isEmpty() || (Materials.terrain(s) && y <= b.groundY + 12 && grounded(level, p, y))) {
                     ground = y;
                     sandy = Materials.isSand(s);
                     break;
@@ -351,6 +351,25 @@ public final class ChunkEffects {
             changed++;
         }
         return changed;
+    }
+
+    /**
+     * Whether a terrain block is really the ground and not part of a building made of the same stuff (a
+     * village's terracotta or sandstone walls): the ground has more ground under it, a wall stands on a
+     * floor or a foundation.
+     */
+    private static boolean grounded(ServerLevel level, BlockPos.MutableBlockPos p, int y) {
+        int x = p.getX(), z = p.getZ();
+        BlockPos.MutableBlockPos q = new BlockPos.MutableBlockPos();
+        for (int dy = 1; dy <= 3; dy++) {
+            BlockState s = level.getBlockState(q.set(x, y - dy, z));
+            if (!Materials.terrain(s) && s.getFluidState().isEmpty()) {
+                p.set(x, y, z);
+                return false;
+            }
+        }
+        p.set(x, y, z);
+        return true;
     }
 
     // ---- the ash ------------------------------------------------------------------------------------
