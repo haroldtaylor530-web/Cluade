@@ -35,6 +35,14 @@ def pack(idx, bits):
     longs = np.bitwise_or.reduce(pad << shifts, axis=1)
     return longs.view(np.int64)
 
+def pack9(v):
+    bits, per = 9, 7
+    n = (256 + per - 1) // per
+    pad = np.zeros(n * per, np.uint64); pad[:256] = v
+    pad = pad.reshape(n, per)
+    longs = np.bitwise_or.reduce(pad << (np.arange(per, dtype=np.uint64) * np.uint64(bits)), axis=1)
+    return longs.view(np.int64)
+
 def chunk_nbt(cx, cz):
     lx0 = (cx - CX0) * 16; lz0 = (cz - CZ0) * 16
     th = h[lz0:lz0 + 16, lx0:lx0 + 16].astype(np.int32)          # [z, x]
@@ -61,7 +69,15 @@ def chunk_nbt(cx, cz):
             bst['data'] = LongArray(pack(lut[sec], bits))
         sections.append(Compound({'Y': Byte(s + MINY // 16), 'block_states': bst,
                                   'biomes': Compound({'palette': List[String]([String('minecraft:desert')])})}))
-    return Compound({'DataVersion': Int(3465), 'xPos': Int(cx), 'zPos': Int(cz), 'yPos': Int(MINY // 16),
+    # heightmaps (newer versions do not work them out for a chunk that arrives without them)
+    def hm(vals):
+        v = (vals.reshape(-1).astype(np.int64) - MINY).astype(np.uint64)   # index z*16+x
+        return LongArray(pack9(v))
+    solid_top = th + 1
+    surf_top = th + 1 + bs.astype(np.int32)
+    heightmaps = Compound({'WORLD_SURFACE': hm(surf_top), 'MOTION_BLOCKING': hm(solid_top),
+                           'MOTION_BLOCKING_NO_LEAVES': hm(solid_top), 'OCEAN_FLOOR': hm(solid_top)})
+    return Compound({'Heightmaps': heightmaps, 'DataVersion': Int(3465), 'xPos': Int(cx), 'zPos': Int(cz), 'yPos': Int(MINY // 16),
                      'Status': String('minecraft:full'), 'LastUpdate': Long(0), 'InhabitedTime': Long(0),
                      'isLightOn': Byte(0), 'sections': sections, 'block_entities': List[Compound](),
                      'structures': Compound({'References': Compound(), 'starts': Compound()})})
