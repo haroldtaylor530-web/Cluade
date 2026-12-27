@@ -294,9 +294,12 @@ public final class ChunkEffects {
                 changed++;
             }
         } else {
-            // the lip: thrown-out earth, a low mound highest at the rim and thinning outwards
-            double lip = depth * 0.12 * Math.pow(Math.max(0, 1 - (f - 1) / 0.6), 1.5);
-            int h = (int) Math.round(lip + rand.nextFloat() * 0.8);
+            // the lip: thrown-out earth, a low smooth mound highest at the rim and thinning outwards.
+            // Its surface is one smooth height (not per-column noise on top of bumpy ground), finished with
+            // partial layers so it slopes instead of standing up in pillars, and it fades into the natural
+            // ground at the outer edge
+            double t = Math.max(0, Math.min(1, (f - 1) / 0.6));
+            double lipH = depth * 0.12 * Math.pow(1 - t, 1.5);
             // everything standing here is swept away down to the natural ground: buildings however tall
             // (stone and terracotta in a wall are not ground), and hills well above the burst point
             int ground = Integer.MIN_VALUE;
@@ -314,12 +317,34 @@ public final class ChunkEffects {
                 changed++;
             }
             if (ground == Integer.MIN_VALUE) return changed;
-            for (int i = 1; i <= h; i++) {
-                level.setBlock(p.set(x, ground + i, z), i == h ? (sandy ? ModContent.TRINITITE_LAYER.get().defaultBlockState().setValue(LayerBlock.LAYERS, 1 + rand.nextInt(2))
-                        : ModContent.RUBBLE.get().defaultBlockState().setValue(LayerBlock.LAYERS, 3 + rand.nextInt(5)))
-                        : (sandy ? Blocks.SAND : Blocks.COARSE_DIRT).defaultBlockState(), FLAGS);
+            if (!level.getBlockState(p.set(x, ground, z)).getFluidState().isEmpty()) return changed;
+            // the smooth surface: near the rim it is the mound over the burst ground, further out it blends
+            // into this column's own ground (smoothstep), so there is no step where the lip ends
+            double w = t * t * (3 - 2 * t);
+            double surface = (1 - w) * (b.groundY + 1 + lipH) + w * (ground + 1);
+            int base = (int) Math.floor(surface);
+            int layers = Math.max(1, Math.min(8, (int) Math.round((surface - base) * 8)));
+            // knock bumps down to the surface (the blast scoured them); deep hollows are filled up to it
+            if (ground > base && ground - base <= 8) {
+                for (int y = ground; y > base; y--) {
+                    BlockState s = level.getBlockState(p.set(x, y, z));
+                    if (!s.isAir() && s.getFluidState().isEmpty()) {
+                        level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
+                        changed++;
+                    }
+                }
+                ground = base;
+            }
+            if (ground > base) return changed;
+            BlockState fill = (sandy ? Blocks.SAND : Blocks.COARSE_DIRT).defaultBlockState();
+            for (int y = ground + 1; y <= base; y++) {
+                level.setBlock(p.set(x, y, z), fill, FLAGS);
                 changed++;
             }
+            BlockState cap = sandy ? ModContent.TRINITITE_LAYER.get().defaultBlockState().setValue(LayerBlock.LAYERS, layers)
+                    : ModContent.RUBBLE.get().defaultBlockState().setValue(LayerBlock.LAYERS, layers);
+            level.setBlock(p.set(x, base + 1, z), cap, FLAGS);
+            changed++;
         }
         return changed;
     }
