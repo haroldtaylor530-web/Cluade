@@ -202,6 +202,10 @@ public final class ChunkEffects {
                         if (s.canOcclude()) removed++;
                         level.setBlock(p, Blocks.AIR.defaultBlockState(), FLAGS);
                         changed++;
+                    } else if (s.canOcclude() || (s.getBlock() instanceof net.minecraft.world.level.block.TrapDoorBlock
+                            && !s.getValue(net.minecraft.world.level.block.TrapDoorBlock.OPEN))) {
+                        // a solid roof (or a shut hatch) that held: what is under it (a room, a bunker) is sheltered
+                        break;
                     }
                 }
                 // what came down lies about as rubble
