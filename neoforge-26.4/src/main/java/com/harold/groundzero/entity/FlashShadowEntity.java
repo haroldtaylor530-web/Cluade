@@ -43,12 +43,29 @@ public class FlashShadowEntity extends Entity {
         noPhysics = true;
     }
 
+
+    /**
+     * The first solid face behind the mob along the light. Fences, panes, bars, flowers and the like
+     * stand in the light but have no face to hold a shadow, so the light is followed on through them.
+     */
+    private static BlockHitResult surface(ServerLevel level, Vec3 from, Vec3 ray, LivingEntity mob) {
+        Vec3 start = from, end = from.add(ray.scale(12));
+        for (int i = 0; i < 6; i++) {
+            BlockHitResult hit = level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob));
+            if (hit.getType() != HitResult.Type.BLOCK) return null;
+            net.minecraft.core.BlockPos pos = hit.getBlockPos();
+            if (level.getBlockState(pos).isFaceSturdy(level, pos, hit.getDirection())) return hit;
+            start = hit.getLocation().add(ray.scale(0.75));
+            if (start.distanceTo(from) >= 12) return null;
+        }
+        return null;
+    }
     /** Leaves {@code mob}'s shadow on whatever is behind it, seen from {@code burst}; null if nothing is close behind. */
     public static FlashShadowEntity cast(ServerLevel level, LivingEntity mob, Vec3 burst) {
         Vec3 center = mob.position().add(0, mob.getBbHeight() * 0.5, 0);
         Vec3 ray = center.subtract(burst).normalize();
-        BlockHitResult hit = level.clip(new ClipContext(center, center.add(ray.scale(12)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob));
-        if (hit.getType() != HitResult.Type.BLOCK) return null;
+        BlockHitResult hit = surface(level, center, ray, mob);
+        if (hit == null) return null;
         Direction face = hit.getDirection();
         // the light must actually fall on that face
         if (ray.dot(Vec3.atLowerCornerOf(face.getUnitVec3i())) > -0.05) return null;
