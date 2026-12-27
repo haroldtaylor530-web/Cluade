@@ -34,7 +34,7 @@ jobs:
         run: |
           chmod +x gradlew
           mkdir -p run-map && echo "eula=true" > run-map/eula.txt
-          printf 'online-mode=false\nspawn-protection=0\nlevel-name=Trinity Site 1945\nlevel-type=minecraft\\:flat\ngenerate-structures=false\n' > run-map/server.properties
+          printf 'online-mode=false\nspawn-protection=0\nlevel-name=Trinity Site 1945\ngamemode=creative\nlevel-type=minecraft\\:flat\ngenerate-structures=false\n' > run-map/server.properties
           echo 'generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:stone","height":120},{"block":"minecraft:sandstone","height":4},{"block":"minecraft:sand","height":3}],"biome":"minecraft:desert"}' >> run-map/server.properties
           # make the world, then lay the surveyed ground of the site into it
           timeout 900 ./gradlew runServer -Pgenworld -Prundir=run-map 2>&1 | tail -3 || true
