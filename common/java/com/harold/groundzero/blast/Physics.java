@@ -99,7 +99,9 @@ public final class Physics {
 
     /** Crater depth. */
     public static double craterDepth(double radius) {
-        return radius * 0.28;
+        // small craters are bowls about a quarter as deep as they are wide in radius; big ones slump into
+        // wide shallow pans (Ivy Mike: ~950 m radius, 50 m deep; Castle Bravo: ~1 km, 76 m)
+        return Math.min(radius * 0.28, 25 + radius * 0.04);
     }
 
     /** Height the mushroom cloud's top settles at, metres. 15 kt -> ~7.5 km, 1 Mt -> ~19 km, 50 Mt -> ~48 km. */
