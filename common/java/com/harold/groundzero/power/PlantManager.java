@@ -678,6 +678,12 @@ public final class PlantManager {
                     case "groundzero:reactor_plutonium" -> 0.004;
                     case "groundzero:plutonium", "groundzero:plutonium_core" -> 0.001;
                     case "groundzero:mox_fuel" -> 0.002;
+                    // natural uranium: pitchblende carries radium and the rest of the decay chain
+                    // (about 20 uSv/h at contact); the mill takes most of that out of yellowcake
+                    case "groundzero:raw_uranium" -> 2e-5;
+                    case "groundzero:yellowcake", "groundzero:uf6_natural" -> 4e-6;
+                    case "groundzero:uf6_leu", "groundzero:uf6_haleu", "groundzero:uf6_heu", "groundzero:leu_fuel", "groundzero:natural_fuel" -> 3e-6;
+                    case "groundzero:heu_ingot", "groundzero:uranium_core", "groundzero:depleted_uranium" -> 2e-6;
                     default -> 0;
                 };
                 rate += each * st.getCount();
