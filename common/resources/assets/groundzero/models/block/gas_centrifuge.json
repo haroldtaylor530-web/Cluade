@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "groundzero:block/gas_centrifuge_side",
+    "top": "groundzero:block/gas_centrifuge_top",
+    "bottom": "groundzero:block/gas_centrifuge_top"
+  }
+}

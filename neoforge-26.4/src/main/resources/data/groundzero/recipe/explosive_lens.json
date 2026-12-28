@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:tnt",
+    "minecraft:gunpowder",
+    "minecraft:clay_ball"
+  ],
+  "result": {
+    "id": "groundzero:explosive_lens",
+    "count": 2
+  }
+}

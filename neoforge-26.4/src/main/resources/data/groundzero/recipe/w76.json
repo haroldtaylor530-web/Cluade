@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "groundzero:fission_primary",
+    "groundzero:fusion_secondary",
+    "minecraft:coal"
+  ],
+  "result": {
+    "id": "groundzero:w76",
+    "count": 1
+  }
+}

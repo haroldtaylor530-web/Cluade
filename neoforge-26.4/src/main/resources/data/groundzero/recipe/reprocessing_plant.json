@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "GCG",
+    "III"
+  ],
+  "key": {
+    "G": "minecraft:glass",
+    "C": "minecraft:cauldron",
+    "I": "minecraft:iron_ingot"
+  },
+  "result": {
+    "id": "groundzero:reprocessing_plant",
+    "count": 1
+  }
+}

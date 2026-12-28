@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "IGI",
+    "CCC"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:grindstone",
+    "C": "minecraft:cobblestone"
+  },
+  "result": {
+    "id": "groundzero:ore_mill",
+    "count": 1
+  }
+}

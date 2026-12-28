@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BLB",
+    "LPL",
+    "BLB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:iron_block"
+    },
+    "L": {
+      "item": "groundzero:explosive_lens"
+    },
+    "P": {
+      "item": "groundzero:plutonium_core"
+    }
+  },
+  "result": {
+    "item": "groundzero:fat_man",
+    "count": 1
+  }
+}

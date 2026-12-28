@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LPL",
+    "EEE"
+  ],
+  "key": {
+    "L": "groundzero:explosive_lens",
+    "P": "groundzero:plutonium_core",
+    "E": "minecraft:leather"
+  },
+  "result": {
+    "id": "groundzero:sadm",
+    "count": 1
+  }
+}

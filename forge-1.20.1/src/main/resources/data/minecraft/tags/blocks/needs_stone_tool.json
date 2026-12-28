@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "groundzero:spodumene_ore",
+    "groundzero:graphite_block",
+    "groundzero:ore_mill",
+    "groundzero:conversion_plant",
+    "groundzero:gas_centrifuge",
+    "groundzero:fuel_fabricator",
+    "groundzero:reprocessing_plant",
+    "groundzero:fuel_channel",
+    "groundzero:control_rod",
+    "groundzero:reactor_controller",
+    "groundzero:turbine"
+  ]
+}

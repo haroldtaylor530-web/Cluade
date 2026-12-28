@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " L ",
+    "LPL",
+    " L "
+  ],
+  "key": {
+    "L": "groundzero:explosive_lens",
+    "P": "groundzero:plutonium_core"
+  },
+  "result": {
+    "id": "groundzero:fission_primary",
+    "count": 1
+  }
+}

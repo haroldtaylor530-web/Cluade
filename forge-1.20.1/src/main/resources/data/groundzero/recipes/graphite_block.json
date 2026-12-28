@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 400,
+  "experience": 0.3,
+  "ingredient": {
+    "item": "minecraft:coal_block"
+  },
+  "result": "groundzero:graphite_block"
+}

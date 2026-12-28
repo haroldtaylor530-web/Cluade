@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "groundzero:heu_ingot"
+    },
+    {
+      "item": "groundzero:heu_ingot"
+    },
+    {
+      "item": "groundzero:heu_ingot"
+    },
+    {
+      "item": "groundzero:heu_ingot"
+    }
+  ],
+  "result": {
+    "item": "groundzero:uranium_core",
+    "count": 1
+  }
+}

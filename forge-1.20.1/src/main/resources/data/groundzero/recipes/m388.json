@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "LPL",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "L": {
+      "item": "groundzero:explosive_lens"
+    },
+    "P": {
+      "item": "groundzero:plutonium_core"
+    }
+  },
+  "result": {
+    "item": "groundzero:m388",
+    "count": 1
+  }
+}

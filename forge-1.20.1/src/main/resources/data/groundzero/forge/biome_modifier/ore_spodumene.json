@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": "groundzero:ore_spodumene",
+  "step": "underground_ores"
+}

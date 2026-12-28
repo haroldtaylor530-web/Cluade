@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CBC",
+    "BCB",
+    "CBC"
+  ],
+  "key": {
+    "C": "minecraft:gray_concrete",
+    "B": "minecraft:iron_bars"
+  },
+  "result": {
+    "id": "groundzero:reactor_casing",
+    "count": 4
+  }
+}

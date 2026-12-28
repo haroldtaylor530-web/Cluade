@@ -112,6 +112,62 @@ public final class ModContent {
     public static final RegistryObject<Item> PLUTONIUM_CORE = ITEMS.register("plutonium_core", () -> new Item(new Item.Properties().stacksTo(1)));
     public static final RegistryObject<Item> BERYLLIUM_SHELL = ITEMS.register("beryllium_shell", () -> new Item(new Item.Properties().stacksTo(2)));
 
+
+    // ---- the nuclear fuel cycle --------------------------------------------------------------------
+    public static final RegistryObject<Block> URANIUM_ORE = block("uranium_ore",
+            () -> new net.minecraft.world.level.block.DropExperienceBlock(props(MapColor.STONE, 3F, SoundType.STONE).requiresCorrectToolForDrops(), net.minecraft.util.valueproviders.UniformInt.of(1, 3)));
+    public static final RegistryObject<Block> DEEPSLATE_URANIUM_ORE = block("deepslate_uranium_ore",
+            () -> new net.minecraft.world.level.block.DropExperienceBlock(props(MapColor.DEEPSLATE, 4.5F, SoundType.DEEPSLATE).requiresCorrectToolForDrops(), net.minecraft.util.valueproviders.UniformInt.of(1, 3)));
+    public static final RegistryObject<Block> SPODUMENE_ORE = block("spodumene_ore",
+            () -> new net.minecraft.world.level.block.DropExperienceBlock(props(MapColor.STONE, 3F, SoundType.STONE).requiresCorrectToolForDrops(), net.minecraft.util.valueproviders.UniformInt.of(0, 2)));
+    public static final RegistryObject<Block> GRAPHITE_BLOCK = block("graphite_block", () -> new Block(props(MapColor.COLOR_BLACK, 2F, SoundType.STONE).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> REACTOR_CASING = block("reactor_casing",
+            () -> new Block(props(MapColor.COLOR_GRAY, 25F, SoundType.STONE).explosionResistance(1200F).requiresCorrectToolForDrops()));
+    public static final RegistryObject<Block> CORIUM = block("corium",
+            () -> new Block(props(MapColor.COLOR_BLACK, 50F, SoundType.BASALT).explosionResistance(1200F).requiresCorrectToolForDrops().lightLevel(s -> 6)));
+    public static final Map<com.harold.groundzero.power.Role, RegistryObject<com.harold.groundzero.power.PlantBlock>> PLANT = new LinkedHashMap<>();
+
+    static {
+        for (com.harold.groundzero.power.Role r : com.harold.groundzero.power.Role.values()) {
+            PLANT.put(r, block(plantName(r), () -> new com.harold.groundzero.power.PlantBlock(props(MapColor.METAL, 4F, SoundType.METAL).requiresCorrectToolForDrops(), r)));
+        }
+    }
+
+    public static String plantName(com.harold.groundzero.power.Role r) {
+        return switch (r) {
+            case MILL -> "ore_mill";
+            case CONVERSION -> "conversion_plant";
+            case CENTRIFUGE -> "gas_centrifuge";
+            case FABRICATOR -> "fuel_fabricator";
+            case REPROCESSING -> "reprocessing_plant";
+            case FUEL_CHANNEL -> "fuel_channel";
+            case CONTROL_ROD -> "control_rod";
+            case CONTROLLER -> "reactor_controller";
+            case TURBINE -> "turbine";
+        };
+    }
+
+    /** name, how many stack */
+    public static final String[][] MATERIAL_LIST = {
+            {"raw_uranium", "64"}, {"yellowcake", "64"}, {"empty_cylinder", "16"}, {"uf6_natural", "16"}, {"uf6_leu", "16"}, {"uf6_haleu", "16"},
+            {"uf6_heu", "16"}, {"depleted_uranium", "64"}, {"natural_fuel", "16"}, {"leu_fuel", "16"}, {"mox_fuel", "16"}, {"irradiated_fuel", "16"},
+            {"spent_fuel", "16"}, {"plutonium", "64"}, {"reactor_plutonium", "64"}, {"heu_ingot", "64"}, {"uranium_core", "1"}, {"nuclear_waste", "64"},
+            {"raw_lithium", "64"}, {"lithium", "64"}, {"heavy_water", "16"}, {"lithium_deuteride", "64"}, {"explosive_lens", "16"},
+            {"fission_primary", "1"}, {"fusion_secondary", "1"}};
+    public static final Map<String, RegistryObject<Item>> MATERIALS = new LinkedHashMap<>();
+
+    static {
+        for (String[] m : MATERIAL_LIST) {
+            String key = "item.groundzero." + m[0] + ".desc";
+            MATERIALS.put(m[0], ITEMS.register(m[0], () -> new Item(new Item.Properties().stacksTo(Integer.parseInt(m[1]))) {
+                @Override
+                public void appendHoverText(ItemStack stack, @org.jetbrains.annotations.Nullable net.minecraft.world.level.Level level, List<Component> tip, net.minecraft.world.item.TooltipFlag flag) {
+                    tip.add(Component.translatable(key).withStyle(net.minecraft.ChatFormatting.GRAY));
+                }
+            }));
+        }
+    }
+
     public static final RegistryObject<EntityType<BombEntity>> BOMB = ENTITIES.register("bomb",
             () -> EntityType.Builder.<BombEntity>of(BombEntity::new, MobCategory.MISC).sized(0.8F, 0.8F).clientTrackingRange(16).updateInterval(1)
                     .build(GroundZero.MODID + ":bomb"));
@@ -147,6 +203,7 @@ public final class ModContent {
                     out.accept(PLUTONIUM_CORE.get());
                     out.accept(BERYLLIUM_SHELL.get());
                     for (RegistryObject<? extends Block> b : TAB_BLOCKS) out.accept(b.get());
+                    for (RegistryObject<Item> i : MATERIALS.values()) out.accept(i.get());
                 })
                 .build());
     }

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "groundzero:fission_primary",
+    "groundzero:fusion_secondary",
+    "minecraft:iron_ingot",
+    "minecraft:iron_ingot",
+    "minecraft:feather"
+  ],
+  "result": {
+    "id": "groundzero:b61",
+    "count": 1
+  }
+}

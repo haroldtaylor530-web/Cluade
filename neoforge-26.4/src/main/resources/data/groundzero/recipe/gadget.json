@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CLC",
+    "LPL",
+    "CLC"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "L": "groundzero:explosive_lens",
+    "P": "groundzero:plutonium_core"
+  },
+  "result": {
+    "id": "groundzero:gadget",
+    "count": 1
+  }
+}

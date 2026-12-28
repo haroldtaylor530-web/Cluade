@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DDD",
+    "LHL",
+    "DDD"
+  ],
+  "key": {
+    "D": {
+      "item": "groundzero:depleted_uranium"
+    },
+    "L": {
+      "item": "groundzero:lithium_deuteride"
+    },
+    "H": {
+      "item": "groundzero:heu_ingot"
+    }
+  },
+  "result": {
+    "item": "groundzero:fusion_secondary",
+    "count": 1
+  }
+}

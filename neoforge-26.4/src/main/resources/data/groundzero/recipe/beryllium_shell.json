@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:emerald",
+    "minecraft:emerald",
+    "minecraft:emerald",
+    "minecraft:iron_ingot"
+  ],
+  "result": {
+    "id": "groundzero:beryllium_shell",
+    "count": 2
+  }
+}

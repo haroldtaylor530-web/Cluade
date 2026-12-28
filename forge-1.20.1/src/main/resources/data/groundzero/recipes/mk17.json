@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "groundzero:fission_primary"
+    },
+    {
+      "item": "groundzero:fusion_secondary"
+    },
+    {
+      "item": "groundzero:fusion_secondary"
+    },
+    {
+      "item": "minecraft:iron_block"
+    },
+    {
+      "item": "minecraft:iron_block"
+    },
+    {
+      "item": "minecraft:iron_block"
+    },
+    {
+      "item": "minecraft:iron_block"
+    }
+  ],
+  "result": {
+    "item": "groundzero:mk17",
+    "count": 1
+  }
+}

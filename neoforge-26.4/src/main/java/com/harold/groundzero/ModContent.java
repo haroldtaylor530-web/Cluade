@@ -132,6 +132,63 @@ public final class ModContent {
     public static final DeferredItem<Item> PLUTONIUM_CORE = ITEMS.registerItem("plutonium_core", Item::new, p -> p.stacksTo(1));
     public static final DeferredItem<Item> BERYLLIUM_SHELL = ITEMS.registerItem("beryllium_shell", Item::new, p -> p.stacksTo(2));
 
+
+    // ---- the nuclear fuel cycle --------------------------------------------------------------------
+    public static final DeferredHolder<Block, Block> URANIUM_ORE = block("uranium_ore",
+            p -> new net.minecraft.world.level.block.DropExperienceBlock(net.minecraft.util.valueproviders.UniformInt.of(1, 3), p),
+            () -> props(MapColor.STONE, 3F, BlockSoundSets.STONE).requiresCorrectToolForDrops());
+    public static final DeferredHolder<Block, Block> DEEPSLATE_URANIUM_ORE = block("deepslate_uranium_ore",
+            p -> new net.minecraft.world.level.block.DropExperienceBlock(net.minecraft.util.valueproviders.UniformInt.of(1, 3), p),
+            () -> props(MapColor.DEEPSLATE, 4.5F, BlockSoundSets.DEEPSLATE).requiresCorrectToolForDrops());
+    public static final DeferredHolder<Block, Block> SPODUMENE_ORE = block("spodumene_ore",
+            p -> new net.minecraft.world.level.block.DropExperienceBlock(net.minecraft.util.valueproviders.UniformInt.of(0, 2), p),
+            () -> props(MapColor.STONE, 3F, BlockSoundSets.STONE).requiresCorrectToolForDrops());
+    public static final DeferredHolder<Block, Block> GRAPHITE_BLOCK = block("graphite_block", Block::new,
+            () -> props(MapColor.COLOR_BLACK, 2F, BlockSoundSets.STONE).requiresCorrectToolForDrops());
+    public static final DeferredHolder<Block, Block> REACTOR_CASING = block("reactor_casing", Block::new,
+            () -> props(MapColor.COLOR_GRAY, 25F, BlockSoundSets.STONE).explosionResistance(1200F).requiresCorrectToolForDrops());
+    public static final DeferredHolder<Block, Block> CORIUM = block("corium", Block::new,
+            () -> props(MapColor.COLOR_BLACK, 50F, BlockSoundSets.BASALT).explosionResistance(1200F).requiresCorrectToolForDrops().lightLevel(s -> 6));
+    public static final Map<com.harold.groundzero.power.Role, DeferredHolder<Block, com.harold.groundzero.power.PlantBlock>> PLANT = new LinkedHashMap<>();
+
+    static {
+        for (com.harold.groundzero.power.Role r : com.harold.groundzero.power.Role.values()) {
+            PLANT.put(r, block(plantName(r), p -> new com.harold.groundzero.power.PlantBlock(p, r),
+                    () -> props(MapColor.METAL, 4F, BlockSoundSets.METAL).requiresCorrectToolForDrops()));
+        }
+    }
+
+    public static String plantName(com.harold.groundzero.power.Role r) {
+        return switch (r) {
+            case MILL -> "ore_mill";
+            case CONVERSION -> "conversion_plant";
+            case CENTRIFUGE -> "gas_centrifuge";
+            case FABRICATOR -> "fuel_fabricator";
+            case REPROCESSING -> "reprocessing_plant";
+            case FUEL_CHANNEL -> "fuel_channel";
+            case CONTROL_ROD -> "control_rod";
+            case CONTROLLER -> "reactor_controller";
+            case TURBINE -> "turbine";
+        };
+    }
+
+    /** name, how many stack */
+    public static final String[][] MATERIAL_LIST = {
+            {"raw_uranium", "64"}, {"yellowcake", "64"}, {"empty_cylinder", "16"}, {"uf6_natural", "16"}, {"uf6_leu", "16"}, {"uf6_haleu", "16"},
+            {"uf6_heu", "16"}, {"depleted_uranium", "64"}, {"natural_fuel", "16"}, {"leu_fuel", "16"}, {"mox_fuel", "16"}, {"irradiated_fuel", "16"},
+            {"spent_fuel", "16"}, {"plutonium", "64"}, {"reactor_plutonium", "64"}, {"heu_ingot", "64"}, {"uranium_core", "1"}, {"nuclear_waste", "64"},
+            {"raw_lithium", "64"}, {"lithium", "64"}, {"heavy_water", "16"}, {"lithium_deuteride", "64"}, {"explosive_lens", "16"},
+            {"fission_primary", "1"}, {"fusion_secondary", "1"}};
+    public static final Map<String, DeferredItem<Item>> MATERIALS = new LinkedHashMap<>();
+
+    static {
+        for (String[] m : MATERIAL_LIST) {
+            String key = "item.groundzero." + m[0] + ".desc";
+            MATERIALS.put(m[0], ITEMS.registerItem(m[0], Item::new, p -> p.stacksTo(Integer.parseInt(m[1])).component(net.minecraft.core.component.DataComponents.LORE,
+                    new net.minecraft.world.item.component.ItemLore(List.of(Component.translatable(key).withStyle(net.minecraft.ChatFormatting.GRAY))))));
+        }
+    }
+
     public static final DeferredHolder<EntityType<?>, EntityType<BombEntity>> BOMB = ENTITIES.registerEntityType("bomb",
             BombEntity::new, MobCategory.MISC, b -> b.sized(0.8F, 0.8F).clientTrackingRange(16).updateInterval(1));
     public static final DeferredHolder<EntityType<?>, EntityType<FlashShadowEntity>> FLASH_SHADOW = ENTITIES.registerEntityType("flash_shadow",
@@ -165,6 +222,7 @@ public final class ModContent {
                     out.accept(PLUTONIUM_CORE.get());
                     out.accept(BERYLLIUM_SHELL.get());
                     for (DeferredHolder<Block, ? extends Block> b : TAB_BLOCKS) out.accept(b.get());
+                    for (DeferredItem<Item> i : MATERIALS.values()) out.accept(i.get());
                 })
                 .build());
     }

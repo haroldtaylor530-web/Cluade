@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CBC",
+    "IFI",
+    "III"
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "B": "minecraft:bucket",
+    "I": "minecraft:iron_ingot",
+    "F": "minecraft:blast_furnace"
+  },
+  "result": {
+    "id": "groundzero:conversion_plant",
+    "count": 1
+  }
+}

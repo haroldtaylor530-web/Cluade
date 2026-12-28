@@ -31,6 +31,7 @@ public final class GroundZero {
         NeoForge.EVENT_BUS.addListener((LevelTickEvent.Post e) -> {
             if (e.getLevel() instanceof ServerLevel sl) {
                 BlastManager.tick(sl);
+                com.harold.groundzero.power.PlantManager.tick(sl);
                 com.harold.groundzero.rad.RadiationManager.tick(sl);
             }
         });

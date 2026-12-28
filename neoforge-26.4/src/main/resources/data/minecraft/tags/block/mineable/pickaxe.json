@@ -7,6 +7,21 @@
     "groundzero:scorched_bricks",
     "groundzero:scorched_concrete",
     "groundzero:trinitite",
-    "groundzero:trinitite_layer"
+    "groundzero:trinitite_layer",
+    "groundzero:uranium_ore",
+    "groundzero:deepslate_uranium_ore",
+    "groundzero:spodumene_ore",
+    "groundzero:graphite_block",
+    "groundzero:reactor_casing",
+    "groundzero:corium",
+    "groundzero:ore_mill",
+    "groundzero:conversion_plant",
+    "groundzero:gas_centrifuge",
+    "groundzero:fuel_fabricator",
+    "groundzero:reprocessing_plant",
+    "groundzero:fuel_channel",
+    "groundzero:control_rod",
+    "groundzero:reactor_controller",
+    "groundzero:turbine"
   ]
 }

@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "groundzero:plutonium"
+    },
+    {
+      "item": "groundzero:plutonium"
+    },
+    {
+      "item": "groundzero:plutonium"
+    },
+    {
+      "item": "groundzero:plutonium"
+    },
+    {
+      "item": "groundzero:plutonium"
+    },
+    {
+      "item": "groundzero:plutonium"
+    },
+    {
+      "item": "minecraft:iron_nugget"
+    }
+  ],
+  "result": {
+    "item": "groundzero:plutonium_core",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "GIU",
+    "BBB"
+  ],
+  "key": {
+    "B": "minecraft:iron_block",
+    "G": "minecraft:gunpowder",
+    "I": "minecraft:iron_ingot",
+    "U": "groundzero:uranium_core"
+  },
+  "result": {
+    "id": "groundzero:little_boy",
+    "count": 1
+  }
+}

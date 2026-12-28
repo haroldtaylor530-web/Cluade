@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "groundzero:block/reactor_controller_side",
+    "top": "groundzero:block/reactor_controller_top",
+    "bottom": "groundzero:block/reactor_controller_top"
+  }
+}

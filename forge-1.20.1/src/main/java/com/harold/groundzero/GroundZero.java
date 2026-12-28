@@ -34,6 +34,7 @@ public final class GroundZero {
         MinecraftForge.EVENT_BUS.addListener((TickEvent.LevelTickEvent e) -> {
             if (e.phase == TickEvent.Phase.END && e.level instanceof ServerLevel sl) {
                 BlastManager.tick(sl);
+                com.harold.groundzero.power.PlantManager.tick(sl);
                 com.harold.groundzero.rad.RadiationManager.tick(sl);
             }
         });

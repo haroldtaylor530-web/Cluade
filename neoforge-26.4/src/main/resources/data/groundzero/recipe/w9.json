@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "GIU",
+    " I "
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "G": "minecraft:gunpowder",
+    "U": "groundzero:uranium_core"
+  },
+  "result": {
+    "id": "groundzero:w9",
+    "count": 1
+  }
+}

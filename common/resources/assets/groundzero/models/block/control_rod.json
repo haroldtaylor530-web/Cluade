@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "groundzero:block/control_rod_side",
+    "top": "groundzero:block/control_rod_top",
+    "bottom": "groundzero:block/control_rod_top"
+  }
+}
