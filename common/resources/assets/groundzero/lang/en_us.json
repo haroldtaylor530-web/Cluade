@@ -70,7 +70,7 @@
   "item.groundzero.raw_uranium": "Pitchblende",
   "item.groundzero.raw_uranium.desc": "Uranium ore. Crush and leach it in a Uranium Mill",
   "item.groundzero.yellowcake": "Yellowcake",
-  "item.groundzero.yellowcake.desc": "U3O8 concentrate. Conversion Plant (with an empty cylinder) or Fuel Fabrication (natural fuel)",
+  "item.groundzero.yellowcake.desc": "Uranium ore concentrate. Conversion Plant (with an empty cylinder) or Fuel Fabrication (natural fuel)",
   "item.groundzero.empty_cylinder": "Empty UF6 Cylinder",
   "item.groundzero.empty_cylinder.desc": "A steel cylinder for uranium hexafluoride",
   "item.groundzero.uf6_natural": "UF6 Cylinder (Natural, 0.7%)",

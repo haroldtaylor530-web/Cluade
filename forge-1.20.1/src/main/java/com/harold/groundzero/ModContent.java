@@ -124,7 +124,7 @@ public final class ModContent {
     public static final RegistryObject<Block> REACTOR_CASING = block("reactor_casing",
             () -> new Block(props(MapColor.COLOR_GRAY, 25F, SoundType.STONE).explosionResistance(1200F).requiresCorrectToolForDrops()));
     public static final RegistryObject<Block> CORIUM = block("corium",
-            () -> new Block(props(MapColor.COLOR_BLACK, 50F, SoundType.BASALT).explosionResistance(1200F).requiresCorrectToolForDrops().lightLevel(s -> 6)));
+            () -> new Block(props(MapColor.COLOR_BLACK, 50F, SoundType.BASALT).explosionResistance(1200F).requiresCorrectToolForDrops()));
     public static final Map<com.harold.groundzero.power.Role, RegistryObject<com.harold.groundzero.power.PlantBlock>> PLANT = new LinkedHashMap<>();
 
     static {

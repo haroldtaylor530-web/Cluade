@@ -57,22 +57,34 @@ def ore(name, seed, base, specks, var=10):
 # with a little orange gummite
 ore('uranium_ore', 11, STONE, [(rgb('1c1c1a'), 6, 2), (rgb('e8c832'), 7, 1), (rgb('d4a426'), 4, 1), (rgb('c8742a'), 2, 1)])
 ore('deepslate_uranium_ore', 12, DEEP, [(rgb('121211'), 6, 2), (rgb('e8c832'), 7, 1), (rgb('d4a426'), 4, 1), (rgb('c8742a'), 2, 1)], 8)
-# spodumene in pegmatite: long pale lilac-grey crystals in coarse white feldspar
-a = noise(13, rgb('8a8784'), 9)
+# spodumene in pegmatite: long greyish-white to pale lilac laths in coarse white feldspar and
+# quartz, with flakes of black and silvery mica
+a = noise(13, rgb('a19c95'), 8)
 rnd = random.Random(13)
-for _ in range(5):
+for _ in range(10):
+    x, y = rnd.randrange(16), rnd.randrange(16)
+    a[y, x] = rgb('e6e1d8'); a[y, (x + 1) % 16] = rgb('d9d3c8')  # feldspar
+for _ in range(4):
     x, y = rnd.randrange(0, 14), rnd.randrange(0, 12)
-    for k in range(4):
-        a[(y + k) % 16, (x + k // 2) % 16] = rgb('d8c6d8')
-        a[(y + k) % 16, (x + 1 + k // 2) % 16] = rgb('bfa9c4')
-for _ in range(8):
-    a[rnd.randrange(16), rnd.randrange(16)] = rgb('e8e4dc')
+    col = rgb('cdbfd0') if rnd.random() < 0.5 else rgb('c9c6bd')
+    for k in range(5):
+        a[(y + k) % 16, (x + k // 2) % 16] = col
+        a[(y + k) % 16, (x + 1 + k // 2) % 16] = np.array(col) * 0.92
+for _ in range(5):
+    x, y = rnd.randrange(16), rnd.randrange(16)
+    a[y, x] = rgb('232120') if rnd.random() < 0.6 else rgb('c8c8c0')  # biotite, muscovite
 img(a).save(f'{BT}/spodumene_ore.png')
-# nuclear graphite: dark, faintly glossy, cut in blocks
-a = noise(14, rgb('2e2f31'), 5)
+# nuclear graphite: a machined block, dark grey with a dull metallic sheen, bored through the
+# middle for a channel or rod as in an RBMK stack
+a = noise(14, rgb('3a3b3d'), 4)
+yy0, xx0 = np.mgrid[0:16, 0:16]
+a += ((xx0 + yy0) % 7 == 0)[..., None] * 8
 for i in range(16):
-    a[i, 0] = a[0, i] = rgb('202123')
-    a[i, i // 4] += 6
+    a[i, 0] = a[0, i] = rgb('4c4d50')
+    a[i, 15] = a[15, i] = rgb('232425')
+rr = np.hypot(xx0 - 7.5, yy0 - 7.5)
+a[(rr < 1.8)] = np.array(rgb('1a1a1b'))
+a[(rr >= 1.8) & (rr < 2.5)] = np.array(rgb('555659'))
 img(a).save(f'{BT}/graphite_block.png')
 # containment: reinforced concrete
 a = noise(15, rgb('9a9a94'), 6)
@@ -84,15 +96,18 @@ for i in range(16):
 for x, y in [(3, 3), (12, 3), (3, 12), (12, 12)]:
     a[y, x] = rgb('5c5c58')
 img(a).save(f'{BT}/reactor_casing.png')
-# corium: black lava-glass with the last of its heat in the cracks
-a = noise(16, rgb('1d1a18'), 7)
+# corium: what the Elephant's Foot looks like - a dark brown-black glassy lava that ran and set,
+# full of bubbles and specks of metal; cold, it does not glow
+a = noise(16, rgb('2b2320'), 6)
 rnd = random.Random(16)
-x, y = 2, 0
-for _ in range(40):
-    a[y % 16, x % 16] = rgb('d0561a') if rnd.random() < 0.6 else rgb('f29b2a')
-    x += rnd.choice((-1, 0, 1)); y += rnd.choice((0, 1, 1))
-for _ in range(10):
-    a[rnd.randrange(16), rnd.randrange(16)] = rgb('6a2a12')
+for y in range(16):
+    for x in range(16):
+        a[y, x] += 10 * math.sin((y + 0.4 * x + rnd.random()) * 0.9)  # flow lines
+for _ in range(9):
+    x, y = rnd.randrange(16), rnd.randrange(16)
+    a[y, x] = rgb('120e0c'); a[y, (x + 1) % 16] = rgb('4a3e36')  # bubble with a lit rim
+for _ in range(5):
+    a[rnd.randrange(16), rnd.randrange(16)] = rgb('7a6a58')  # metal specks
 img(a).save(f'{BT}/corium.png')
 
 
@@ -365,7 +380,7 @@ def lens(name):
     hexa = [(7.5 + 6.5 * math.cos(k * math.pi / 3), 7.5 + 6.5 * math.sin(k * math.pi / 3)) for k in range(6)]
     d.polygon(hexa, fill=shade(rgb('c8a35a'), 1), outline=shade(rgb('c8a35a'), 0.5))
     inner = [(7.5 + 3.4 * math.cos(k * math.pi / 3), 7.5 + 3.4 * math.sin(k * math.pi / 3)) for k in range(6)]
-    d.polygon(inner, fill=shade(rgb('7a5a2c'), 1))  # the slow explosive (Baratol) set into the fast (Composition B)
+    d.polygon(inner, fill=shade(rgb('8c8d88'), 1))  # the slow explosive (grey Baratol) set into the fast (tan Composition B)
     d.point((7, 7), fill=(30, 30, 30, 255))
     icon_img(name, im)
 
@@ -379,30 +394,145 @@ def capsule(name, base, band):
     icon_img(name, im)
 
 
+def cyl(name, length, rad, label):
+    # UF6 cylinders lie on their side: plain steel with stiffening rings and a valve at one end.
+    # The size tells the grade: big 48Y for natural and tails, 30B for enriched, small 5A for HEU
+    im = Image.new('RGBA', (16, 16))
+    d = ImageDraw.Draw(im)
+    body = rgb('b8bcbf')
+    x0, x1 = 8 - length // 2, 8 + length // 2 - 1
+    y0, y1 = 8 - rad, 8 + rad - 1
+    d.rounded_rectangle([x0, y0, x1, y1], radius=max(1, rad - 1), fill=shade(body, 1), outline=shade(body, 0.5))
+    d.line([(x0 + 1, y0 + 1), (x1 - 1, y0 + 1)], fill=shade(body, 1.25))
+    d.line([(x0 + 1, y1 - 1), (x1 - 1, y1 - 1)], fill=shade(body, 0.75))
+    if length >= 10:
+        for rx in (x0 + length // 3, x1 - length // 3):
+            d.line([(rx, y0), (rx, y1)], fill=shade(body, 0.7))
+    d.rectangle([x1, 7, x1 + 1, 8], fill=shade(rgb('7a5a2a'), 1))  # brass valve
+    if label:
+        d.rectangle([x0 + 2, y0 + 2, x0 + 3, y0 + 3], fill=shade(label, 1))  # the placard
+    icon_img(name, im)
+
+
+def button(name, base, tarnish=None):
+    # metal from a reduction bomb comes out as a squat cast button
+    im = Image.new('RGBA', (16, 16))
+    d = ImageDraw.Draw(im)
+    d.rectangle([2, 7, 13, 11], fill=shade(base, 0.7))
+    d.ellipse([2, 9, 13, 13], fill=shade(base, 0.6))
+    d.ellipse([2, 4, 13, 9], fill=shade(base, 1.05))
+    d.ellipse([5, 5, 9, 7], fill=shade(base, 1.35))
+    if tarnish:
+        rnd = random.Random(name)
+        for _ in range(16):
+            x, y = rnd.randrange(2, 14), rnd.randrange(4, 13)
+            if im.getpixel((x, y))[3]:
+                im.putpixel((x, y), shade(tarnish, 0.8 + 0.4 * rnd.random()))
+    icon_img(name, im)
+
+
+def pwr(name, end, dull=False, mark=None):
+    # a PWR assembly: a tall square bundle of zircaloy rods held by spacer grids, nozzles at each end
+    im = Image.new('RGBA', (16, 16))
+    d = ImageDraw.Draw(im)
+    rod = rgb('a9a79e') if not dull else rgb('6e655a')
+    for x in range(5, 11):
+        d.line([(x, 2), (x, 13)], fill=shade(rod, 1.15 if x % 2 else 0.85))
+    for y in (4, 7, 10):
+        d.line([(5, y), (10, y)], fill=shade(rgb('8d8b84') if not dull else rgb('5a5249'), 1))
+    d.rectangle([4, 0, 11, 1], fill=shade(end, 1))
+    d.rectangle([4, 14, 11, 15], fill=shade(end, 1))
+    if mark:
+        d.point((11, 0), fill=shade(mark, 1))
+        d.point((4, 0), fill=shade(mark, 1))
+    icon_img(name, im)
+
+
+def candu(name):
+    # a CANDU-style natural uranium bundle: short, round, rods round a centre, end plates
+    im = Image.new('RGBA', (16, 16))
+    d = ImageDraw.Draw(im)
+    rod = rgb('a9a79e')
+    for k, y in enumerate(range(4, 12)):
+        d.line([(3, y), (12, y)], fill=shade(rod, 1.2 if k % 2 else 0.85))
+    d.rectangle([2, 3, 3, 12], fill=shade(rgb('7d7b74'), 1))
+    d.rectangle([12, 3, 13, 12], fill=shade(rgb('7d7b74'), 1))
+    icon_img(name, im)
+
+
+def canister(name):
+    # high-level waste is melted into glass and poured into stainless steel canisters
+    im = Image.new('RGBA', (16, 16))
+    d = ImageDraw.Draw(im)
+    st = rgb('aeb2b4')
+    d.rectangle([4, 2, 11, 14], fill=shade(st, 1), outline=shade(st, 0.55))
+    d.rectangle([6, 0, 9, 2], fill=shade(st, 0.8))
+    d.line([(5, 3), (5, 13)], fill=shade(st, 1.3))
+    d.line([(4, 12), (11, 12)], fill=shade(st, 0.7))
+    icon_img(name, im)
+
+
+def rings(name):
+    # Little Boy's uranium: a stack of rings (the projectile) and the target insert
+    im = Image.new('RGBA', (16, 16))
+    d = ImageDraw.Draw(im)
+    u = rgb('6d706c')
+    for k in range(5):
+        y = 12 - k * 2
+        d.ellipse([1, y - 2, 9, y + 1], fill=shade(u, 0.8 + 0.08 * k), outline=shade(u, 0.5))
+    d.ellipse([3, 2, 7, 4], fill=shade(rgb('2a2a2a'), 1))
+    d.rectangle([11, 6, 14, 13], fill=shade(u, 0.9), outline=shade(u, 0.5))
+    d.ellipse([11, 5, 14, 7], fill=shade(u, 1.2))
+    icon_img(name, im)
+
+
+def secondary(name):
+    # the secondary: a heavy uranium tamper case, plain dark metal
+    im = Image.new('RGBA', (16, 16))
+    d = ImageDraw.Draw(im)
+    base = rgb('4e504f')
+    d.rounded_rectangle([4, 1, 11, 14], radius=3, fill=shade(base, 1), outline=shade(base, 0.5))
+    d.line([(6, 3), (6, 12)], fill=shade(base, 1.4))
+    d.line([(4, 4), (11, 4)], fill=shade(base, 0.75))
+    d.line([(4, 11), (11, 11)], fill=shade(base, 0.75))
+    icon_img(name, im)
+
+
+def pellets(name, base):
+    # pressed and machined into pellets
+    im = Image.new('RGBA', (16, 16))
+    d = ImageDraw.Draw(im)
+    for (x, y) in [(2, 7), (7, 9), (8, 3)]:
+        d.rectangle([x, y + 1, x + 5, y + 4], fill=shade(base, 0.75))
+        d.ellipse([x, y, x + 5, y + 2], fill=shade(base, 1.1))
+        d.ellipse([x, y + 3, x + 5, y + 5], fill=shade(base, 0.7))
+    icon_img(name, im)
+
+
 chunk('raw_uranium', rgb('2a2a26'), rgb('e8c832'), 1)
-chunk('raw_lithium', rgb('c9bfcf'), rgb('efe9f2'), 2)
-pile('yellowcake', rgb('e2b52a'))
-pile('lithium_deuteride', rgb('d9dbd6'))
-cylinder('empty_cylinder', None)
-cylinder('uf6_natural', rgb('f2f2ee'))
-cylinder('uf6_leu', rgb('3fa34d'))
-cylinder('uf6_haleu', rgb('e0b21e'))
-cylinder('uf6_heu', rgb('c42a1e'))
-ingot('depleted_uranium', rgb('55585a'))
-ingot('heu_ingot', rgb('9aa39a'))
-ingot('plutonium', rgb('a8a272'))
-ingot('reactor_plutonium', rgb('7c7a5a'))
-ingot('lithium', rgb('d4d4dc'))
-assembly('natural_fuel', rgb('a7a59c'), rgb('6f6d66'))
-assembly('leu_fuel', rgb('a7a59c'), rgb('3fa34d'))
-assembly('mox_fuel', rgb('a7a59c'), rgb('d07a2a'))
-assembly('irradiated_fuel', rgb('8a8880'), rgb('4a4842'), glow=rgb('4aa0ff'))
-assembly('spent_fuel', rgb('5a5852'), rgb('35332e'), glow=rgb('2f7fff'))
-sphere('uranium_core', rgb('9aa39a'))
-sphere('fission_primary', rgb('c8a35a'), ring=rgb('4a4842'))
-capsule('fusion_secondary', rgb('6a6e72'), rgb('c42a1e'))
-drum('nuclear_waste', rgb('d9b220'), rgb('1a1a1a'))
-bottle('heavy_water', rgb('3d7fd0'))
+chunk('raw_lithium', rgb('bdb6bf'), rgb('d9cde0'), 2)
+pile('yellowcake', rgb('d9a92a'))
+pellets('lithium_deuteride', rgb('d2d4cf'))
+cyl('empty_cylinder', 14, 4, None)
+cyl('uf6_natural', 14, 4, rgb('f2f2ee'))
+cyl('uf6_leu', 10, 3, rgb('3fa34d'))
+cyl('uf6_haleu', 10, 3, rgb('e0b21e'))
+cyl('uf6_heu', 6, 2, rgb('c42a1e'))
+ingot('depleted_uranium', rgb('3e403f'))
+button('heu_ingot', rgb('9ea29c'), rgb('5a5c58'))
+button('plutonium', rgb('a8a898'), rgb('8a8a3a'))
+pile('reactor_plutonium', rgb('6f6b3c'))
+ingot('lithium', rgb('c9cbcf'))
+candu('natural_fuel')
+pwr('leu_fuel', rgb('9a9890'))
+pwr('mox_fuel', rgb('9a9890'), mark=rgb('c0772a'))
+pwr('irradiated_fuel', rgb('6e6a62'), dull=True)
+pwr('spent_fuel', rgb('4e4a44'), dull=True)
+rings('uranium_core')
+sphere('fission_primary', rgb('c8a35a'), ring=rgb('6a6a68'))
+secondary('fusion_secondary')
+canister('nuclear_waste')
+bottle('heavy_water', rgb('b9d4e8'))
 lens('explosive_lens')
 
 # ---- loot ------------------------------------------------------------------------------------------
@@ -548,7 +678,7 @@ lang.update({
     'block.groundzero.control_rod': 'Control Rod', 'block.groundzero.reactor_controller': 'Reactor Control Desk',
     'block.groundzero.turbine': 'Steam Turbine Generator',
     'item.groundzero.raw_uranium': 'Pitchblende', 'item.groundzero.raw_uranium.desc': 'Uranium ore. Crush and leach it in a Uranium Mill',
-    'item.groundzero.yellowcake': 'Yellowcake', 'item.groundzero.yellowcake.desc': 'U3O8 concentrate. Conversion Plant (with an empty cylinder) or Fuel Fabrication (natural fuel)',
+    'item.groundzero.yellowcake': 'Yellowcake', 'item.groundzero.yellowcake.desc': 'Uranium ore concentrate. Conversion Plant (with an empty cylinder) or Fuel Fabrication (natural fuel)',
     'item.groundzero.empty_cylinder': 'Empty UF6 Cylinder', 'item.groundzero.empty_cylinder.desc': 'A steel cylinder for uranium hexafluoride',
     'item.groundzero.uf6_natural': 'UF6 Cylinder (Natural, 0.7%)', 'item.groundzero.uf6_natural.desc': 'Enrich in a cascade of 4+ Gas Centrifuges: 8 make 1 LEU',
     'item.groundzero.uf6_leu': 'UF6 Cylinder (LEU, 4%)', 'item.groundzero.uf6_leu.desc': 'Reactor grade. Make fuel, or enrich further (cascade of 8+): 5 make 1 HALEU',

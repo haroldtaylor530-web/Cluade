@@ -148,7 +148,7 @@ public final class ModContent {
     public static final DeferredHolder<Block, Block> REACTOR_CASING = block("reactor_casing", Block::new,
             () -> props(MapColor.COLOR_GRAY, 25F, BlockSoundSets.STONE).explosionResistance(1200F).requiresCorrectToolForDrops());
     public static final DeferredHolder<Block, Block> CORIUM = block("corium", Block::new,
-            () -> props(MapColor.COLOR_BLACK, 50F, BlockSoundSets.BASALT).explosionResistance(1200F).requiresCorrectToolForDrops().lightLevel(s -> 6));
+            () -> props(MapColor.COLOR_BLACK, 50F, BlockSoundSets.BASALT).explosionResistance(1200F).requiresCorrectToolForDrops());
     public static final Map<com.harold.groundzero.power.Role, DeferredHolder<Block, com.harold.groundzero.power.PlantBlock>> PLANT = new LinkedHashMap<>();
 
     static {
