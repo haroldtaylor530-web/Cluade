@@ -153,6 +153,7 @@ public final class ClientShots {
             level.setWeatherParameters(6000, 0, false, false);
         }));
         t += 10;
+        t = powerPlan(t);
         // 1: the arsenal, well away from everything
         final int mx = 30000, mz = 0;
         at(t, () -> camera(mx, 200, mz - 10, 0, 30));
@@ -374,6 +375,96 @@ public final class ClientShots {
     }
 
     /** CI: a tour of the Trinity site map, by daylight so it can be seen. */
+    // ---- 0: the nuclear fuel cycle and a reactor ---------------------------------------------------------
+    private static int powerPlan(int t) {
+        final int px = -30000, pz = 0;
+        at(t, () -> camera(px, 200, pz - 10, 0, 30));
+        t += 80;
+        at(t, () -> server(() -> {
+            ServerLevel level = level();
+            int gy = groundAt(px, pz);
+            ground.put("plant", gy);
+            BlockState casing = com.harold.groundzero.ModContent.REACTOR_CASING.get().defaultBlockState();
+            for (int x = px - 4; x <= px + 40; x++) for (int z = pz - 8; z <= pz + 14; z++) {
+                for (int y = gy - 6; y < gy; y++) set(x, y, z, Blocks.STONE.defaultBlockState());
+                set(x, gy, z, Blocks.SMOOTH_STONE.defaultBlockState());
+                for (int y = gy + 1; y < gy + 14; y++) set(x, y, z, Blocks.AIR.defaultBlockState());
+            }
+            // the ores and materials, on plinths
+            String[] show = {"uranium_ore", "deepslate_uranium_ore", "spodumene_ore", "graphite_block", "reactor_casing", "corium"};
+            BlockState[] st = {com.harold.groundzero.ModContent.URANIUM_ORE.get().defaultBlockState(), com.harold.groundzero.ModContent.DEEPSLATE_URANIUM_ORE.get().defaultBlockState(),
+                    com.harold.groundzero.ModContent.SPODUMENE_ORE.get().defaultBlockState(), com.harold.groundzero.ModContent.GRAPHITE_BLOCK.get().defaultBlockState(),
+                    casing, com.harold.groundzero.ModContent.CORIUM.get().defaultBlockState()};
+            for (int i = 0; i < show.length; i++) set(px + i * 2, gy + 1, pz - 5, st[i]);
+            // the plant: mill, conversion, fabrication, reprocessing, and a cascade of 16 centrifuges
+            com.harold.groundzero.power.Role[] row = {com.harold.groundzero.power.Role.MILL, com.harold.groundzero.power.Role.CONVERSION,
+                    com.harold.groundzero.power.Role.FABRICATOR, com.harold.groundzero.power.Role.REPROCESSING};
+            for (int i = 0; i < row.length; i++) set(px + i * 2, gy + 1, pz, com.harold.groundzero.ModContent.PLANT.get(row[i]).get().defaultBlockState());
+            for (int x = 0; x < 4; x++) for (int z = 0; z < 4; z++) {
+                set(px + 10 + x, gy + 1, pz + z, com.harold.groundzero.ModContent.PLANT.get(com.harold.groundzero.power.Role.CENTRIFUGE).get().defaultBlockState());
+                set(px + 10 + x, gy + 2, pz + z, com.harold.groundzero.ModContent.PLANT.get(com.harold.groundzero.power.Role.CENTRIFUGE).get().defaultBlockState());
+            }
+            // a pool reactor: a concrete tank, nine LEU channels standing in water, four rods between them
+            int rx = px + 22, rz = pz;
+            for (int x = 0; x < 7; x++) for (int z = 0; z < 7; z++) for (int y = gy - 4; y <= gy; y++) {
+                boolean wall = x == 0 || z == 0 || x == 6 || z == 6 || y == gy - 4;
+                set(rx + x, y, rz + z, wall ? casing : Blocks.WATER.defaultBlockState());
+            }
+            BlockState fuel = com.harold.groundzero.ModContent.PLANT.get(com.harold.groundzero.power.Role.FUEL_CHANNEL).get().defaultBlockState();
+            BlockState rod = com.harold.groundzero.ModContent.PLANT.get(com.harold.groundzero.power.Role.CONTROL_ROD).get().defaultBlockState();
+            var s = com.harold.groundzero.power.PowerData.get(level).state;
+            for (int x = 1; x <= 5; x += 2) for (int z = 1; z <= 5; z += 2) {
+                set(rx + x, gy - 3, rz + z, fuel);
+                var r = new com.harold.groundzero.power.PowerState.Rod();
+                r.fuel = com.harold.groundzero.power.Reactor.Fuel.LEU;
+                r.item = "groundzero:leu_fuel";
+                r.burnup = 0.03;
+                s.rods.put(new BlockPos(rx + x, gy - 3, rz + z).asLong(), r);
+            }
+            for (int x = 2; x <= 4; x += 2) for (int z = 2; z <= 4; z += 2) {
+                set(rx + x, gy - 3, rz + z, rod);
+                set(rx + x, gy - 2, rz + z, Blocks.REDSTONE_BLOCK.defaultBlockState()); // rods withdrawn
+            }
+            BlockPos desk = new BlockPos(rx + 3, gy + 1, rz - 1);
+            set(rx + 3, gy, rz - 1, casing);
+            set(desk.getX(), desk.getY(), desk.getZ(), com.harold.groundzero.ModContent.PLANT.get(com.harold.groundzero.power.Role.CONTROLLER).get().defaultBlockState());
+            set(rx + 3, gy - 1, rz - 1, casing);
+            set(rx + 7, gy, rz + 3, com.harold.groundzero.ModContent.PLANT.get(com.harold.groundzero.power.Role.TURBINE).get().defaultBlockState());
+            set(rx + 7, gy + 1, rz + 3, com.harold.groundzero.ModContent.PLANT.get(com.harold.groundzero.power.Role.TURBINE).get().defaultBlockState());
+            // already at power, so the pictures show it running
+            var reactor = new com.harold.groundzero.power.Reactor();
+            reactor.n = 1;
+            reactor.temp = 591;
+            reactor.iodine = 1;
+            reactor.xenon = 0.9;
+            reactor.decayFast = 0.045 * 270;
+            reactor.decaySlow = 0.02 * 270;
+            reactor.rodsActual = 1.64;
+            s.reactors.put(desk.asLong(), reactor);
+            com.harold.groundzero.power.PowerData.get(level).setDirty();
+        }));
+        t += 100;
+        at(t, () -> lookAt(px + 14, g("plant") + 14, pz - 16, px + 16, g("plant"), pz + 3));
+        t += 60;
+        at(t, () -> shot("00a_power_overview"));
+        at(t + 2, () -> lookAt(px - 2, g("plant") + 4, pz - 9, px + 5, g("plant") + 1, pz - 2));
+        t += 50;
+        at(t, () -> shot("00b_ores_and_plant"));
+        at(t + 2, () -> lookAt(px + 8, g("plant") + 5, pz - 5, px + 12, g("plant") + 1.5, pz + 2));
+        t += 50;
+        at(t, () -> shot("00c_centrifuge_cascade"));
+        at(t + 2, () -> lookAt(px + 25, g("plant") + 7, pz - 2, px + 25, g("plant") - 3, pz + 3.5));
+        t += 50;
+        at(t, () -> shot("00d_reactor_pool"));
+        at(t + 2, () -> lookAt(px + 25.5, g("plant") + 2.5, pz - 4, px + 25.5, g("plant") + 1.5, pz - 1));
+        at(t + 30, () -> server(() -> com.harold.groundzero.power.PlantManager.click(level(), new BlockPos(px + 25, g("plant") + 1, pz - 1),
+                com.harold.groundzero.power.Role.CONTROLLER, player(), net.minecraft.world.item.ItemStack.EMPTY, false)));
+        t += 60;
+        at(t, () -> shot("00e_control_desk_readout"));
+        t += 10;
+        return t;
+    }
+
     private static void trinityPlan() {
         at(40, () -> cmd("time set 1000"));
         String[] names = {"t1_tower", "t2_shed_gadget", "t3_tower_base", "t4_jumbo", "t5_bunker_w800", "t6_hundred_ton", "t7_terrain_east", "t8_road_south", "t9_ranch", "t10_ranch_clean_room", "t11_overview"};
