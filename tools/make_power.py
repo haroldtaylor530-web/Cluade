@@ -53,9 +53,10 @@ def ore(name, seed, base, specks, var=10):
     img(a).save(f'{BT}/{name}.png')
 
 
-# pitchblende: black, pitchy lumps; with the yellow-green crust of autunite where it has weathered
-ore('uranium_ore', 11, STONE, [(rgb('1c1c1a'), 6, 2), (rgb('c8d84a'), 7, 1), (rgb('8fa82c'), 4, 1)])
-ore('deepslate_uranium_ore', 12, DEEP, [(rgb('121211'), 6, 2), (rgb('c8d84a'), 7, 1), (rgb('8fa82c'), 4, 1)], 8)
+# pitchblende: black, pitchy lumps, crusted yellow where it has weathered (uranophane, carnotite)
+# with a little orange gummite
+ore('uranium_ore', 11, STONE, [(rgb('1c1c1a'), 6, 2), (rgb('e8c832'), 7, 1), (rgb('d4a426'), 4, 1), (rgb('c8742a'), 2, 1)])
+ore('deepslate_uranium_ore', 12, DEEP, [(rgb('121211'), 6, 2), (rgb('e8c832'), 7, 1), (rgb('d4a426'), 4, 1), (rgb('c8742a'), 2, 1)], 8)
 # spodumene in pegmatite: long pale lilac-grey crystals in coarse white feldspar
 a = noise(13, rgb('8a8784'), 9)
 rnd = random.Random(13)
@@ -378,7 +379,7 @@ def capsule(name, base, band):
     icon_img(name, im)
 
 
-chunk('raw_uranium', rgb('2a2a26'), rgb('c8d84a'), 1)
+chunk('raw_uranium', rgb('2a2a26'), rgb('e8c832'), 1)
 chunk('raw_lithium', rgb('c9bfcf'), rgb('efe9f2'), 2)
 pile('yellowcake', rgb('e2b52a'))
 pile('lithium_deuteride', rgb('d9dbd6'))
