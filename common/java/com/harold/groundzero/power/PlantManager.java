@@ -231,7 +231,31 @@ public final class PlantManager {
         Compat.say(p, c);
     }
 
+    /** hot material: its dose falls as its short-lived fission products decay */
+    static boolean hot(String id) {
+        return id.equals("groundzero:spent_fuel") || id.equals("groundzero:irradiated_fuel") || id.equals("groundzero:nuclear_waste");
+    }
+
+    /** marks a batch of hot material with the game day it was made (to the day, so a day's batch stacks) */
+    static ItemStack stamp(Level level, ItemStack st) {
+        if (!st.isEmpty() && hot(Compat.id(st))) Compat.setMadeDay(st, level.getGameTime() / 24000L);
+        return st;
+    }
+
+    /**
+     * How much of its first radioactivity a batch still has after cooling: the mix of fission
+     * products fades roughly as one over the square root of time (a tenth after about a hundred
+     * days), and in the long run only the caesium, strontium and actinides are left.
+     */
+    static double cooling(Level level, ItemStack st) {
+        long made = Compat.madeDay(st);
+        if (made < 0) return 1;
+        double days = Math.max(0, level.getGameTime() / 24000.0 - made);
+        return Math.max(0.02, Math.pow(1 + days, -0.5));
+    }
+
     static void give(Player p, ItemStack stack) {
+        stamp(p.level(), stack);
         if (!p.getInventory().add(stack)) Block.popResource(p.level(), p.blockPosition(), stack);
     }
 
@@ -440,7 +464,7 @@ public final class PlantManager {
             ItemStack st = Compat.stack(id, 1);
             int take = Math.min(n, st.getMaxStackSize());
             st.setCount(take);
-            Block.popResource(level, pos, st);
+            Block.popResource(level, pos, stamp(level, st));
             n -= take;
         }
     }
@@ -686,7 +710,7 @@ public final class PlantManager {
                     case "groundzero:heu_ingot", "groundzero:uranium_core", "groundzero:depleted_uranium" -> 2e-6;
                     default -> 0;
                 };
-                rate += each * st.getCount();
+                rate += each * st.getCount() * (each > 0.5 ? cooling(level, st) : 1);
             }
             if (rate > 0) RadiationManager.addRate(pl, rate);
         }

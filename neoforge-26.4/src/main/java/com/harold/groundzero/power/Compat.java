@@ -36,6 +36,16 @@ public final class Compat {
         return l;
     }
 
+    /** the game day a batch of hot material came out of the reactor or plant, or -1 */
+    public static long madeDay(ItemStack s) {
+        net.minecraft.world.item.component.CustomData d = s.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+        return d == null ? -1 : d.copyTag().getLongOr("GZMadeDay", -1L);
+    }
+
+    public static void setMadeDay(ItemStack s, long day) {
+        net.minecraft.world.item.component.CustomData.update(net.minecraft.core.component.DataComponents.CUSTOM_DATA, s, t -> t.putLong("GZMadeDay", day));
+    }
+
     public static void say(Player p, Component c) {
         p.sendSystemMessage(c);
     }

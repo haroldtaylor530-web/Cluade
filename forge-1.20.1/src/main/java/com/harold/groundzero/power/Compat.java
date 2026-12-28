@@ -35,6 +35,15 @@ public final class Compat {
         return l;
     }
 
+    /** the game day a batch of hot material came out of the reactor or plant, or -1 */
+    public static long madeDay(ItemStack s) {
+        return s.getTag() != null && s.getTag().contains("GZMadeDay") ? s.getTag().getLong("GZMadeDay") : -1;
+    }
+
+    public static void setMadeDay(ItemStack s, long day) {
+        s.getOrCreateTag().putLong("GZMadeDay", day);
+    }
+
     public static void say(Player p, Component c) {
         p.sendSystemMessage(c);
     }
